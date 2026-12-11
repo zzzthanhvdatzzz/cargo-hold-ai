@@ -1,0 +1,1752 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-07T15:55:19+07:00",
+  "taxonomy": {
+    "tier1_families": {
+      "0": "contamination",
+      "1": "surface_degradation",
+      "2": "moisture"
+    },
+    "tier1_labels_vi": {
+      "0": "Nhiễm bẩn / cần vệ sinh",
+      "1": "Suy giảm bề mặt / cần đánh giá sửa chữa",
+      "2": "Ẩm ướt / cần làm khô & kiểm tra rò rỉ"
+    },
+    "tier2_classes": {
+      "0": "surface_rust",
+      "1": "paint_peeling",
+      "2": "paint_flaking",
+      "3": "paint_blistering",
+      "4": "paint_crack",
+      "5": "paint_sagging",
+      "6": "paint_orange_peel",
+      "7": "paint_scratches",
+      "8": "paint_damage",
+      "9": "wet_area_water",
+      "10": "water_marks",
+      "11": "oil_marks",
+      "12": "paint_pinholes",
+      "13": "paint_solvent_pop",
+      "14": "paint_dust_nibs",
+      "15": "paint_fisheye"
+    },
+    "tier2_labels_vi": {
+      "0": "Gỉ sét bề mặt & gỉ vảy nặng (surface/scale/pack rust)",
+      "1": "Sơn bong tróc mảng lớn (paint peeling/peel-off)",
+      "2": "Sơn bong vảy, bột hóa (paint flaking/chalking)",
+      "3": "Sơn phồng rộp (paint blistering/bubbling)",
+      "4": "Nứt màng sơn (paint crack)",
+      "5": "Sơn chảy xệ (paint sagging)",
+      "6": "Sơn da cam (orange peel)",
+      "7": "Xước màng sơn (paint scratches)",
+      "8": "Hư hỏng màng sơn (paint damage/loss)",
+      "9": "Vùng ướt, vũng nước đọng (water/wet surface)",
+      "10": "Vệt nước, vết nước (water marks)",
+      "11": "Vết dầu mỡ (oil marks)",
+      "12": "Lỗ kim trên màng sơn (pinholes)",
+      "13": "Bọt dung môi nổ (solvent pop)",
+      "14": "Hạt bụi, sạn bám màng sơn (dust nibs)",
+      "15": "Mắt cá, lõm tròn (fisheye/crater)"
+    },
+    "class_to_family": {
+      "0": 1,
+      "1": 1,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "9": 2,
+      "10": 2,
+      "11": 0,
+      "12": 1,
+      "13": 1,
+      "14": 1,
+      "15": 1
+    },
+    "family_to_fine": {
+      "0": [
+        11
+      ],
+      "1": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        13,
+        14,
+        15
+      ],
+      "2": [
+        9,
+        10
+      ]
+    },
+    "actions": {
+      "contamination": "CLEANING_REQUIRED",
+      "surface_degradation": "REPAIR_ASSESSMENT",
+      "moisture": "DRYING_AND_LEAK_CHECK"
+    }
+  },
+  "data": {
+    "dataset_dir": "extra_datasets\\_merged_cargo_hold_fine",
+    "yaml_path": "extra_datasets\\_merged_cargo_hold_fine\\cargo_hold_unified_seg.yaml",
+    "classes": {
+      "0": "surface_rust",
+      "1": "paint_peeling",
+      "2": "paint_flaking",
+      "3": "paint_blistering",
+      "4": "paint_crack",
+      "5": "paint_sagging",
+      "6": "paint_orange_peel",
+      "7": "paint_scratches",
+      "8": "paint_damage",
+      "9": "wet_area_water",
+      "10": "water_marks",
+      "11": "oil_marks",
+      "12": "paint_pinholes",
+      "13": "paint_solvent_pop",
+      "14": "paint_dust_nibs",
+      "15": "paint_fisheye"
+    },
+    "taxonomy": {
+      "tier1_families": {
+        "0": "contamination",
+        "1": "surface_degradation",
+        "2": "moisture"
+      },
+      "tier1_labels_vi": {
+        "0": "Nhiễm bẩn / cần vệ sinh",
+        "1": "Suy giảm bề mặt / cần đánh giá sửa chữa",
+        "2": "Ẩm ướt / cần làm khô & kiểm tra rò rỉ"
+      },
+      "tier2_classes": {
+        "0": "surface_rust",
+        "1": "paint_peeling",
+        "2": "paint_flaking",
+        "3": "paint_blistering",
+        "4": "paint_crack",
+        "5": "paint_sagging",
+        "6": "paint_orange_peel",
+        "7": "paint_scratches",
+        "8": "paint_damage",
+        "9": "wet_area_water",
+        "10": "water_marks",
+        "11": "oil_marks",
+        "12": "paint_pinholes",
+        "13": "paint_solvent_pop",
+        "14": "paint_dust_nibs",
+        "15": "paint_fisheye"
+      },
+      "tier2_labels_vi": {
+        "0": "Gỉ sét bề mặt & gỉ vảy nặng (surface/scale/pack rust)",
+        "1": "Sơn bong tróc mảng lớn (paint peeling/peel-off)",
+        "2": "Sơn bong vảy, bột hóa (paint flaking/chalking)",
+        "3": "Sơn phồng rộp (paint blistering/bubbling)",
+        "4": "Nứt màng sơn (paint crack)",
+        "5": "Sơn chảy xệ (paint sagging)",
+        "6": "Sơn da cam (orange peel)",
+        "7": "Xước màng sơn (paint scratches)",
+        "8": "Hư hỏng màng sơn (paint damage/loss)",
+        "9": "Vùng ướt, vũng nước đọng (water/wet surface)",
+        "10": "Vệt nước, vết nước (water marks)",
+        "11": "Vết dầu mỡ (oil marks)",
+        "12": "Lỗ kim trên màng sơn (pinholes)",
+        "13": "Bọt dung môi nổ (solvent pop)",
+        "14": "Hạt bụi, sạn bám màng sơn (dust nibs)",
+        "15": "Mắt cá, lõm tròn (fisheye/crater)"
+      },
+      "class_to_family": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 2,
+        "10": 2,
+        "11": 0,
+        "12": 1,
+        "13": 1,
+        "14": 1,
+        "15": 1
+      },
+      "family_to_fine": {
+        "0": [
+          11
+        ],
+        "1": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          12,
+          13,
+          14,
+          15
+        ],
+        "2": [
+          9,
+          10
+        ]
+      },
+      "actions": {
+        "contamination": "CLEANING_REQUIRED",
+        "surface_degradation": "REPAIR_ASSESSMENT",
+        "moisture": "DRYING_AND_LEAK_CHECK"
+      }
+    },
+    "splits": {
+      "train": {
+        "images_dir": "D:\\Opencode_Project\\cargo_hold_hybrid\\extra_datasets\\_merged_cargo_hold_fine\\train\\images",
+        "labels_dir": "D:\\Opencode_Project\\cargo_hold_hybrid\\extra_datasets\\_merged_cargo_hold_fine\\train\\labels",
+        "images": 19670,
+        "labels": 19670,
+        "instances": 91827,
+        "empty_labels": 0,
+        "missing_labels": 0,
+        "orphan_labels": 0,
+        "invalid_lines": 0,
+        "class_instances": {
+          "0": 65382,
+          "1": 4210,
+          "2": 4353,
+          "3": 1597,
+          "4": 1960,
+          "5": 2497,
+          "6": 516,
+          "7": 1238,
+          "8": 2176,
+          "9": 3316,
+          "10": 1090,
+          "11": 1783,
+          "12": 552,
+          "13": 510,
+          "14": 455,
+          "15": 192
+        },
+        "class_images": {
+          "0": 10778,
+          "1": 1100,
+          "2": 2211,
+          "3": 1068,
+          "4": 754,
+          "5": 802,
+          "6": 501,
+          "7": 571,
+          "8": 921,
+          "9": 1765,
+          "10": 475,
+          "11": 391,
+          "12": 325,
+          "13": 160,
+          "14": 334,
+          "15": 24
+        },
+        "image_decode_failures": 0
+      },
+      "valid": {
+        "images_dir": "D:\\Opencode_Project\\cargo_hold_hybrid\\extra_datasets\\_merged_cargo_hold_fine\\valid\\images",
+        "labels_dir": "D:\\Opencode_Project\\cargo_hold_hybrid\\extra_datasets\\_merged_cargo_hold_fine\\valid\\labels",
+        "images": 2326,
+        "labels": 2326,
+        "instances": 11125,
+        "empty_labels": 0,
+        "missing_labels": 0,
+        "orphan_labels": 0,
+        "invalid_lines": 0,
+        "class_instances": {
+          "0": 7846,
+          "1": 422,
+          "2": 587,
+          "3": 209,
+          "4": 222,
+          "5": 360,
+          "6": 72,
+          "7": 164,
+          "8": 295,
+          "9": 388,
+          "10": 158,
+          "11": 193,
+          "12": 53,
+          "13": 54,
+          "14": 82,
+          "15": 20
+        },
+        "class_images": {
+          "0": 1234,
+          "1": 125,
+          "2": 279,
+          "3": 135,
+          "4": 96,
+          "5": 106,
+          "6": 72,
+          "7": 67,
+          "8": 126,
+          "9": 216,
+          "10": 67,
+          "11": 41,
+          "12": 33,
+          "13": 22,
+          "14": 35,
+          "15": 3
+        },
+        "image_decode_failures": 0
+      },
+      "test": {
+        "images_dir": "D:\\Opencode_Project\\cargo_hold_hybrid\\extra_datasets\\_merged_cargo_hold_fine\\test\\images",
+        "labels_dir": "D:\\Opencode_Project\\cargo_hold_hybrid\\extra_datasets\\_merged_cargo_hold_fine\\test\\labels",
+        "images": 2425,
+        "labels": 2425,
+        "instances": 11690,
+        "empty_labels": 0,
+        "missing_labels": 0,
+        "orphan_labels": 0,
+        "invalid_lines": 0,
+        "class_instances": {
+          "0": 8042,
+          "1": 664,
+          "2": 669,
+          "3": 193,
+          "4": 214,
+          "5": 296,
+          "6": 80,
+          "7": 103,
+          "8": 322,
+          "9": 488,
+          "10": 141,
+          "11": 331,
+          "12": 47,
+          "13": 70,
+          "14": 18,
+          "15": 12
+        },
+        "class_images": {
+          "0": 1308,
+          "1": 151,
+          "2": 320,
+          "3": 132,
+          "4": 83,
+          "5": 79,
+          "6": 77,
+          "7": 64,
+          "8": 137,
+          "9": 204,
+          "10": 67,
+          "11": 54,
+          "12": 33,
+          "13": 13,
+          "14": 18,
+          "15": 3
+        },
+        "image_decode_failures": 0
+      }
+    },
+    "totals": {
+      "images": 24421,
+      "labels": 24421,
+      "instances": 114642,
+      "empty_labels": 0,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "invalid_lines": 0
+    },
+    "duplicates": {
+      "enabled": true,
+      "unreadable_images": 0,
+      "unique_hashes": 24421,
+      "duplicate_groups": 0,
+      "duplicate_images": 0,
+      "cross_split_groups": 0,
+      "cross_split_images": 0,
+      "base_stem_cross_split_groups": 0,
+      "cross_split_examples": []
+    },
+    "issues": [],
+    "suppressed_issues": 0,
+    "counts_by_severity": {},
+    "passed": true,
+    "dataset_root": "D:\\Opencode_Project\\cargo_hold_hybrid\\extra_datasets\\_merged_cargo_hold_fine",
+    "dataset_class_names": [
+      "surface_rust",
+      "paint_peeling",
+      "paint_flaking",
+      "paint_blistering",
+      "paint_crack",
+      "paint_sagging",
+      "paint_orange_peel",
+      "paint_scratches",
+      "paint_damage",
+      "wet_area_water",
+      "water_marks",
+      "oil_marks",
+      "paint_pinholes",
+      "paint_solvent_pop",
+      "paint_dust_nibs",
+      "paint_fisheye"
+    ]
+  },
+  "model": {
+    "weights": "CargoHold_AI_Project\\best.pt",
+    "data_yaml": "extra_datasets\\_merged_cargo_hold_fine\\cargo_hold_unified_seg.yaml",
+    "fine": {
+      "weights": "CargoHold_AI_Project\\best.pt",
+      "data_yaml": "extra_datasets\\_merged_cargo_hold_fine\\cargo_hold_unified_seg.yaml",
+      "split": "val",
+      "save_dir": "D:\\Opencode_Project\\cargo_hold_hybrid\\runs\\segment\\CargoHold_AI_Project\\hybrid_validation_full\\fine_class_val",
+      "seg_map50_95": 0.22335300360591342,
+      "seg_map50": 0.44811145894784576,
+      "seg_map75": 0.18578237127775804,
+      "seg_map50_95_all_classes": 0.22335300360591342,
+      "classes_present": [
+        "surface_rust",
+        "paint_peeling",
+        "paint_flaking",
+        "paint_blistering",
+        "paint_crack",
+        "paint_sagging",
+        "paint_orange_peel",
+        "paint_scratches",
+        "paint_damage",
+        "wet_area_water",
+        "water_marks",
+        "oil_marks",
+        "paint_pinholes",
+        "paint_solvent_pop",
+        "paint_dust_nibs",
+        "paint_fisheye"
+      ],
+      "classes_absent": [],
+      "seg_mean_precision": 0.5211098834404451,
+      "seg_mean_recall": 0.45065126489575114,
+      "box_map50_95": 0.2675560191345538,
+      "box_map50": 0.490377365424144,
+      "per_class_seg_map50_95": {
+        "surface_rust": 0.14392687931523876,
+        "paint_peeling": 0.24420809621879774,
+        "paint_flaking": 0.13487280657973927,
+        "paint_blistering": 0.16430688715122824,
+        "paint_crack": 0.1271616017409408,
+        "paint_sagging": 0.13413276901667587,
+        "paint_orange_peel": 0.3692116810161867,
+        "paint_scratches": 0.13546280606691294,
+        "paint_damage": 0.4167896712753917,
+        "wet_area_water": 0.5216258619497339,
+        "water_marks": 0.28225878361886203,
+        "oil_marks": 0.07398333342081195,
+        "paint_pinholes": 0.24538609047817825,
+        "paint_solvent_pop": 0.12123850102578611,
+        "paint_dust_nibs": 0.13482735611487157,
+        "paint_fisheye": 0.3242549327052591
+      },
+      "per_class_box_map50_95": {
+        "surface_rust": 0.1803309734561513,
+        "paint_peeling": 0.32865070475477065,
+        "paint_flaking": 0.15307741711642991,
+        "paint_blistering": 0.17516878172815378,
+        "paint_crack": 0.14426073426188168,
+        "paint_sagging": 0.1837847080314902,
+        "paint_orange_peel": 0.36919776756829786,
+        "paint_scratches": 0.1727887562844277,
+        "paint_damage": 0.4545788989928698,
+        "wet_area_water": 0.5747765085332373,
+        "water_marks": 0.36179747251475275,
+        "oil_marks": 0.10574805517131729,
+        "paint_pinholes": 0.30025319078276325,
+        "paint_solvent_pop": 0.18711869821011798,
+        "paint_dust_nibs": 0.19618135384924806,
+        "paint_fisheye": 0.3931822848969517
+      },
+      "results_dict": {
+        "metrics/precision(B)": 0.5404005894780208,
+        "metrics/recall(B)": 0.4845744538362967,
+        "metrics/mAP50(B)": 0.490377365424144,
+        "metrics/mAP50-95(B)": 0.2675560191345538,
+        "metrics/precision(M)": 0.5211098834404451,
+        "metrics/recall(M)": 0.45065126489575114,
+        "metrics/mAP50(M)": 0.44811145894784576,
+        "metrics/mAP50-95(M)": 0.22335300360591342,
+        "fitness": 0.4909090227404672
+      },
+      "speed_ms": {
+        "preprocess": 2.9201926053335376,
+        "inference": 358.5223479793653,
+        "loss": 0.00035425623572057734,
+        "postprocess": 2.1164249355085367
+      }
+    },
+    "family": {
+      "weights": "CargoHold_AI_Project\\best.pt",
+      "data_yaml": "extra_datasets\\_merged_cargo_hold_fine\\cargo_hold_unified_seg.yaml",
+      "split": "valid",
+      "n_images": 2326,
+      "n_images_available": 2326,
+      "n_images_selected": 2326,
+      "sampling": "full",
+      "seed": 42,
+      "n_gt_instances": 11125,
+      "n_pred_instances": 6762,
+      "images_with_gt": 2326,
+      "images_with_pred": 2004,
+      "iou_thresholds": [
+        0.3,
+        0.5,
+        0.75
+      ],
+      "per_threshold": {
+        "0.30": {
+          "iou_threshold": 0.3,
+          "per_family": {
+            "contamination": {
+              "tp": 52,
+              "fp": 14,
+              "fn": 141,
+              "precision": 0.787879,
+              "recall": 0.26943,
+              "f1": 0.401544
+            },
+            "surface_degradation": {
+              "tp": 4093,
+              "fp": 2102,
+              "fn": 6293,
+              "precision": 0.660694,
+              "recall": 0.394088,
+              "f1": 0.493698
+            },
+            "moisture": {
+              "tp": 381,
+              "fp": 120,
+              "fn": 165,
+              "precision": 0.760479,
+              "recall": 0.697802,
+              "f1": 0.727794
+            }
+          },
+          "per_fine": {
+            "surface_rust": {
+              "tp": 3005,
+              "fp": 1656,
+              "fn": 4841,
+              "precision": 0.644711,
+              "recall": 0.382998,
+              "f1": 0.480531
+            },
+            "paint_peeling": {
+              "tp": 230,
+              "fp": 125,
+              "fn": 192,
+              "precision": 0.647887,
+              "recall": 0.545024,
+              "f1": 0.592021
+            },
+            "paint_flaking": {
+              "tp": 161,
+              "fp": 69,
+              "fn": 426,
+              "precision": 0.7,
+              "recall": 0.274276,
+              "f1": 0.394125
+            },
+            "paint_blistering": {
+              "tp": 49,
+              "fp": 24,
+              "fn": 160,
+              "precision": 0.671233,
+              "recall": 0.23445,
+              "f1": 0.347518
+            },
+            "paint_crack": {
+              "tp": 56,
+              "fp": 36,
+              "fn": 166,
+              "precision": 0.608696,
+              "recall": 0.252252,
+              "f1": 0.356688
+            },
+            "paint_sagging": {
+              "tp": 146,
+              "fp": 62,
+              "fn": 214,
+              "precision": 0.701923,
+              "recall": 0.405556,
+              "f1": 0.514085
+            },
+            "paint_orange_peel": {
+              "tp": 51,
+              "fp": 12,
+              "fn": 21,
+              "precision": 0.809524,
+              "recall": 0.708333,
+              "f1": 0.755556
+            },
+            "paint_scratches": {
+              "tp": 65,
+              "fp": 24,
+              "fn": 99,
+              "precision": 0.730337,
+              "recall": 0.396341,
+              "f1": 0.513834
+            },
+            "paint_damage": {
+              "tp": 206,
+              "fp": 78,
+              "fn": 89,
+              "precision": 0.725352,
+              "recall": 0.698305,
+              "f1": 0.711572
+            },
+            "wet_area_water": {
+              "tp": 308,
+              "fp": 93,
+              "fn": 80,
+              "precision": 0.76808,
+              "recall": 0.793814,
+              "f1": 0.780735
+            },
+            "water_marks": {
+              "tp": 73,
+              "fp": 27,
+              "fn": 85,
+              "precision": 0.73,
+              "recall": 0.462025,
+              "f1": 0.565891
+            },
+            "oil_marks": {
+              "tp": 52,
+              "fp": 14,
+              "fn": 141,
+              "precision": 0.787879,
+              "recall": 0.26943,
+              "f1": 0.401544
+            },
+            "paint_pinholes": {
+              "tp": 28,
+              "fp": 32,
+              "fn": 25,
+              "precision": 0.466667,
+              "recall": 0.528302,
+              "f1": 0.495575
+            },
+            "paint_solvent_pop": {
+              "tp": 13,
+              "fp": 13,
+              "fn": 41,
+              "precision": 0.5,
+              "recall": 0.240741,
+              "f1": 0.325
+            },
+            "paint_dust_nibs": {
+              "tp": 40,
+              "fp": 8,
+              "fn": 42,
+              "precision": 0.833333,
+              "recall": 0.487805,
+              "f1": 0.615385
+            },
+            "paint_fisheye": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 15,
+              "precision": 0.833333,
+              "recall": 0.25,
+              "f1": 0.384615
+            }
+          },
+          "macro_f1": 0.541012,
+          "micro": {
+            "precision": 0.669329,
+            "recall": 0.406831,
+            "f1": 0.506066
+          },
+          "matched_instances": 4527,
+          "family_accuracy": 0.999779,
+          "fine_accuracy": 0.991385,
+          "cross_family_rate": 0.000221,
+          "confusion_family": {
+            "surface_degradation": {
+              "surface_degradation": 4093,
+              "__unmatched__": 6292,
+              "moisture": 1
+            },
+            "__unmatched__": {
+              "surface_degradation": 2102,
+              "contamination": 14,
+              "moisture": 119
+            },
+            "contamination": {
+              "contamination": 52,
+              "__unmatched__": 141
+            },
+            "moisture": {
+              "moisture": 381,
+              "__unmatched__": 165
+            }
+          },
+          "confusion_fine": {
+            "surface_rust": {
+              "surface_rust": 3005,
+              "__unmatched__": 4826,
+              "paint_flaking": 10,
+              "paint_crack": 1,
+              "paint_peeling": 4
+            },
+            "__unmatched__": {
+              "surface_rust": 1645,
+              "paint_pinholes": 31,
+              "paint_blistering": 20,
+              "oil_marks": 14,
+              "paint_orange_peel": 10,
+              "wet_area_water": 93,
+              "paint_peeling": 121,
+              "paint_sagging": 61,
+              "paint_solvent_pop": 13,
+              "paint_scratches": 24,
+              "water_marks": 26,
+              "paint_damage": 78,
+              "paint_dust_nibs": 7,
+              "paint_fisheye": 1,
+              "paint_crack": 32,
+              "paint_flaking": 59
+            },
+            "paint_damage": {
+              "paint_damage": 206,
+              "__unmatched__": 88,
+              "paint_orange_peel": 1
+            },
+            "paint_orange_peel": {
+              "paint_dust_nibs": 1,
+              "__unmatched__": 19,
+              "paint_orange_peel": 51,
+              "paint_sagging": 1
+            },
+            "paint_dust_nibs": {
+              "paint_dust_nibs": 40,
+              "__unmatched__": 42
+            },
+            "paint_pinholes": {
+              "paint_pinholes": 28,
+              "__unmatched__": 25
+            },
+            "paint_blistering": {
+              "paint_blistering": 49,
+              "__unmatched__": 159,
+              "surface_rust": 1
+            },
+            "oil_marks": {
+              "oil_marks": 52,
+              "__unmatched__": 141
+            },
+            "paint_sagging": {
+              "paint_sagging": 146,
+              "__unmatched__": 209,
+              "paint_orange_peel": 1,
+              "paint_blistering": 4
+            },
+            "paint_peeling": {
+              "paint_peeling": 230,
+              "__unmatched__": 190,
+              "surface_rust": 2
+            },
+            "paint_scratches": {
+              "paint_scratches": 65,
+              "__unmatched__": 99
+            },
+            "water_marks": {
+              "water_marks": 73,
+              "__unmatched__": 85
+            },
+            "wet_area_water": {
+              "wet_area_water": 308,
+              "__unmatched__": 80
+            },
+            "paint_fisheye": {
+              "paint_fisheye": 5,
+              "__unmatched__": 15
+            },
+            "paint_solvent_pop": {
+              "__unmatched__": 40,
+              "paint_pinholes": 1,
+              "paint_solvent_pop": 13
+            },
+            "paint_crack": {
+              "paint_crack": 56,
+              "__unmatched__": 165,
+              "water_marks": 1
+            },
+            "paint_flaking": {
+              "__unmatched__": 415,
+              "paint_crack": 3,
+              "paint_flaking": 161,
+              "surface_rust": 8
+            }
+          }
+        },
+        "0.50": {
+          "iou_threshold": 0.5,
+          "per_family": {
+            "contamination": {
+              "tp": 37,
+              "fp": 29,
+              "fn": 156,
+              "precision": 0.560606,
+              "recall": 0.19171,
+              "f1": 0.285714
+            },
+            "surface_degradation": {
+              "tp": 3376,
+              "fp": 2819,
+              "fn": 7010,
+              "precision": 0.544956,
+              "recall": 0.325053,
+              "f1": 0.407213
+            },
+            "moisture": {
+              "tp": 355,
+              "fp": 146,
+              "fn": 191,
+              "precision": 0.708583,
+              "recall": 0.650183,
+              "f1": 0.678128
+            }
+          },
+          "per_fine": {
+            "surface_rust": {
+              "tp": 2467,
+              "fp": 2194,
+              "fn": 5379,
+              "precision": 0.529286,
+              "recall": 0.314428,
+              "f1": 0.394499
+            },
+            "paint_peeling": {
+              "tp": 209,
+              "fp": 146,
+              "fn": 213,
+              "precision": 0.588732,
+              "recall": 0.495261,
+              "f1": 0.537967
+            },
+            "paint_flaking": {
+              "tp": 130,
+              "fp": 100,
+              "fn": 457,
+              "precision": 0.565217,
+              "recall": 0.221465,
+              "f1": 0.318237
+            },
+            "paint_blistering": {
+              "tp": 44,
+              "fp": 29,
+              "fn": 165,
+              "precision": 0.60274,
+              "recall": 0.210526,
+              "f1": 0.312057
+            },
+            "paint_crack": {
+              "tp": 45,
+              "fp": 47,
+              "fn": 177,
+              "precision": 0.48913,
+              "recall": 0.202703,
+              "f1": 0.286624
+            },
+            "paint_sagging": {
+              "tp": 115,
+              "fp": 93,
+              "fn": 245,
+              "precision": 0.552885,
+              "recall": 0.319444,
+              "f1": 0.40493
+            },
+            "paint_orange_peel": {
+              "tp": 39,
+              "fp": 24,
+              "fn": 33,
+              "precision": 0.619048,
+              "recall": 0.541667,
+              "f1": 0.577778
+            },
+            "paint_scratches": {
+              "tp": 46,
+              "fp": 43,
+              "fn": 118,
+              "precision": 0.516854,
+              "recall": 0.280488,
+              "f1": 0.363636
+            },
+            "paint_damage": {
+              "tp": 190,
+              "fp": 94,
+              "fn": 105,
+              "precision": 0.669014,
+              "recall": 0.644068,
+              "f1": 0.656304
+            },
+            "wet_area_water": {
+              "tp": 288,
+              "fp": 113,
+              "fn": 100,
+              "precision": 0.718204,
+              "recall": 0.742268,
+              "f1": 0.730038
+            },
+            "water_marks": {
+              "tp": 67,
+              "fp": 33,
+              "fn": 91,
+              "precision": 0.67,
+              "recall": 0.424051,
+              "f1": 0.51938
+            },
+            "oil_marks": {
+              "tp": 37,
+              "fp": 29,
+              "fn": 156,
+              "precision": 0.560606,
+              "recall": 0.19171,
+              "f1": 0.285714
+            },
+            "paint_pinholes": {
+              "tp": 23,
+              "fp": 37,
+              "fn": 30,
+              "precision": 0.383333,
+              "recall": 0.433962,
+              "f1": 0.40708
+            },
+            "paint_solvent_pop": {
+              "tp": 12,
+              "fp": 14,
+              "fn": 42,
+              "precision": 0.461538,
+              "recall": 0.222222,
+              "f1": 0.3
+            },
+            "paint_dust_nibs": {
+              "tp": 26,
+              "fp": 22,
+              "fn": 56,
+              "precision": 0.541667,
+              "recall": 0.317073,
+              "f1": 0.4
+            },
+            "paint_fisheye": {
+              "tp": 4,
+              "fp": 2,
+              "fn": 16,
+              "precision": 0.666667,
+              "recall": 0.2,
+              "f1": 0.307692
+            }
+          },
+          "macro_f1": 0.457018,
+          "micro": {
+            "precision": 0.557232,
+            "recall": 0.338697,
+            "f1": 0.421312
+          },
+          "matched_instances": 3769,
+          "family_accuracy": 0.999735,
+          "fine_accuracy": 0.992836,
+          "cross_family_rate": 0.000265,
+          "confusion_family": {
+            "surface_degradation": {
+              "surface_degradation": 3376,
+              "__unmatched__": 7009,
+              "moisture": 1
+            },
+            "__unmatched__": {
+              "surface_degradation": 2819,
+              "contamination": 29,
+              "moisture": 145
+            },
+            "contamination": {
+              "contamination": 37,
+              "__unmatched__": 156
+            },
+            "moisture": {
+              "moisture": 355,
+              "__unmatched__": 191
+            }
+          },
+          "confusion_fine": {
+            "surface_rust": {
+              "surface_rust": 2467,
+              "__unmatched__": 5369,
+              "paint_crack": 1,
+              "paint_flaking": 5,
+              "paint_peeling": 4
+            },
+            "__unmatched__": {
+              "surface_rust": 2188,
+              "paint_damage": 94,
+              "paint_pinholes": 37,
+              "paint_blistering": 26,
+              "oil_marks": 29,
+              "paint_orange_peel": 22,
+              "wet_area_water": 113,
+              "paint_peeling": 142,
+              "paint_sagging": 92,
+              "paint_solvent_pop": 14,
+              "paint_scratches": 43,
+              "water_marks": 32,
+              "paint_dust_nibs": 21,
+              "paint_fisheye": 2,
+              "paint_crack": 43,
+              "paint_flaking": 95
+            },
+            "paint_damage": {
+              "__unmatched__": 104,
+              "paint_damage": 190,
+              "paint_orange_peel": 1
+            },
+            "paint_orange_peel": {
+              "paint_dust_nibs": 1,
+              "__unmatched__": 31,
+              "paint_orange_peel": 39,
+              "paint_sagging": 1
+            },
+            "paint_dust_nibs": {
+              "paint_dust_nibs": 26,
+              "__unmatched__": 56
+            },
+            "paint_pinholes": {
+              "paint_pinholes": 23,
+              "__unmatched__": 30
+            },
+            "paint_blistering": {
+              "paint_blistering": 44,
+              "__unmatched__": 165
+            },
+            "oil_marks": {
+              "oil_marks": 37,
+              "__unmatched__": 156
+            },
+            "paint_sagging": {
+              "paint_sagging": 115,
+              "__unmatched__": 241,
+              "paint_orange_peel": 1,
+              "paint_blistering": 3
+            },
+            "paint_peeling": {
+              "paint_peeling": 209,
+              "__unmatched__": 211,
+              "surface_rust": 2
+            },
+            "paint_scratches": {
+              "paint_scratches": 46,
+              "__unmatched__": 118
+            },
+            "water_marks": {
+              "water_marks": 67,
+              "__unmatched__": 91
+            },
+            "wet_area_water": {
+              "wet_area_water": 288,
+              "__unmatched__": 100
+            },
+            "paint_fisheye": {
+              "paint_fisheye": 4,
+              "__unmatched__": 16
+            },
+            "paint_solvent_pop": {
+              "__unmatched__": 42,
+              "paint_solvent_pop": 12
+            },
+            "paint_crack": {
+              "__unmatched__": 176,
+              "water_marks": 1,
+              "paint_crack": 45
+            },
+            "paint_flaking": {
+              "__unmatched__": 450,
+              "paint_crack": 3,
+              "paint_flaking": 130,
+              "surface_rust": 4
+            }
+          }
+        },
+        "0.75": {
+          "iou_threshold": 0.75,
+          "per_family": {
+            "contamination": {
+              "tp": 1,
+              "fp": 65,
+              "fn": 192,
+              "precision": 0.015152,
+              "recall": 0.005181,
+              "f1": 0.007722
+            },
+            "surface_degradation": {
+              "tp": 1719,
+              "fp": 4476,
+              "fn": 8667,
+              "precision": 0.277482,
+              "recall": 0.165511,
+              "f1": 0.207346
+            },
+            "moisture": {
+              "tp": 276,
+              "fp": 225,
+              "fn": 270,
+              "precision": 0.550898,
+              "recall": 0.505495,
+              "f1": 0.527221
+            }
+          },
+          "per_fine": {
+            "surface_rust": {
+              "tp": 1206,
+              "fp": 3455,
+              "fn": 6640,
+              "precision": 0.258743,
+              "recall": 0.153709,
+              "f1": 0.192852
+            },
+            "paint_peeling": {
+              "tp": 119,
+              "fp": 236,
+              "fn": 303,
+              "precision": 0.335211,
+              "recall": 0.281991,
+              "f1": 0.306306
+            },
+            "paint_flaking": {
+              "tp": 77,
+              "fp": 153,
+              "fn": 510,
+              "precision": 0.334783,
+              "recall": 0.131175,
+              "f1": 0.188494
+            },
+            "paint_blistering": {
+              "tp": 22,
+              "fp": 51,
+              "fn": 187,
+              "precision": 0.30137,
+              "recall": 0.105263,
+              "f1": 0.156028
+            },
+            "paint_crack": {
+              "tp": 22,
+              "fp": 70,
+              "fn": 200,
+              "precision": 0.23913,
+              "recall": 0.099099,
+              "f1": 0.140127
+            },
+            "paint_sagging": {
+              "tp": 45,
+              "fp": 163,
+              "fn": 315,
+              "precision": 0.216346,
+              "recall": 0.125,
+              "f1": 0.158451
+            },
+            "paint_orange_peel": {
+              "tp": 28,
+              "fp": 35,
+              "fn": 44,
+              "precision": 0.444444,
+              "recall": 0.388889,
+              "f1": 0.414815
+            },
+            "paint_scratches": {
+              "tp": 19,
+              "fp": 70,
+              "fn": 145,
+              "precision": 0.213483,
+              "recall": 0.115854,
+              "f1": 0.150198
+            },
+            "paint_damage": {
+              "tp": 135,
+              "fp": 149,
+              "fn": 160,
+              "precision": 0.475352,
+              "recall": 0.457627,
+              "f1": 0.466321
+            },
+            "wet_area_water": {
+              "tp": 229,
+              "fp": 172,
+              "fn": 159,
+              "precision": 0.571072,
+              "recall": 0.590206,
+              "f1": 0.580482
+            },
+            "water_marks": {
+              "tp": 47,
+              "fp": 53,
+              "fn": 111,
+              "precision": 0.47,
+              "recall": 0.297468,
+              "f1": 0.364341
+            },
+            "oil_marks": {
+              "tp": 1,
+              "fp": 65,
+              "fn": 192,
+              "precision": 0.015152,
+              "recall": 0.005181,
+              "f1": 0.007722
+            },
+            "paint_pinholes": {
+              "tp": 15,
+              "fp": 45,
+              "fn": 38,
+              "precision": 0.25,
+              "recall": 0.283019,
+              "f1": 0.265487
+            },
+            "paint_solvent_pop": {
+              "tp": 4,
+              "fp": 22,
+              "fn": 50,
+              "precision": 0.153846,
+              "recall": 0.074074,
+              "f1": 0.1
+            },
+            "paint_dust_nibs": {
+              "tp": 12,
+              "fp": 36,
+              "fn": 70,
+              "precision": 0.25,
+              "recall": 0.146341,
+              "f1": 0.184615
+            },
+            "paint_fisheye": {
+              "tp": 3,
+              "fp": 3,
+              "fn": 17,
+              "precision": 0.5,
+              "recall": 0.15,
+              "f1": 0.230769
+            }
+          },
+          "macro_f1": 0.24743,
+          "micro": {
+            "precision": 0.295179,
+            "recall": 0.179416,
+            "f1": 0.223179
+          },
+          "matched_instances": 1996,
+          "family_accuracy": 1.0,
+          "fine_accuracy": 0.993988,
+          "cross_family_rate": 0.0,
+          "confusion_family": {
+            "__unmatched__": {
+              "surface_degradation": 4476,
+              "contamination": 65,
+              "moisture": 225
+            },
+            "surface_degradation": {
+              "__unmatched__": 8667,
+              "surface_degradation": 1719
+            },
+            "contamination": {
+              "__unmatched__": 192,
+              "contamination": 1
+            },
+            "moisture": {
+              "__unmatched__": 270,
+              "moisture": 276
+            }
+          },
+          "confusion_fine": {
+            "__unmatched__": {
+              "surface_rust": 3452,
+              "paint_damage": 149,
+              "paint_dust_nibs": 36,
+              "paint_pinholes": 45,
+              "paint_blistering": 50,
+              "oil_marks": 65,
+              "paint_orange_peel": 34,
+              "paint_sagging": 163,
+              "wet_area_water": 172,
+              "paint_peeling": 233,
+              "paint_solvent_pop": 22,
+              "paint_scratches": 70,
+              "water_marks": 53,
+              "paint_fisheye": 3,
+              "paint_crack": 68,
+              "paint_flaking": 151
+            },
+            "surface_rust": {
+              "__unmatched__": 6635,
+              "surface_rust": 1206,
+              "paint_flaking": 2,
+              "paint_peeling": 3
+            },
+            "paint_damage": {
+              "__unmatched__": 160,
+              "paint_damage": 135
+            },
+            "paint_dust_nibs": {
+              "paint_dust_nibs": 12,
+              "__unmatched__": 70
+            },
+            "paint_orange_peel": {
+              "__unmatched__": 44,
+              "paint_orange_peel": 28
+            },
+            "paint_pinholes": {
+              "__unmatched__": 38,
+              "paint_pinholes": 15
+            },
+            "paint_blistering": {
+              "paint_blistering": 22,
+              "__unmatched__": 186,
+              "paint_crack": 1
+            },
+            "oil_marks": {
+              "__unmatched__": 192,
+              "oil_marks": 1
+            },
+            "paint_sagging": {
+              "paint_sagging": 45,
+              "__unmatched__": 313,
+              "paint_orange_peel": 1,
+              "paint_blistering": 1
+            },
+            "paint_peeling": {
+              "paint_peeling": 119,
+              "__unmatched__": 302,
+              "surface_rust": 1
+            },
+            "paint_scratches": {
+              "__unmatched__": 145,
+              "paint_scratches": 19
+            },
+            "water_marks": {
+              "__unmatched__": 111,
+              "water_marks": 47
+            },
+            "wet_area_water": {
+              "wet_area_water": 229,
+              "__unmatched__": 159
+            },
+            "paint_fisheye": {
+              "paint_fisheye": 3,
+              "__unmatched__": 17
+            },
+            "paint_solvent_pop": {
+              "__unmatched__": 50,
+              "paint_solvent_pop": 4
+            },
+            "paint_crack": {
+              "__unmatched__": 200,
+              "paint_crack": 22
+            },
+            "paint_flaking": {
+              "__unmatched__": 507,
+              "paint_flaking": 77,
+              "paint_crack": 1,
+              "surface_rust": 2
+            }
+          }
+        }
+      },
+      "summary_at_0_5": {
+        "iou_threshold": 0.5,
+        "per_family": {
+          "contamination": {
+            "tp": 37,
+            "fp": 29,
+            "fn": 156,
+            "precision": 0.560606,
+            "recall": 0.19171,
+            "f1": 0.285714
+          },
+          "surface_degradation": {
+            "tp": 3376,
+            "fp": 2819,
+            "fn": 7010,
+            "precision": 0.544956,
+            "recall": 0.325053,
+            "f1": 0.407213
+          },
+          "moisture": {
+            "tp": 355,
+            "fp": 146,
+            "fn": 191,
+            "precision": 0.708583,
+            "recall": 0.650183,
+            "f1": 0.678128
+          }
+        },
+        "per_fine": {
+          "surface_rust": {
+            "tp": 2467,
+            "fp": 2194,
+            "fn": 5379,
+            "precision": 0.529286,
+            "recall": 0.314428,
+            "f1": 0.394499
+          },
+          "paint_peeling": {
+            "tp": 209,
+            "fp": 146,
+            "fn": 213,
+            "precision": 0.588732,
+            "recall": 0.495261,
+            "f1": 0.537967
+          },
+          "paint_flaking": {
+            "tp": 130,
+            "fp": 100,
+            "fn": 457,
+            "precision": 0.565217,
+            "recall": 0.221465,
+            "f1": 0.318237
+          },
+          "paint_blistering": {
+            "tp": 44,
+            "fp": 29,
+            "fn": 165,
+            "precision": 0.60274,
+            "recall": 0.210526,
+            "f1": 0.312057
+          },
+          "paint_crack": {
+            "tp": 45,
+            "fp": 47,
+            "fn": 177,
+            "precision": 0.48913,
+            "recall": 0.202703,
+            "f1": 0.286624
+          },
+          "paint_sagging": {
+            "tp": 115,
+            "fp": 93,
+            "fn": 245,
+            "precision": 0.552885,
+            "recall": 0.319444,
+            "f1": 0.40493
+          },
+          "paint_orange_peel": {
+            "tp": 39,
+            "fp": 24,
+            "fn": 33,
+            "precision": 0.619048,
+            "recall": 0.541667,
+            "f1": 0.577778
+          },
+          "paint_scratches": {
+            "tp": 46,
+            "fp": 43,
+            "fn": 118,
+            "precision": 0.516854,
+            "recall": 0.280488,
+            "f1": 0.363636
+          },
+          "paint_damage": {
+            "tp": 190,
+            "fp": 94,
+            "fn": 105,
+            "precision": 0.669014,
+            "recall": 0.644068,
+            "f1": 0.656304
+          },
+          "wet_area_water": {
+            "tp": 288,
+            "fp": 113,
+            "fn": 100,
+            "precision": 0.718204,
+            "recall": 0.742268,
+            "f1": 0.730038
+          },
+          "water_marks": {
+            "tp": 67,
+            "fp": 33,
+            "fn": 91,
+            "precision": 0.67,
+            "recall": 0.424051,
+            "f1": 0.51938
+          },
+          "oil_marks": {
+            "tp": 37,
+            "fp": 29,
+            "fn": 156,
+            "precision": 0.560606,
+            "recall": 0.19171,
+            "f1": 0.285714
+          },
+          "paint_pinholes": {
+            "tp": 23,
+            "fp": 37,
+            "fn": 30,
+            "precision": 0.383333,
+            "recall": 0.433962,
+            "f1": 0.40708
+          },
+          "paint_solvent_pop": {
+            "tp": 12,
+            "fp": 14,
+            "fn": 42,
+            "precision": 0.461538,
+            "recall": 0.222222,
+            "f1": 0.3
+          },
+          "paint_dust_nibs": {
+            "tp": 26,
+            "fp": 22,
+            "fn": 56,
+            "precision": 0.541667,
+            "recall": 0.317073,
+            "f1": 0.4
+          },
+          "paint_fisheye": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 16,
+            "precision": 0.666667,
+            "recall": 0.2,
+            "f1": 0.307692
+          }
+        },
+        "macro_f1": 0.457018,
+        "micro": {
+          "precision": 0.557232,
+          "recall": 0.338697,
+          "f1": 0.421312
+        },
+        "matched_instances": 3769,
+        "family_accuracy": 0.999735,
+        "fine_accuracy": 0.992836,
+        "cross_family_rate": 0.000265,
+        "confusion_family": {
+          "surface_degradation": {
+            "surface_degradation": 3376,
+            "__unmatched__": 7009,
+            "moisture": 1
+          },
+          "__unmatched__": {
+            "surface_degradation": 2819,
+            "contamination": 29,
+            "moisture": 145
+          },
+          "contamination": {
+            "contamination": 37,
+            "__unmatched__": 156
+          },
+          "moisture": {
+            "moisture": 355,
+            "__unmatched__": 191
+          }
+        },
+        "confusion_fine": {
+          "surface_rust": {
+            "surface_rust": 2467,
+            "__unmatched__": 5369,
+            "paint_crack": 1,
+            "paint_flaking": 5,
+            "paint_peeling": 4
+          },
+          "__unmatched__": {
+            "surface_rust": 2188,
+            "paint_damage": 94,
+            "paint_pinholes": 37,
+            "paint_blistering": 26,
+            "oil_marks": 29,
+            "paint_orange_peel": 22,
+            "wet_area_water": 113,
+            "paint_peeling": 142,
+            "paint_sagging": 92,
+            "paint_solvent_pop": 14,
+            "paint_scratches": 43,
+            "water_marks": 32,
+            "paint_dust_nibs": 21,
+            "paint_fisheye": 2,
+            "paint_crack": 43,
+            "paint_flaking": 95
+          },
+          "paint_damage": {
+            "__unmatched__": 104,
+            "paint_damage": 190,
+            "paint_orange_peel": 1
+          },
+          "paint_orange_peel": {
+            "paint_dust_nibs": 1,
+            "__unmatched__": 31,
+            "paint_orange_peel": 39,
+            "paint_sagging": 1
+          },
+          "paint_dust_nibs": {
+            "paint_dust_nibs": 26,
+            "__unmatched__": 56
+          },
+          "paint_pinholes": {
+            "paint_pinholes": 23,
+            "__unmatched__": 30
+          },
+          "paint_blistering": {
+            "paint_blistering": 44,
+            "__unmatched__": 165
+          },
+          "oil_marks": {
+            "oil_marks": 37,
+            "__unmatched__": 156
+          },
+          "paint_sagging": {
+            "paint_sagging": 115,
+            "__unmatched__": 241,
+            "paint_orange_peel": 1,
+            "paint_blistering": 3
+          },
+          "paint_peeling": {
+            "paint_peeling": 209,
+            "__unmatched__": 211,
+            "surface_rust": 2
+          },
+          "paint_scratches": {
+            "paint_scratches": 46,
+            "__unmatched__": 118
+          },
+          "water_marks": {
+            "water_marks": 67,
+            "__unmatched__": 91
+          },
+          "wet_area_water": {
+            "wet_area_water": 288,
+            "__unmatched__": 100
+          },
+          "paint_fisheye": {
+            "paint_fisheye": 4,
+            "__unmatched__": 16
+          },
+          "paint_solvent_pop": {
+            "__unmatched__": 42,
+            "paint_solvent_pop": 12
+          },
+          "paint_crack": {
+            "__unmatched__": 176,
+            "water_marks": 1,
+            "paint_crack": 45
+          },
+          "paint_flaking": {
+            "__unmatched__": 450,
+            "paint_crack": 3,
+            "paint_flaking": 130,
+            "surface_rust": 4
+          }
+        }
+      },
+      "elapsed_sec": 147.691
+    },
+    "errors": []
+  },
+  "gate": {
+    "passed": false,
+    "failures": [
+      {
+        "code": "gate.tier2_seg_map_low",
+        "message": "Tier 2 mask mAP50-95 thấp hơn ngưỡng.",
+        "value": 0.22335300360591342,
+        "threshold": 0.3
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của surface_rust thấp hơn ngưỡng.",
+        "value": 0.14392687931523876,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của paint_flaking thấp hơn ngưỡng.",
+        "value": 0.13487280657973927,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của paint_blistering thấp hơn ngưỡng.",
+        "value": 0.16430688715122824,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của paint_crack thấp hơn ngưỡng.",
+        "value": 0.1271616017409408,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của paint_sagging thấp hơn ngưỡng.",
+        "value": 0.13413276901667587,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của paint_scratches thấp hơn ngưỡng.",
+        "value": 0.13546280606691294,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của oil_marks thấp hơn ngưỡng.",
+        "value": 0.07398333342081195,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của paint_solvent_pop thấp hơn ngưỡng.",
+        "value": 0.12123850102578611,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier2_per_class_map_low",
+        "message": "Tier 2 mask mAP50-95 của paint_dust_nibs thấp hơn ngưỡng.",
+        "value": 0.13482735611487157,
+        "threshold": 0.2
+      },
+      {
+        "code": "gate.tier1_macro_f1_low",
+        "message": "Tier 1 family macro-F1 thấp hơn ngưỡng.",
+        "value": 0.457018,
+        "threshold": 0.6
+      },
+      {
+        "code": "gate.tier1_recall_low",
+        "message": "Tier 1 recall của contamination thấp hơn ngưỡng.",
+        "value": 0.19171,
+        "threshold": 0.7
+      },
+      {
+        "code": "gate.tier1_recall_low",
+        "message": "Tier 1 recall của surface_degradation thấp hơn ngưỡng.",
+        "value": 0.325053,
+        "threshold": 0.65
+      }
+    ],
+    "warnings": [],
+    "config": {
+      "min_tier1_macro_f1": 0.6,
+      "min_tier1_recall": {
+        "contamination": 0.7,
+        "surface_degradation": 0.65,
+        "moisture": 0.65
+      },
+      "min_tier2_seg_map50_95": 0.3,
+      "min_tier2_per_class_seg_map50_95": 0.2,
+      "max_cross_family_rate": 0.25,
+      "require_all_classes_in_valid": false,
+      "strict_leakage": false
+    }
+  }
+}

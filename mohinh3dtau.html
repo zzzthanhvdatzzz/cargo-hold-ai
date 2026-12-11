@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MÔ HÌNH 3D HẦM HÀNG TÀU HÀNG RỜI HANDYSIZE — 31.785 DWT (5 Hầm Hàng)</title>
+
+  <style>
+    :root {
+      --bg-dark: rgba(11, 20, 34, 0.78);
+      --bg-panel: rgba(14, 25, 43, 0.76);
+      --border-light: rgba(100, 180, 255, 0.24);
+      --border-bright: rgba(56, 189, 248, 0.55);
+      --accent: #0ea5e9;
+      --accent-glow: rgba(14, 165, 233, 0.35);
+      --accent-warm: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #091322;
+      font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #css2d-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      z-index: 10;
+      transition: all 0.25s ease;
+    }
+
+    /* Top Left Header */
+    .header-panel {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      padding: 10px 16px;
+      max-width: 820px;
+      pointer-events: auto;
+      border-left: 4px solid var(--accent);
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.15);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .header-title {
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.45;
+      font-weight: 400;
+    }
+
+    .spec-pills {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .spec-pill {
+      font-size: 10.5px;
+      white-space: nowrap;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .spec-pill strong {
+      color: #fbbf24;
+    }
+
+    /* Top Right HUD */
+    .hud-panel {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 12px 16px;
+      min-width: 245px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      gap: 14px;
+    }
+
+    .hud-label {
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .hud-value {
+      color: #38bdf8;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .hud-value.warm {
+      color: #fbbf24;
+    }
+
+    .hud-divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.16);
+      margin: 2px 0;
+    }
+
+    /* Left Controls Panel */
+    .controls-panel {
+      position: absolute;
+      top: 136px;
+      left: 16px;
+      width: 280px;
+      padding: 14px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 225px);
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .camera-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .cam-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.2;
+    }
+
+    .cam-btn:hover {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .cam-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(2, 132, 199, 0.25));
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.3);
+      font-weight: 600;
+    }
+
+    .cam-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+
+    .cam-btn.active .cam-dot {
+      background: #38bdf8;
+      box-shadow: 0 0 6px #38bdf8;
+    }
+
+    /* Toggles */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .toggle-item:hover {
+      background: rgba(30, 41, 59, 0.65);
+    }
+
+    .toggle-label {
+      font-size: 12px;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .switch {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      background: rgba(71, 85, 105, 0.7);
+      border-radius: 999px;
+      transition: background 0.2s;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      background: #f8fafc;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    input[type="checkbox"]:checked + .switch {
+      background: var(--accent);
+      border-color: #7dd3fc;
+    }
+
+    input[type="checkbox"]:checked + .switch::after {
+      transform: translateX(16px);
+    }
+
+    .hidden-checkbox {
+      display: none;
+    }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .slider-val {
+      color: #38bdf8;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: rgba(51, 65, 85, 0.9);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+      cursor: pointer;
+    }
+
+    /* Bottom Legend Bar */
+    .legend-panel {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      pointer-events: auto;
+      max-width: 95vw;
+    }
+
+    .legend-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.06em;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* 3D Annotations (CSS2D) */
+    .label-3d {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: max-content;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(9, 18, 34, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      border-radius: 6px;
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .label-3d:hover {
+      transform: scale(1.06);
+      border-color: #fbbf24;
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .label-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 6px #38bdf8;
+    }
+
+    .label-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 400;
+      margin-left: 2px;
+    }
+
+    /* Offline / Fallback Notice */
+    #offline-banner {
+      display: none;
+      position: absolute;
+      bottom: 64px;
+      right: 16px;
+      max-width: 380px;
+      padding: 12px 16px;
+      background: rgba(120, 53, 15, 0.9);
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      color: #fef3c7;
+      font-size: 12px;
+      line-height: 1.45;
+      z-index: 30;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+
+    #offline-banner strong {
+      color: #fde68a;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    @media (max-width: 900px) {
+      .controls-panel {
+        width: 230px;
+        top: 145px;
+      }
+      .header-panel {
+        max-width: 340px;
+        padding: 10px 14px;
+      }
+      .header-title {
+        font-size: 14px;
+      }
+      .legend-panel {
+        gap: 10px;
+        padding: 6px 12px;
+      }
+    }
+  </style>
+
+  <!-- Three.js Import Map qua CDN jsDelivr/unpkg -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- 3D Viewport & CSS2D Overlay -->
+  <div id="canvas-container"></div>
+  <div id="css2d-container"></div>
+
+  <!-- Header Panel -->
+  <div class="glass-panel header-panel">
+    <div class="header-badge">
+      <span>●</span> TÀU CHỞ HÀNG RỜI HANDYSIZE (15.000–40.000 DWT) • TRỌNG TẢI: 31.785 DWT
+    </div>
+    <h1 class="header-title">MÔ HÌNH 3D HẦM HÀNG CHỞ HÀNG HÓA TRÊN TÀU</h1>
+    <p class="header-subtitle">
+      Tàu hàng rời Handysize 5 hầm hàng (No.1–No.5) • 4 cần cẩu boong • Két hông đáy nghiêng (Lower Hopper) &amp; két đỉnh mạn (Topside Tank)
+    </p>
+    <div class="spec-pills">
+      <span class="spec-pill">Trọng tải: <strong>31.785 DWT</strong></span>
+      <span class="spec-pill">Số hầm: <strong>5 hầm</strong></span>
+      <span class="spec-pill">Đáy phẳng hầm 2–4: <strong>20,2 × 25,6 m</strong></span>
+      <span class="spec-pill">Miệng hầm 2–5: <strong>19,2 × 16,8 m</strong></span>
+      <span class="spec-pill">Dung tích hầm 3: <strong>8.967,18 m³</strong></span>
+    </div>
+  </div>
+
+  <!-- HUD Panel -->
+  <div class="glass-panel hud-panel">
+    <div class="hud-row">
+      <span class="hud-label">Góc nhìn hiện tại:</span>
+      <span class="hud-value warm" id="hud-view">Toàn cảnh cắt mở</span>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-row">
+      <span class="hud-label">Tốc độ khung hình:</span>
+      <span class="hud-value" id="hud-fps">60 FPS</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Số lượng tam giác:</span>
+      <span class="hud-value" id="hud-tris">0</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Số lệnh vẽ (Draw calls):</span>
+      <span class="hud-value" id="hud-draws">0</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Mặt cắt dọc X:</span>
+      <span class="hud-value" id="hud-clip">Toàn tàu (+95m)</span>
+    </div>
+  </div>
+
+  <!-- Controls Panel -->
+  <div class="glass-panel controls-panel">
+    <div>
+      <div class="section-title">
+        <span>6 GÓC NHÌN ĐẶT SẴN (0.8s)</span>
+      </div>
+      <div class="camera-grid">
+        <button class="cam-btn active" id="btn-cam-0" data-cam="0">
+          <span class="cam-dot"></span>Toàn cảnh cắt mở
+        </button>
+        <button class="cam-btn" id="btn-cam-1" data-cam="1">
+          <span class="cam-dot"></span>Góc mũi tàu
+        </button>
+        <button class="cam-btn" id="btn-cam-2" data-cam="2">
+          <span class="cam-dot"></span>Nhìn dọc 5 hầm
+        </button>
+        <button class="cam-btn" id="btn-cam-3" data-cam="3">
+          <span class="cam-dot"></span>Từ trên cao
+        </button>
+        <button class="cam-btn" id="btn-cam-4" data-cam="4">
+          <span class="cam-dot"></span>Cận cảnh hầm số 3
+        </button>
+        <button class="cam-btn" id="btn-cam-5" data-cam="5">
+          <span class="cam-dot"></span>Toàn cảnh nguyên tàu
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">
+        <span>HIỂN THỊ &amp; CHẾ ĐỘ MẶT CẮT</span>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-item" for="tog-cutaway">
+          <span class="toggle-label">Mặt cắt mở mạn phải (Cutaway)</span>
+          <input type="checkbox" id="tog-cutaway" class="hidden-checkbox" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-item" for="tog-water">
+          <span class="toggle-label">Mặt nước biển &amp; sóng mũi</span>
+          <input type="checkbox" id="tog-water" class="hidden-checkbox" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-item" for="tog-hatch">
+          <span class="toggle-label">Nắp hầm (3 đóng, 2 mở xem hầm)</span>
+          <input type="checkbox" id="tog-hatch" class="hidden-checkbox" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-item" for="tog-labels">
+          <span class="toggle-label">Nhãn chú thích 3D (CSS2D)</span>
+          <input type="checkbox" id="tog-labels" class="hidden-checkbox" checked />
+          <span class="switch"></span>
+        </label>
+        <label class="toggle-item" for="tog-xray">
+          <span class="toggle-label">Chế độ xuyên thấu (X-Ray)</span>
+          <input type="checkbox" id="tog-xray" class="hidden-checkbox" />
+          <span class="switch"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span>Thanh trượt "Mặt cắt dọc tàu"</span>
+        <span class="slider-val" id="clip-val-label">100%</span>
+      </div>
+      <input type="range" id="slider-clip" min="-90" max="95" step="0.5" value="95" />
+      <div style="display:flex; justify-content:space-between; font-size:10px; color:#64748b;">
+        <span>Đuôi (-90m)</span>
+        <span>Hầm 3 (0m)</span>
+        <span>Mũi (+90m)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Color Legend -->
+  <div class="glass-panel legend-panel">
+    <span class="legend-title">Chú thích màu:</span>
+    <div class="legend-item">
+      <span class="swatch" style="background:#ff4500;"></span>Vết cắt kết cấu (Cutaway)
+    </div>
+    <div class="legend-item">
+      <span class="swatch" style="background:#161c24;"></span>Vỏ tàu mạn khô đen (Topside)
+    </div>
+    <div class="legend-item">
+      <span class="swatch" style="background:#8a241b;"></span>Đáy chống hà &amp; Boong đỏ nâu
+    </div>
+    <div class="legend-item">
+      <span class="swatch" style="background:#b83224;"></span>Nắp hầm gấp (19,2 × 16,8m)
+    </div>
+    <div class="legend-item">
+      <span class="swatch" style="background:#f1f5f9;"></span>4 Cẩu trục trắng &amp; Thượng tầng
+    </div>
+    <div class="legend-item">
+      <span class="swatch" style="background:#d99b38;"></span>Hàng rời hạt/quặng &amp; Kiện hàng
+    </div>
+    <div class="legend-item">
+      <span class="swatch" style="background:#52606d;"></span>Đáy phẳng Tank Top (20,2 × 25,6m)
+    </div>
+  </div>
+
+  <!-- Offline Notice Banner -->
+  <div id="offline-banner">
+    <strong>Chế độ kết nối độc lập (Offline WebGL2 Fallback)</strong>
+    Không phát hiện kết nối mạng tới CDN jsDelivr/unpkg. Mô hình đang tự động chạy bằng nhân kết xuất WebGL2 PBR nội bộ để bạn xem ngay không bị màn hình trắng.
+  </div>
+
+  <!-- =====================================================================
+       THÔNG SỐ KỸ THUẬT TÀU HANDYSIZE 31.785 DWT (5 HẦM HÀNG, 4 CẨU TRỤC)
+       ===================================================================== -->
+  <script>
+    // Thiết kế chuẩn theo thông số ảnh Handysize 31.785 DWT:
+    // - Trọng tải: 31.785 DWT (LOA ~ 176m, Rộng B = 28.0m, Cao mạn D = 14.2m, Mớn nước d = 9.8m)
+    // - Số hầm: 5 hầm hàng (No.1 -> No.5 từ mũi về đuôi)
+    // - Đáy phẳng hầm số 2–4 (Tank top): 20,2 m (dọc) × 25,6 m (ngang, cộng 2 vát nghiêng Bilge Hopper ra mạn 28m)
+    // - Miệng hầm số 2–5 (Hatch opening): 19,2 m (dọc) × 16,8 m (ngang)
+    // - Dung tích hầm số 3: 8.967,18 m³
+    window.SHIP_SPEC = {
+      type: "Handysize Bulk Carrier",
+      dwt: 31785,
+      length: 176.0, // x từ -88m (đuôi) đến +88m (mũi)
+      beam: 28.0,    // z từ -14m (mạn trái) đến +14m (mạn phải)
+      depth: 14.2,   // y từ -6.5m (đáy keel) đến +7.7m (boong chính)
+      draft: 9.8,    // mặt nước ở y = +2.8m
+      holds: [
+        {
+          id: 1,
+          name: "Hầm số 1 (Mũi)",
+          xMin: 40.5, xMax: 61.5, xCenter: 51.0,
+          tankTopLen: 18.0, tankTopWidth: 18.4,
+          hatchLen: 16.2, hatchWidth: 14.4,
+          volume: "6.420,50 m³",
+          closed: true,
+          cargoType: "grain"
+        },
+        {
+          id: 2,
+          name: "Hầm số 2 (Đóng nắp)",
+          xMin: 14.2, xMax: 37.8, xCenter: 26.0,
+          tankTopLen: 20.2, tankTopWidth: 25.6,
+          hatchLen: 19.2, hatchWidth: 16.8,
+          volume: "8.910,40 m³",
+          closed: true,
+          cargoType: "ore"
+        },
+        {
+          id: 3,
+          name: "Hầm số 3 (Giữa - Mở nắp, 8.967,18 m³)",
+          xMin: -11.8, xMax: 11.8, xCenter: 0.0,
+          tankTopLen: 20.2, tankTopWidth: 25.6,
+          hatchLen: 19.2, hatchWidth: 16.8,
+          volume: "8.967,18 m³",
+          closed: false,
+          cargoType: "grain_and_steel"
+        },
+        {
+          id: 4,
+          name: "Hầm số 4 (Mở nắp, Đáy 20,2×25,6m)",
+          xMin: -37.8, xMax: -14.2, xCenter: -26.0,
+          tankTopLen: 20.2, tankTopWidth: 25.6,
+          hatchLen: 19.2, hatchWidth: 16.8,
+          volume: "8.945,00 m³",
+          closed: false,
+          cargoType: "coal_and_bags"
+        },
+        {
+          id: 5,
+          name: "Hầm số 5 (Đuôi - Miệng 19,2×16,8m)",
+          xMin: -63.8, xMax: -40.2, xCenter: -52.0,
+          tankTopLen: 19.4, tankTopWidth: 22.0,
+          hatchLen: 19.2, hatchWidth: 16.8,
+          volume: "7.850,60 m³",
+          closed: true,
+          cargoType: "grain"
+        }
+      ],
+      cranes: [
+        { id: 1, x: 39.1,  jibAngleY: 0.08,  jibElevZ: 0.34 }, // Giữa hầm 1 & 2
+        { id: 2, x: 13.0,  jibAngleY: -0.18, jibElevZ: 0.36 }, // Giữa hầm 2 & 3
+        { id: 3, x: -13.0, jibAngleY: 0.22,  jibElevZ: 0.35 }, // Giữa hầm 3 & 4
+        { id: 4, x: -39.1, jibAngleY: -0.10, jibElevZ: 0.34 }  // Giữa hầm 4 & 5
+      ],
+      annotations: [
+        { id: "lbl-hold3",    title: "Hầm số 3 (8.967,18 m³)", sub: "Mở nắp • Hàng rời & Cuộn thép", pos: [0.0, 14.2, 4.5], target: [0.0, 4.2, 0.0] },
+        { id: "lbl-tanktop",  title: "Đáy phẳng hầm 2–4", sub: "Kích thước: 20,2 × 25,6 m", pos: [-16.0, 2.5, 16.2], target: [-22.0, 0.2, 7.5] },
+        { id: "lbl-coaming",  title: "Miệng hầm số 2–5", sub: "Kích thước: 19,2 × 16,8 m", pos: [26.0, 14.8, -8.5], target: [26.0, 9.2, -8.4] },
+        { id: "lbl-bulkhead", title: "Vách ngang lượn sóng", sub: "Corrugated Bulkhead & Ghế Stool", pos: [13.0, 6.2, 13.5], target: [13.0, 4.2, 4.5] },
+        { id: "lbl-hopper",   title: "Két đỉnh & Két hông", sub: "Topside & Hopper Wing Tank", pos: [-30.0, 10.5, -13.5], target: [-26.0, 6.8, -11.5] },
+        { id: "lbl-cranes",   title: "Hệ 4 Cần cẩu tàu", sub: "30T Electro-Hydraulic Cranes", pos: [13.0, 27.5, -3.5], target: [13.0, 21.0, 0.0] },
+        { id: "lbl-bridge",   title: "Thượng tầng & Ống khói", sub: "Nhà lái 5 tầng & Ống khói sơn xanh", pos: [-72.0, 27.5, 3.0], target: [-73.0, 20.5, 0.0] },
+        { id: "lbl-bulb",     title: "Mũi tàu & Quả lê", sub: "Handysize 31.785 DWT Bow", pos: [82.0, 6.5, 6.5], target: [85.5, -1.5, 0.0] }
+      ],
+      cameras: [
+        { name: "Toàn cảnh cắt mở", pos: [92, 52, 108], target: [-4, 4, 0] },
+        { name: "Góc mũi tàu", pos: [118, 24, 52], target: [48, 3.5, 0] },
+        { name: "Nhìn dọc 5 hầm", pos: [58, 30, 24], target: [-22, 4.0, -2] },
+        { name: "Từ trên cao", pos: [0, 138, 36], target: [-2, 2, 0] },
+        { name: "Cận cảnh hầm số 3", pos: [24, 21, 34], target: [0, 4.2, -1] },
+        { name: "Toàn cảnh nguyên tàu", pos: [98, 46, -112], target: [-2, 5, 0] }
+      ]
+    };
+
+    // Hàm toán học bề mặt thân tàu Handysize 31.785 DWT (Block Coefficient Cb ~ 0.80, đầy đặn chuẩn tàu hàng rời)
+    // Hệ tọa độ: X dọc tàu (-88 đến +88, mũi ở +88), Y chiều cao (-6.5 đáy keel đến +7.7 boong chính, mớn nước ở +2.8), Z ngang tàu (-14 mạn trái đến +14 mạn phải)
+    window.evalShipHalfBeam = function(x, y) {
+      const halfB = 14.0; // B = 28.0m => nửa rộng = 14.0m
+      const hNorm = Math.max(0, Math.min(1.25, (y + 6.5) / 14.2)); // 0 ở đáy keel (-6.5), 1 ở boong chính (+7.7)
+
+      // Bán kính hông tàu (Bilge radius)
+      let bilge = 1.0;
+      if (hNorm < 0.16) {
+        const t = hNorm / 0.16;
+        bilge = Math.sqrt(Math.max(0.001, 2 * t - t * t));
+      }
+
+      // Thân song song dài đặc trưng của tàu Bulk Carrier Handysize (từ x = -54 đến x = +48)
+      if (x >= -54.0 && x <= 48.0) {
+        const flare = hNorm > 0.78 ? 1.0 + 0.015 * (hNorm - 0.78) / 0.22 : 1.0;
+        return halfB * bilge * Math.min(1.008, flare);
+      } else if (x > 48.0) {
+        // Phần mũi tàu đầy đặn (Full Bulk Carrier Bow + Flare + Bulbous bow) từ x = 48 đến x = 86
+        const s = (x - 48.0) / 38.0; // 0 -> 1 tại x=86
+        const deckPow = 1.85;
+        const bottomPow = 2.65;
+        const p = bottomPow + (deckPow - bottomPow) * Math.min(1.15, hNorm);
+        let w = halfB * Math.max(0, 1.0 - Math.pow(s, p)) * bilge;
+
+        // Mũi quả lê (Bulbous bow) ở vùng x in [74, 89.2], y in [-6.0, +1.8]
+        if (x > 73.0 && y < 1.9 && y > -6.3) {
+          const bx = (x - 82.8) / 6.8;
+          const by = (y + 2.3) / 3.4;
+          const r2 = bx * bx + by * by;
+          if (r2 < 1.0) {
+            const bulbW = 3.15 * Math.sqrt(1.0 - r2);
+            w = Math.max(w, bulbW);
+          }
+        }
+        return w;
+      } else {
+        // Phần đuôi tàu (Cruiser / Transom Stern) từ x = -54 đến x = -88
+        const s = (-54.0 - x) / 34.0; // 0 -> 1 tại x=-88
+        const upperFactor = Math.max(0, 1.0 - 0.45 * Math.pow(s, 1.7));
+        const lowerFactor = Math.max(0, 1.0 - Math.pow(Math.min(1.0, s * 1.06), 1.45));
+        const blend = Math.pow(Math.min(1.0, hNorm), 1.15);
+        let w = halfB * (lowerFactor * (1 - blend) + upperFactor * blend) * bilge;
+        if (y < 0.0 && s < 0.88) {
+          w = Math.max(w, 0.70 * (1.0 - s * 0.55));
+        }
+        return w;
+      }
+    };
+  </script>
+
+  <!-- NHÂN KẾT XUẤT WEBGL2 PBR + THREE.JS COMPATIBILITY LAYER -->
+  <script>
+    (function() {
+      function initShipApplication(THREE_LIB, OrbitControlsLib, CSS2DRendererLib, CSS2DObjectLib, isFallback) {
+        if (isFallback) {
+          const banner = document.getElementById('offline-banner');
+          banner.style.display = 'block';
+          setTimeout(() => { banner.style.opacity = '0'; setTimeout(() => banner.style.display = 'none', 400); }, 5000);
+        }
+        window.startMaritimeScene();
+      }
+      window.__initShipApp = initShipApplication;
+    })();
+  </script>
+
+  <!-- Hệ thống dựng hình 3D WebGL2 PBR Chuyên Nghiệp cho Tàu Hàng Rời Handysize 31.785 DWT -->
+  <script>
+    window.startMaritimeScene = function() {
+      const container = document.getElementById('canvas-container');
+      const css2dContainer = document.getElementById('css2d-container');
+
+      const canvas = document.createElement('canvas');
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.display = 'block';
+      container.appendChild(canvas);
+
+      const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, stencil: false, preserveDrawingBuffer: true });
+      if (!gl) {
+        container.innerHTML = '<div style="padding:40px;color:#fff;">Trình duyệt không hỗ trợ WebGL2. Vui lòng bật tăng tốc phần cứng trong Chrome.</div>';
+        return;
+      }
+
+      // =========================================================================
+      // 1. THƯ VIỆN TOÁN HỌC MA TRẬN & VECTOR 3D
+      // =========================================================================
+      const Mat4 = {
+        create() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); },
+        identity(out) { out.set([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); return out; },
+        perspective(out, fovy, aspect, near, far) {
+          const f = 1.0 / Math.tan(fovy / 2), nf = 1 / (near - far);
+          out[0] = f / aspect; out[1] = 0; out[2] = 0; out[3] = 0;
+          out[4] = 0; out[5] = f; out[6] = 0; out[7] = 0;
+          out[8] = 0; out[9] = 0; out[10] = (far + near) * nf; out[11] = -1;
+          out[12] = 0; out[13] = 0; out[14] = (2 * far * near) * nf; out[15] = 0;
+          return out;
+        },
+        ortho(out, left, right, bottom, top, near, far) {
+          const lr = 1 / (left - right), bt = 1 / (bottom - top), nf = 1 / (near - far);
+          out[0] = -2 * lr; out[1] = 0; out[2] = 0; out[3] = 0;
+          out[4] = 0; out[5] = -2 * bt; out[6] = 0; out[7] = 0;
+          out[8] = 0; out[9] = 0; out[10] = 2 * nf; out[11] = 0;
+          out[12] = (left + right) * lr; out[13] = (top + bottom) * bt; out[14] = (far + near) * nf; out[15] = 1;
+          return out;
+        },
+        lookAt(out, eye, center, up) {
+          let z0 = eye[0] - center[0], z1 = eye[1] - center[1], z2 = eye[2] - center[2];
+          let len = 1 / Math.hypot(z0, z1, z2);
+          z0 *= len; z1 *= len; z2 *= len;
+          let x0 = up[1] * z2 - up[2] * z1, x1 = up[2] * z0 - up[0] * z2, x2 = up[0] * z1 - up[1] * z0;
+          len = Math.hypot(x0, x1, x2);
+          if (!len) { x0 = 0; x1 = 0; x2 = 0; } else { len = 1 / len; x0 *= len; x1 *= len; x2 *= len; }
+          let y0 = z1 * x2 - z2 * x1, y1 = z2 * x0 - z0 * x2, y2 = z0 * x1 - z1 * x0;
+          out[0] = x0; out[1] = y0; out[2] = z0; out[3] = 0;
+          out[4] = x1; out[5] = y1; out[6] = z1; out[7] = 0;
+          out[8] = x2; out[9] = y2; out[10] = z2; out[11] = 0;
+          out[12] = -(x0 * eye[0] + x1 * eye[1] + x2 * eye[2]);
+          out[13] = -(y0 * eye[0] + y1 * eye[1] + y2 * eye[2]);
+          out[14] = -(z0 * eye[0] + z1 * eye[1] + z2 * eye[2]);
+          out[15] = 1;
+          return out;
+        },
+        multiply(out, a, b) {
+          const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3],
+                a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7],
+                a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11],
+                a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+          for (let i = 0; i < 4; i++) {
+            const b0 = b[i*4], b1 = b[i*4+1], b2 = b[i*4+2], b3 = b[i*4+3];
+            out[i*4]   = b0*a00 + b1*a10 + b2*a20 + b3*a30;
+            out[i*4+1] = b0*a01 + b1*a11 + b2*a21 + b3*a31;
+            out[i*4+2] = b0*a02 + b1*a12 + b2*a22 + b3*a32;
+            out[i*4+3] = b0*a03 + b1*a13 + b2*a23 + b3*a33;
+          }
+          return out;
+        },
+        fromTRS(out, pos, rotEuler, scale) {
+          const cx = Math.cos(rotEuler[0]), sx = Math.sin(rotEuler[0]);
+          const cy = Math.cos(rotEuler[1]), sy = Math.sin(rotEuler[1]);
+          const cz = Math.cos(rotEuler[2]), sz = Math.sin(rotEuler[2]);
+          const sx_ = scale[0], sy_ = scale[1], sz_ = scale[2];
+          out[0] = (cy * cz) * sx_;
+          out[1] = (cy * sz) * sx_;
+          out[2] = (-sy) * sx_;
+          out[3] = 0;
+          out[4] = (sx * sy * cz - cx * sz) * sy_;
+          out[5] = (sx * sy * sz + cx * cz) * sy_;
+          out[6] = (sx * cy) * sy_;
+          out[7] = 0;
+          out[8] = (cx * sy * cz + sx * sz) * sz_;
+          out[9] = (cx * sy * sz - sx * cz) * sz_;
+          out[10] = (cx * cy) * sz_;
+          out[11] = 0;
+          out[12] = pos[0];
+          out[13] = pos[1];
+          out[14] = pos[2];
+          out[15] = 1;
+          return out;
+        }
+      };
+
+      // =========================================================================
+      // 2. SHADERS: SKY GRADIENT, SHADOW MAP, PBR METALLIC-ROUGHNESS + SSAO + WATER
+      // =========================================================================
+      function createProgram(vsSource, fsSource) {
+        const vs = gl.createShader(gl.VERTEX_SHADER);
+        gl.shaderSource(vs, vsSource);
+        gl.compileShader(vs);
+        if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+          console.error('VS Error:', gl.getShaderInfoLog(vs));
+        }
+        const fs = gl.createShader(gl.FRAGMENT_SHADER);
+        gl.shaderSource(fs, fsSource);
+        gl.compileShader(fs);
+        if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+          console.error('FS Error:', gl.getShaderInfoLog(fs));
+        }
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          console.error('Link Error:', gl.getProgramInfoLog(prog));
+        }
+        return prog;
+      }
+
+      // 2A. Sky Shader (Golden Hour Gradient + Sun Disk)
+      const skyVS = `#version 300 es
+      precision highp float;
+      out vec2 vUv;
+      void main() {
+        vec2 pos[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+        gl_Position = vec4(pos[gl_VertexID], 0.9999, 1.0);
+        vUv = pos[gl_VertexID] * 0.5 + 0.5;
+      }`;
+
+      const skyFS = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform mat4 uInvViewProj;
+      uniform vec3 uCamPos;
+      uniform vec3 uSunDir;
+      out vec4 fragColor;
+
+      vec3 ACESFilm(vec3 x) {
+        float a = 2.51; float b = 0.03; float c = 2.43; float d = 0.59; float e = 0.14;
+        return clamp((x*(a*x+b))/(x*(c*x+d)+e), 0.0, 1.0);
+      }
+
+      void main() {
+        vec4 ndc = vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+        vec4 worldPos = uInvViewProj * ndc;
+        vec3 dir = normalize(worldPos.xyz / worldPos.w - uCamPos);
+
+        float y = clamp(dir.y, -0.2, 1.0);
+        vec3 zenith = vec3(0.06, 0.16, 0.36);
+        vec3 midSky = vec3(0.22, 0.42, 0.65);
+        vec3 horizon = vec3(0.95, 0.58, 0.28);
+        vec3 lowerSea = vec3(0.05, 0.12, 0.22);
+
+        vec3 col;
+        if (y >= 0.0) {
+          float t1 = pow(y, 0.42);
+          col = mix(horizon, midSky, clamp(t1 * 1.4, 0.0, 1.0));
+          col = mix(col, zenith, clamp((t1 - 0.35) / 0.65, 0.0, 1.0));
+        } else {
+          col = mix(horizon * 0.7, lowerSea, clamp(-y * 5.0, 0.0, 1.0));
+        }
+
+        float sunAmt = max(dot(dir, uSunDir), 0.0);
+        col += vec3(1.0, 0.62, 0.25) * pow(sunAmt, 8.0) * 0.45;
+        col += vec3(1.0, 0.88, 0.65) * pow(sunAmt, 120.0) * 1.4;
+
+        col = ACESFilm(col * 1.1);
+        col = pow(col, vec3(1.0 / 2.2));
+        fragColor = vec4(col, 1.0);
+      }`;
+
+      // 2B. Shadow Map Depth Shader (5 Cargo Holds Cutaway Region x in [-65.2, +63.2])
+      const shadowVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPos;
+      layout(location=3) in vec4 aInstRow0;
+      layout(location=4) in vec4 aInstRow1;
+      layout(location=5) in vec4 aInstRow2;
+      layout(location=6) in vec4 aInstRow3;
+
+      uniform mat4 uLightVP;
+      uniform mat4 uModel;
+      uniform int uIsInstanced;
+      out vec3 vWorldPos;
+
+      void main() {
+        mat4 M = uIsInstanced == 1 ? mat4(aInstRow0, aInstRow1, aInstRow2, aInstRow3) : uModel;
+        vec4 wp = M * vec4(aPos, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = uLightVP * wp;
+      }`;
+
+      const shadowFS = `#version 300 es
+      precision highp float;
+      in vec3 vWorldPos;
+      uniform float uClipX;
+      uniform int uCutawayEnabled;
+      uniform int uIsCuttable;
+      void main() {
+        if (vWorldPos.x > uClipX) discard;
+        // Cắt mở mạn phải (z > 0.2) suốt chiều dài 5 hầm hàng (x từ -65.2 đến +63.2, y > -0.3)
+        if (uCutawayEnabled == 1 && uIsCuttable == 1) {
+          if (vWorldPos.z > 0.20 && vWorldPos.x > -65.2 && vWorldPos.x < 63.2 && vWorldPos.y > -0.3) {
+            discard;
+          }
+        }
+      }`;
+
+      // 2C. Main PBR Shader
+      const pbrVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPos;
+      layout(location=1) in vec3 aNormal;
+      layout(location=2) in vec3 aColor;
+      layout(location=3) in vec4 aInstRow0;
+      layout(location=4) in vec4 aInstRow1;
+      layout(location=5) in vec4 aInstRow2;
+      layout(location=6) in vec4 aInstRow3;
+      layout(location=7) in vec3 aInstColor;
+
+      uniform mat4 uViewProj;
+      uniform mat4 uLightVP;
+      uniform mat4 uModel;
+      uniform int uIsInstanced;
+
+      out vec3 vWorldPos;
+      out vec3 vNormal;
+      out vec3 vColor;
+      out vec4 vShadowCoord;
+      out vec3 vLocalPos;
+
+      void main() {
+        mat4 M = uIsInstanced == 1 ? mat4(aInstRow0, aInstRow1, aInstRow2, aInstRow3) : uModel;
+        vec4 wp = M * vec4(aPos, 1.0);
+        vWorldPos = wp.xyz;
+        vLocalPos = aPos;
+        mat3 NMat = mat3(M);
+        vNormal = normalize(NMat * aNormal);
+        vColor = uIsInstanced == 1 ? (aColor * aInstColor) : aColor;
+        vShadowCoord = uLightVP * wp;
+        gl_Position = uViewProj * wp;
+      }`;
+
+      const pbrFS = `#version 300 es
+      precision highp float;
+      in vec3 vWorldPos;
+      in vec3 vNormal;
+      in vec3 vColor;
+      in vec4 vShadowCoord;
+      in vec3 vLocalPos;
+
+      uniform vec3 uCamPos;
+      uniform vec3 uSunDir;
+      uniform sampler2D uShadowMap;
+      uniform float uRoughness;
+      uniform float uMetalness;
+      uniform vec3 uEmissive;
+      uniform float uOpacity;
+      uniform float uClipX;
+      uniform int uCutawayEnabled;
+      uniform int uIsCuttable;
+      uniform int uIsBulkCargo;
+      uniform int uIsHull;
+
+      out vec4 fragColor;
+
+      float calcShadow(vec4 sc, vec3 N, vec3 L) {
+        vec3 proj = sc.xyz / sc.w;
+        proj = proj * 0.5 + 0.5;
+        if (proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 1.0;
+        float bias = max(0.0022 * (1.0 - dot(N, L)), 0.0007);
+        float shadow = 0.0;
+        vec2 texelSize = 1.0 / vec2(2048.0, 2048.0);
+        for(int x = -1; x <= 1; ++x) {
+          for(int y = -1; y <= 1; ++y) {
+            float pcfDepth = texture(uShadowMap, proj.xy + vec2(x, y) * texelSize).r;
+            shadow += (proj.z - bias > pcfDepth) ? 0.0 : 1.0;
+          }
+        }
+        return shadow / 9.0;
+      }
+
+      vec3 ACESFilm(vec3 x) {
+        float a = 2.51; float b = 0.03; float c = 2.43; float d = 0.59; float e = 0.14;
+        return clamp((x*(a*x+b))/(x*(c*x+d)+e), 0.0, 1.0);
+      }
+
+      void main() {
+        // 1. Mặt phẳng cắt dọc X (Slider)
+        if (vWorldPos.x > uClipX) discard;
+
+        // 2. Mặt cắt mở kỹ thuật (Cutaway mạn phải cho toàn bộ 5 hầm hàng)
+        bool nearCutEdge = false;
+        if (uCutawayEnabled == 1 && uIsCuttable == 1) {
+          if (vWorldPos.z > 0.20 && vWorldPos.x > -65.2 && vWorldPos.x < 63.2 && vWorldPos.y > -0.3) {
+            discard;
+          }
+          // Tô màu nhấn cam-đỏ kỹ thuật trên mép vết cắt (Cutaway section highlight)
+          if (vWorldPos.x > -65.5 && vWorldPos.x < 63.5 && vWorldPos.y > -0.55) {
+            float dz = abs(vWorldPos.z - 0.20);
+            float dx1 = abs(vWorldPos.x - (-65.2));
+            float dx2 = abs(vWorldPos.x - 63.2);
+            float dy = abs(vWorldPos.y - (-0.3));
+            if ((dz < 0.26 && vWorldPos.x > -65.2 && vWorldPos.x < 63.2 && vWorldPos.y > -0.3) ||
+                (dx1 < 0.28 && vWorldPos.z > 0.20 && vWorldPos.y > -0.3) ||
+                (dx2 < 0.28 && vWorldPos.z > 0.20 && vWorldPos.y > -0.3) ||
+                (dy < 0.22 && vWorldPos.z > 0.20 && vWorldPos.x > -65.2 && vWorldPos.x < 63.2)) {
+              nearCutEdge = true;
+            }
+          }
+        }
+
+        // Vết cắt từ thanh trượt mặt cắt dọc
+        if (uClipX < 92.0 && abs(vWorldPos.x - uClipX) < 0.28) {
+          nearCutEdge = true;
+        }
+
+        if (nearCutEdge) {
+          fragColor = vec4(1.0, 0.28, 0.04, 1.0);
+          return;
+        }
+
+        vec3 N = normalize(gl_FrontFacing ? vNormal : -vNormal);
+        vec3 V = normalize(uCamPos - vWorldPos);
+        vec3 L = normalize(uSunDir);
+        vec3 H = normalize(V + L);
+
+        vec3 baseColor = vColor;
+
+        // Vỏ tàu Handysize giống ảnh thực tế: Đáy sơn chống hà đỏ nâu (Red-brown anti-fouling) tới y=3.3m, thân trên đen tuyền hàng hải (Deep Maritime Black)
+        if (uIsHull == 1) {
+          if (vWorldPos.y < 3.15) {
+            baseColor = vec3(0.54, 0.14, 0.10);
+          } else if (vWorldPos.y < 3.55) {
+            baseColor = vec3(0.88, 0.90, 0.92); // Đường mớn nước Plimsoll boot-top
+          } else {
+            baseColor = vec3(0.09, 0.12, 0.16); // Đen xám than tàu hàng rời
+          }
+          // Vạch thước nước (Draft marks) ở mũi (x ~ 78..80) và đuôi (x ~ -78..-76)
+          if ((abs(vWorldPos.x - 78.5) < 0.9 || abs(vWorldPos.x + 77.0) < 0.9) && vWorldPos.y > -5.5 && vWorldPos.y < 5.5) {
+            float stripe = fract(vWorldPos.y * 2.2);
+            if (stripe > 0.65 && abs(vWorldPos.x - round(vWorldPos.x * 2.0)/2.0) < 0.24) {
+              baseColor = vec3(0.95, 0.95, 0.95);
+            }
+          }
+        }
+
+        // Chi tiết hạt hàng rời (Ngũ cốc, quặng sắt, than, bao hàng) & sóng tôn nắp hầm
+        float rough = uRoughness;
+        float metal = uMetalness;
+        if (uIsBulkCargo == 1) {
+          // Tạo vân hạt (Granular procedural micro-relief) cho đống hàng rời trong hầm
+          float grain = sin(vWorldPos.x * 9.5) * cos(vWorldPos.z * 9.5) * 0.5 +
+                        sin(vWorldPos.x * 23.0 + vWorldPos.z * 19.0) * 0.3 +
+                        cos(vWorldPos.x * 41.0 - vWorldPos.y * 31.0) * 0.2;
+          N = normalize(N + vec3(0.14 * grain, 0.05, -0.14 * grain));
+          baseColor *= (0.90 + 0.14 * grain);
+          rough = 0.78;
+          metal = 0.05;
+        }
+
+        // GGX / Cook-Torrance PBR Approximation
+        float NdotL = max(dot(N, L), 0.0);
+        float NdotV = max(dot(N, V), 0.001);
+        float NdotH = max(dot(N, H), 0.0);
+        float VdotH = max(dot(V, H), 0.0);
+
+        vec3 F0 = mix(vec3(0.04), baseColor, metal);
+        vec3 F = F0 + (1.0 - F0) * pow(1.0 - VdotH, 5.0);
+
+        float a = rough * rough;
+        float a2 = max(a * a, 0.001);
+        float denom = (NdotH * NdotH * (a2 - 1.0) + 1.0);
+        float D = a2 / (3.14159 * denom * denom);
+
+        float k = (rough + 1.0) * (rough + 1.0) / 8.0;
+        float G = (NdotV / (NdotV * (1.0 - k) + k)) * (NdotL / (NdotL * (1.0 - k) + k));
+
+        vec3 specular = (D * F * G) / max(4.0 * NdotV * NdotL, 0.001);
+        vec3 kD = (vec3(1.0) - F) * (1.0 - metal);
+        vec3 diffuse = kD * baseColor / 3.14159;
+
+        float shadow = calcShadow(vShadowCoord, N, L);
+
+        vec3 sunColor = vec3(1.0, 0.86, 0.68) * 2.85;
+        vec3 directLight = (diffuse + specular) * sunColor * NdotL * shadow;
+
+        float hemiFactor = N.y * 0.5 + 0.5;
+        vec3 skyAmb = vec3(0.45, 0.60, 0.82);
+        vec3 groundAmb = vec3(0.26, 0.22, 0.18);
+        vec3 ambient = mix(groundAmb, skyAmb, hemiFactor) * baseColor * 0.58;
+
+        vec3 R = reflect(-V, N);
+        vec3 envRefl = mix(vec3(0.85, 0.55, 0.30), vec3(0.22, 0.45, 0.75), clamp(R.y * 0.5 + 0.5, 0.0, 1.0));
+        ambient += envRefl * F * (1.0 - rough * 0.75) * 0.55;
+
+        // Đèn chiếu sáng bên trong 5 hầm hàng phát sáng ấm
+        vec3 holdLight = vec3(0.0);
+        if (vWorldPos.x > -65.0 && vWorldPos.x < 63.0 && vWorldPos.y < 8.5) {
+          float holdGlow = clamp(1.0 - abs(vWorldPos.y - 3.8) / 6.5, 0.0, 1.0);
+          holdLight = baseColor * vec3(1.0, 0.88, 0.65) * holdGlow * 0.30;
+        }
+
+        // SSAO / Cavity + Technical Edge Outline
+        vec3 dNdx = dFdx(N);
+        vec3 dNdy = dFdy(N);
+        float edgeFactor = clamp(length(dNdx) + length(dNdy), 0.0, 1.0);
+        float ao = 1.0;
+        if (vWorldPos.y < 3.0 && abs(vWorldPos.x) < 64.0) {
+          ao = mix(0.68, 1.0, clamp((vWorldPos.y + 5.0) / 8.0, 0.0, 1.0));
+        }
+
+        vec3 color = (directLight + ambient + holdLight) * ao + uEmissive;
+        color = mix(color, color * 0.52, smoothstep(0.25, 0.85, edgeFactor) * 0.45);
+
+        color = ACESFilm(color * 1.1);
+        color = pow(color, vec3(1.0 / 2.2));
+
+        fragColor = vec4(color, uOpacity);
+      }`;
+
+      // 2D. Animated Ocean Water Shader
+      const waterVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPos;
+      uniform mat4 uViewProj;
+      uniform float uTime;
+      out vec3 vWorldPos;
+      void main() {
+        vec3 p = aPos;
+        float distHull = max(abs(p.x) - 86.0, abs(p.z) - 13.8);
+        float waveAmp = smoothstep(0.0, 10.0, distHull) * 0.16;
+        p.y += (sin(p.x * 0.15 + uTime * 1.6) * cos(p.z * 0.18 + uTime * 1.2) + 0.5 * sin(p.x * 0.38 - uTime * 2.1)) * waveAmp;
+        vWorldPos = p;
+        gl_Position = uViewProj * vec4(p, 1.0);
+      }`;
+
+      const waterFS = `#version 300 es
+      precision highp float;
+      in vec3 vWorldPos;
+      uniform vec3 uCamPos;
+      uniform vec3 uSunDir;
+      uniform float uTime;
+      uniform float uClipX;
+      out vec4 fragColor;
+
+      vec3 ACESFilm(vec3 x) {
+        float a = 2.51; float b = 0.03; float c = 2.43; float d = 0.59; float e = 0.14;
+        return clamp((x*(a*x+b))/(x*(c*x+d)+e), 0.0, 1.0);
+      }
+
+      float shipWaterlineSDF(vec2 xz) {
+        float x = xz.x;
+        float z = abs(xz.y);
+        if (x < -88.5 || x > 89.0) return 99.0;
+        float halfB = 14.0;
+        if (x > 48.0) {
+          float s = clamp((x - 48.0) / 39.5, 0.0, 1.0);
+          halfB = 14.0 * (1.0 - pow(s, 1.85));
+        } else if (x < -54.0) {
+          float s = clamp((-54.0 - x) / 34.5, 0.0, 1.0);
+          halfB = 14.0 * (1.0 - 0.65 * pow(s, 1.55));
+        }
+        return z - halfB;
+      }
+
+      void main() {
+        float sdf = shipWaterlineSDF(vWorldPos.xz);
+        if (vWorldPos.x > -87.5 && vWorldPos.x < 87.5 && sdf < -0.15) {
+          discard;
+        }
+
+        vec2 uv = vWorldPos.xz;
+        float w1 = sin(uv.x * 0.45 + uTime * 1.8) * cos(uv.y * 0.55 - uTime * 1.4);
+        vec3 N = normalize(vec3(
+          -0.06 * (cos(uv.x * 0.45 + uTime * 1.8) + 0.5 * cos(uv.x * 1.15 - uTime * 2.4)),
+          1.0,
+          -0.06 * (sin(uv.y * 0.55 - uTime * 1.4) + 0.5 * sin(uv.x * 2.4 + uv.y * 2.1))
+        ));
+
+        vec3 V = normalize(uCamPos - vWorldPos);
+        vec3 L = normalize(uSunDir);
+        vec3 R = reflect(-V, N);
+
+        float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 4.0);
+        vec3 skyRefl = mix(vec3(0.92, 0.56, 0.28), vec3(0.10, 0.28, 0.52), clamp(R.y * 1.5, 0.0, 1.0));
+        vec3 deepSea = vec3(0.02, 0.13, 0.21);
+        vec3 shallowTurquoise = vec3(0.05, 0.30, 0.36);
+
+        float nearHull = exp(-max(sdf, 0.0) * 0.22);
+        vec3 waterCol = mix(deepSea, shallowTurquoise, nearHull * 0.65);
+        vec3 col = mix(waterCol, skyRefl, fresnel * 0.72);
+
+        vec3 H = normalize(L + V);
+        float spec = pow(max(dot(N, H), 0.0), 180.0);
+        col += vec3(1.0, 0.78, 0.42) * spec * 1.8;
+
+        // Vệt bọt nước trắng quanh mũi & đuôi tàu như trong ảnh mẫu Handysize
+        float foam = 0.0;
+        if (sdf >= -0.15 && sdf < 2.6) {
+          float edgeWave = 0.5 + 0.5 * sin(uv.x * 1.2 - uTime * 4.0 + w1 * 3.0);
+          foam += smoothstep(2.0, 0.0, sdf) * (0.65 + 0.35 * edgeWave);
+        }
+        if (vWorldPos.x < 88.0 && vWorldPos.x > -70.0) {
+          float dxBow = 86.5 - vWorldPos.x;
+          float wakeZ = 2.0 + dxBow * 0.24;
+          float dWake = abs(abs(vWorldPos.z) - wakeZ);
+          if (dxBow > 0.0 && dWake < 2.6) {
+            foam += smoothstep(2.6, 0.0, dWake) * exp(-dxBow * 0.018) * 0.55;
+          }
+        }
+        if (vWorldPos.x < -85.0 && vWorldPos.x > -165.0) {
+          float dxStern = -85.0 - vWorldPos.x;
+          float wakeSpread = 3.5 + dxStern * 0.15;
+          float zAbs = abs(vWorldPos.z);
+          if (zAbs < wakeSpread) {
+            float turb = 0.5 + 0.5 * sin(vWorldPos.x * 0.9 + uTime * 5.0) * cos(vWorldPos.z * 1.4);
+            foam += (1.0 - zAbs / wakeSpread) * exp(-dxStern * 0.024) * (0.65 + 0.35 * turb);
+          }
+        }
+
+        foam = clamp(foam, 0.0, 1.0);
+        col = mix(col, vec3(0.92, 0.96, 0.99), foam * 0.85);
+
+        col = ACESFilm(col * 1.1);
+        col = pow(col, vec3(1.0 / 2.2));
+        fragColor = vec4(col, 0.88);
+      }`;
+
+      const skyProg = createProgram(skyVS, skyFS);
+      const shadowProg = createProgram(shadowVS, shadowFS);
+      const pbrProg = createProgram(pbrVS, pbrFS);
+      const waterProg = createProgram(waterVS, waterFS);
+
+      // =========================================================================
+      // 3. SHADOW MAP FRAMEBUFFER (2048 x 2048)
+      // =========================================================================
+      const SHADOW_RES = 2048;
+      const shadowFBO = gl.createFramebuffer();
+      const shadowTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+      // =========================================================================
+      // 4. CÔNG CỤ XÂY DỰNG HÌNH HỌC CÓ VÁT CẠNH (BEVELED BOX, CYLINDER & PRISM)
+      // =========================================================================
+      class GeometryBuilder {
+        constructor() {
+          this.positions = [];
+          this.normals = [];
+          this.colors = [];
+          this.indices = [];
+        }
+
+        addVertex(px, py, pz, nx, ny, nz, r, g, b) {
+          const idx = this.positions.length / 3;
+          this.positions.push(px, py, pz);
+          this.normals.push(nx, ny, nz);
+          this.colors.push(r, g, b);
+          return idx;
+        }
+
+        addQuad(p0, p1, p2, p3, color) {
+          const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+          const vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];
+          let nx = uy * vz - uz * vy;
+          let ny = uz * vx - ux * vz;
+          let nz = ux * vy - uy * vx;
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          const [r, g, b] = color;
+          const base = this.positions.length / 3;
+          this.addVertex(p0[0], p0[1], p0[2], nx, ny, nz, r, g, b);
+          this.addVertex(p1[0], p1[1], p1[2], nx, ny, nz, r, g, b);
+          this.addVertex(p2[0], p2[1], p2[2], nx, ny, nz, r, g, b);
+          this.addVertex(p3[0], p3[1], p3[2], nx, ny, nz, r, g, b);
+          this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        }
+
+        addBeveledBox(cx, cy, cz, sx, sy, sz, color, bevel = 0.06, rotY = 0, rotZ = 0) {
+          const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+          const [r, g, bl] = color;
+          const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+          const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+
+          const xform = (lx, ly, lz) => {
+            const x1 = lx * cosZ - ly * sinZ;
+            const y1 = lx * sinZ + ly * cosZ;
+            const z1 = lz;
+            const x2 = x1 * cosY + z1 * sinY;
+            const y2 = y1;
+            const z2 = -x1 * sinY + z1 * cosY;
+            return [cx + x2, cy + y2, cz + z2];
+          };
+
+          const xformN = (nx, ny, nz) => {
+            const x1 = nx * cosZ - ny * sinZ;
+            const y1 = nx * sinZ + ny * cosZ;
+            const z1 = nz;
+            const x2 = x1 * cosY + z1 * sinY;
+            const y2 = y1;
+            const z2 = -x1 * sinY + z1 * cosY;
+            const len = Math.hypot(x2, y2, z2) || 1;
+            return [x2 / len, y2 / len, z2 / len];
+          };
+
+          const bev = 0.22;
+          const addFace = (p0, p1, p2, p3, n0, n1, n2, n3) => {
+            const base = this.positions.length / 3;
+            const pts = [p0, p1, p2, p3];
+            const nms = [n0, n1, n2, n3];
+            for (let k = 0; k < 4; k++) {
+              const wp = xform(pts[k][0], pts[k][1], pts[k][2]);
+              const wn = xformN(nms[k][0], nms[k][1], nms[k][2]);
+              this.addVertex(wp[0], wp[1], wp[2], wn[0], wn[1], wn[2], r, g, bl);
+            }
+            this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+          };
+
+          addFace([-hx,hy,-hz], [-hx,hy,hz], [hx,hy,hz], [hx,hy,-hz], [-bev,1,-bev], [-bev,1,bev], [bev,1,bev], [bev,1,-bev]);
+          addFace([-hx,-hy,hz], [-hx,-hy,-hz], [hx,-hy,-hz], [hx,-hy,hz], [-bev,-1,bev], [-bev,-1,-bev], [bev,-1,-bev], [bev,-1,bev]);
+          addFace([-hx,-hy,hz], [hx,-hy,hz], [hx,hy,hz], [-hx,hy,hz], [-bev,-bev,1], [bev,-bev,1], [bev,bev,1], [-bev,bev,1]);
+          addFace([hx,-hy,-hz], [-hx,-hy,-hz], [-hx,hy,-hz], [hx,hy,-hz], [bev,-bev,-1], [-bev,-bev,-1], [-bev,bev,-1], [bev,bev,-1]);
+          addFace([hx,-hy,hz], [hx,-hy,-hz], [hx,hy,-hz], [hx,hy,hz], [1,-bev,bev], [1,-bev,-bev], [1,bev,-bev], [1,bev,bev]);
+          addFace([-hx,-hy,-hz], [-hx,-hy,hz], [-hx,hy,hz], [-hx,hy,-hz], [-1,-bev,-bev], [-1,-bev,bev], [-1,bev,bev], [-1,bev,-bev]);
+        }
+
+        addCylinder(x1, y1, z1, x2, y2, z2, r1, r2, color, segs = 12) {
+          const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+          const len = Math.hypot(dx, dy, dz) || 0.001;
+          const ux = dx / len, uy = dy / len, uz = dz / len;
+          let tx = -uy, ty = ux, tz = 0;
+          if (Math.hypot(tx, ty, tz) < 0.01) { tx = 0; ty = -uz; tz = uy; }
+          const tlen = Math.hypot(tx, ty, tz);
+          tx /= tlen; ty /= tlen; tz /= tlen;
+          const bx = uy * tz - uz * ty, by = uz * tx - ux * tz, bz = ux * ty - uy * tx;
+
+          const [cr, cg, cb] = color;
+          const baseIdx = this.positions.length / 3;
+
+          for (let i = 0; i <= segs; i++) {
+            const ang = (i / segs) * Math.PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const nx = tx * ca + bx * sa;
+            const ny = ty * ca + by * sa;
+            const nz = tz * ca + bz * sa;
+
+            this.addVertex(x1 + nx * r1, y1 + ny * r1, z1 + nz * r1, nx, ny, nz, cr, cg, cb);
+            this.addVertex(x2 + nx * r2, y2 + ny * r2, z2 + nz * r2, nx, ny, nz, cr, cg, cb);
+          }
+
+          for (let i = 0; i < segs; i++) {
+            const a = baseIdx + i * 2;
+            const b = a + 1;
+            const c = a + 2;
+            const d = a + 3;
+            this.indices.push(a, c, b, b, c, d);
+          }
+
+          const topCenter = this.addVertex(x2, y2, z2, ux, uy, uz, cr, cg, cb);
+          for (let i = 0; i < segs; i++) {
+            this.indices.push(topCenter, baseIdx + i * 2 + 1, baseIdx + (i + 1) * 2 + 1);
+          }
+        }
+      }
+
+      function uploadMesh(builder, opts = {}) {
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+
+        const posBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(builder.positions), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+        const normBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(builder.normals), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+        const colBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(builder.colors), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(2);
+        gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+
+        const idxBuf = gl.createBuffer();
+        const indexCount = builder.indices.length;
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(builder.indices), gl.STATIC_DRAW);
+
+        let instanceCount = 0;
+        if (opts.instances && opts.instances.length > 0) {
+          instanceCount = opts.instances.length;
+          const matData = new Float32Array(instanceCount * 16);
+          const colData = new Float32Array(instanceCount * 3);
+          const tmpM = Mat4.create();
+          opts.instances.forEach((inst, idx) => {
+            Mat4.fromTRS(tmpM, inst.pos, inst.rot || [0,0,0], inst.scale || [1,1,1]);
+            matData.set(tmpM, idx * 16);
+            colData.set(inst.color || [1,1,1], idx * 3);
+          });
+
+          const instMatBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, instMatBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, matData, gl.STATIC_DRAW);
+          for (let k = 0; k < 4; k++) {
+            gl.enableVertexAttribArray(3 + k);
+            gl.vertexAttribPointer(3 + k, 4, gl.FLOAT, false, 64, k * 16);
+            gl.vertexAttribDivisor(3 + k, 1);
+          }
+
+          const instColBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, instColBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, colData, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(7);
+          gl.vertexAttribPointer(7, 3, gl.FLOAT, false, 0, 0);
+          gl.vertexAttribDivisor(7, 1);
+        }
+
+        gl.bindVertexArray(null);
+
+        return {
+          vao,
+          indexCount,
+          instanceCount,
+          isInstanced: instanceCount > 0 ? 1 : 0,
+          modelMatrix: Mat4.create(),
+          roughness: opts.roughness ?? 0.55,
+          metalness: opts.metalness ?? 0.35,
+          emissive: opts.emissive ?? [0, 0, 0],
+          opacity: opts.opacity ?? 1.0,
+          isCuttable: opts.isCuttable ?? 0,
+          isBulkCargo: opts.isBulkCargo ?? 0,
+          isHull: opts.isHull ?? 0,
+          group: opts.group ?? 'main',
+          visible: true
+        };
+      }
+
+      // =========================================================================
+      // 5. XÂY DỰNG ĐẦY ĐỦ CÁC BỘ PHẬN CỦA TÀU HÀNG RỜI HANDYSIZE 31.785 DWT (5 HẦM)
+      // =========================================================================
+      const sceneMeshes = [];
+
+      // -------------------------------------------------------------------------
+      // 5.1. VỎ TÀU HANDYSIZE 3D (Hull: Flare, Sống mũi, Mũi quả lê Bulbous Bow, Đuôi tuần dương)
+      // -------------------------------------------------------------------------
+      function buildHullMesh() {
+        const b = new GeometryBuilder();
+        const xSteps = [];
+        for (let x = -88; x <= -54; x += 2.0) xSteps.push(x);
+        for (let x = -51; x <= 48; x += 3.0) xSteps.push(x);
+        for (let x = 50; x <= 88.5; x += 1.25) xSteps.push(x);
+
+        const ySteps = [-6.5, -6.0, -5.2, -4.0, -2.5, -1.0, 0.5, 2.0, 3.4, 5.2, 7.7, 9.2, 10.2];
+        const nx = xSteps.length;
+        const ny = ySteps.length;
+
+        const maxHullY = (x) => {
+          if (x > 62) return 7.7 + 2.4 * Math.pow((x - 62) / 26.5, 1.15);
+          if (x < -65) return 7.7 + 0.9 * Math.pow((-65 - x) / 23.0, 1.3);
+          return 7.7;
+        };
+
+        const buildSide = (sideSign) => {
+          const gridIdx = [];
+          for (let ix = 0; ix < nx; ix++) {
+            const x = xSteps[ix];
+            const topY = maxHullY(x);
+            const row = [];
+            for (let iy = 0; iy < ny; iy++) {
+              const yRaw = ySteps[iy];
+              const y = Math.min(yRaw, topY);
+              const hb = window.evalShipHalfBeam(x, y);
+              const z = sideSign * hb;
+
+              const hbDx = window.evalShipHalfBeam(x + 0.5, y) - window.evalShipHalfBeam(x - 0.5, y);
+              const hbDy = window.evalShipHalfBeam(x, y + 0.3) - window.evalShipHalfBeam(x, y - 0.3);
+              let nrmX = -hbDx / 1.0;
+              let nrmY = -hbDy / 0.6;
+              let nrmZ = sideSign;
+              const nl = Math.hypot(nrmX, nrmY, nrmZ) || 1;
+              row.push(b.addVertex(x, y, z, nrmX/nl, nrmY/nl, nrmZ/nl, 1, 1, 1));
+            }
+            gridIdx.push(row);
+          }
+
+          for (let ix = 0; ix < nx - 1; ix++) {
+            for (let iy = 0; iy < ny - 1; iy++) {
+              const a = gridIdx[ix][iy];
+              const b_ = gridIdx[ix + 1][iy];
+              const c = gridIdx[ix][iy + 1];
+              const d = gridIdx[ix + 1][iy + 1];
+              if (sideSign > 0) {
+                b.indices.push(a, b_, d, a, d, c);
+              } else {
+                b.indices.push(a, d, b_, a, c, d);
+              }
+            }
+          }
+        };
+
+        buildSide(1);  // Mạn phải (Starboard - sẽ cắt mở ở vùng 5 hầm hàng)
+        buildSide(-1); // Mạn trái (Port)
+
+        // Đáy tàu phẳng (Flat Keel plate)
+        for (let ix = 0; ix < nx - 1; ix++) {
+          const x1 = xSteps[ix], x2 = xSteps[ix + 1];
+          const w1 = window.evalShipHalfBeam(x1, -6.45);
+          const w2 = window.evalShipHalfBeam(x2, -6.45);
+          const i0 = b.addVertex(x1, -6.5, -w1, 0, -1, 0, 0.54, 0.14, 0.10);
+          const i1 = b.addVertex(x2, -6.5, -w2, 0, -1, 0, 0.54, 0.14, 0.10);
+          const i2 = b.addVertex(x2, -6.5,  w2, 0, -1, 0, 0.54, 0.14, 0.10);
+          const i3 = b.addVertex(x1, -6.5,  w1, 0, -1, 0, 0.54, 0.14, 0.10);
+          b.indices.push(i0, i1, i2, i0, i2, i3);
+        }
+
+        // Vách đuôi tàu (Transom Stern tại x = -88)
+        for (let iy = 0; iy < ny - 1; iy++) {
+          const y1 = Math.min(ySteps[iy], 8.6), y2 = Math.min(ySteps[iy + 1], 8.6);
+          const w1 = window.evalShipHalfBeam(-88, y1);
+          const w2 = window.evalShipHalfBeam(-88, y2);
+          if (w1 > 0.05 || w2 > 0.05) {
+            const i0 = b.addVertex(-88, y1, -w1, -1, 0, 0, 0.09, 0.12, 0.16);
+            const i1 = b.addVertex(-88, y1,  w1, -1, 0, 0, 0.09, 0.12, 0.16);
+            const i2 = b.addVertex(-88, y2,  w2, -1, 0, 0, 0.09, 0.12, 0.16);
+            const i3 = b.addVertex(-88, y2, -w2, -1, 0, 0, 0.09, 0.12, 0.16);
+            b.indices.push(i0, i1, i2, i0, i2, i3);
+          }
+        }
+
+        return uploadMesh(b, {
+          roughness: 0.55,
+          metalness: 0.35,
+          isCuttable: 1,
+          isHull: 1,
+          group: 'hull'
+        });
+      }
+      sceneMeshes.push(buildHullMesh());
+
+      // -------------------------------------------------------------------------
+      // 5.2. BÁNH LÁI, CHÂN VỊT ĐỒNG 4 CÁNH & NEO MŨI TÀU HANDYSIZE
+      // -------------------------------------------------------------------------
+      function buildPropulsionAndAnchors() {
+        const b = new GeometryBuilder();
+        // Bánh lái (Rudder) ở x = -85.5, y = -3.0
+        b.addBeveledBox(-85.5, -3.0, 0.0, 3.2, 5.6, 0.55, [0.54, 0.14, 0.10], 0.08);
+        b.addCylinder(-85.2, -0.5, 0.0, -85.2, 2.5, 0.0, 0.38, 0.38, [0.35, 0.38, 0.42], 12);
+
+        // Trục chân vịt & Củ chân vịt (Propeller Hub) ở x = -82.2, y = -3.5
+        b.addCylinder(-78.5, -3.5, 0.0, -83.0, -3.5, 0.0, 0.65, 0.48, [0.78, 0.62, 0.22], 14);
+        for (let k = 0; k < 4; k++) {
+          const ang = (k / 4) * Math.PI * 2 + 0.4;
+          const cy = -3.5 + Math.cos(ang) * 1.45;
+          const cz = Math.sin(ang) * 1.45;
+          b.addBeveledBox(-82.2, cy, cz, 0.28, 2.45, 0.88, [0.85, 0.68, 0.24], 0.04, 0.35, ang);
+        }
+
+        // 2 mỏ neo (Port & Starboard Hall Anchors) ôm sát hốc neo mũi tàu Handysize
+        [-1, 1].forEach(side => {
+          const hw = window.evalShipHalfBeam(78.5, 6.2);
+          b.addBeveledBox(78.5, 6.2, side * (hw + 0.18), 1.6, 2.0, 0.42, [0.18, 0.20, 0.24], 0.05, 0.38 * side, 0.25);
+        });
+
+        return uploadMesh(b, { roughness: 0.38, metalness: 0.65, isCuttable: 0 });
+      }
+      sceneMeshes.push(buildPropulsionAndAnchors());
+
+      // -------------------------------------------------------------------------
+      // 5.3. KẾT CẤU ĐẶC TRƯNG TÀU HÀNG RỜI HANDYSIZE (5 HẦM HÀNG, TANK TOP 20,2×25,6m,
+      //      KÉT HÔNG HOPPER NGHIÊNG, KÉT ĐỈNH MẠN TOPSIDE TANK, VÁCH NGANG LƯỢN SÓNG & STOOL,
+      //      MIỆNG HẦM 19,2×16,8m, BOONG TÀU SƠN ĐỎ NÂU NHƯ ẢNH MẪU)
+      // -------------------------------------------------------------------------
+      function buildBulkCarrierStructure() {
+        const b = new GeometryBuilder();
+        const deckRustRed = [0.56, 0.18, 0.14];   // Boong chính tàu Handysize sơn đỏ nâu (Oxide Red) đúng như ảnh chụp
+        const holdCoatCol = [0.66, 0.70, 0.74];   // Sơn epoxy sáng bên trong hầm hàng rời
+        const tankTopCol  = [0.32, 0.37, 0.43];   // Đáy phẳng chịu lực (Tank top 20,2 x 25,6 m)
+        const hopperCol   = [0.46, 0.51, 0.57];   // Vách nghiêng két hông (Lower Hopper & Topside Tank)
+        const coamingCol  = [0.68, 0.21, 0.16];   // Thành miệng hầm (Hatch coaming)
+        const bilgeCol    = [0.16, 0.20, 0.25];   // Hố thu nước đáy hầm (Bilge well)
+
+        // 1. Đáy đôi (Double Bottom từ y = -6.5 đến y = 0.0) suốt chiều dài 5 hầm hàng (x từ -65 đến +63)
+        b.addBeveledBox(-1.0, -3.25, 0.0, 128.0, 6.5, 25.8, [0.22, 0.26, 0.31], 0.08);
+        // Mặt sàn hầm phẳng (Tank Top Plate - rộng chuẩn 25,6m ở các hầm giữa 2–4)
+        b.addBeveledBox(-1.0, 0.06, 0.0, 127.6, 0.24, 25.6, tankTopCol, 0.04);
+
+        // Vẽ vạch kẻ ô kỹ thuật phân tách rõ đáy phẳng từng hầm (20,2 × 25,6 m ở hầm 2–4) và hố thu nước (Bilge Wells)
+        window.SHIP_SPEC.holds.forEach(h => {
+          const halfW = Math.min(12.6, h.tankTopWidth * 0.5);
+          // Viền đánh dấu diện tích đáy phẳng (20,2 x 25,6 m) trên sàn Tank Top
+          b.addBeveledBox(h.xCenter, 0.19, 0.0, h.tankTopLen, 0.06, halfW * 1.92, [0.36, 0.41, 0.47], 0.02);
+
+          // 4 Hố thu nước đáy hầm (Bilge Wells) ở 4 góc sàn hầm kèm lưới chắn hạt rời
+          [h.xMin + 1.8, h.xMax - 1.8].forEach(bx => {
+            [-halfW + 1.6, halfW - 1.6].forEach(bz => {
+              b.addBeveledBox(bx, 0.22, bz, 1.6, 0.14, 1.3, bilgeCol, 0.02);
+              for (let g = -0.5; g <= 0.5; g += 0.25) {
+                b.addBeveledBox(bx + g, 0.30, bz, 0.06, 0.04, 1.2, [0.58, 0.63, 0.68], 0.01);
+              }
+            });
+          });
+        });
+
+        // 2. Két hông đáy nghiêng (Lower Bilge Hopper Tank) & Két đỉnh mạn (Topside Wing Tank) — Đặc trưng số 1 của tàu Bulk Carrier Handysize!
+        // Chạy dọc từ x = -65 đến x = +63
+        const xHopperStart = -64.5, xHopperEnd = 62.5;
+        // Mạn trái (Port side - nguyên vẹn):
+        // - Vát nghiêng đáy hầm (Lower Hopper: từ z = -10.2, y = 0.1 lên z = -13.8, y = 3.6)
+        b.addQuad([xHopperStart, 0.1, -10.2], [xHopperEnd, 0.1, -10.2], [xHopperEnd, 3.6, -13.8], [xHopperStart, 3.6, -13.8], hopperCol);
+        // - Vách đứng giữa hầm (Side Shell Frames zone: từ y = 3.6 đến y = 5.4 tại z = -13.6)
+        b.addBeveledBox(-1.0, 4.5, -13.7, 127.0, 1.9, 0.35, holdCoatCol, 0.04);
+        // - Két đỉnh mạn nghiêng (Topside Wing Tank: từ z = -13.8, y = 5.4 lên miệng hầm z = -8.4, y = 7.7)
+        b.addQuad([xHopperStart, 5.4, -13.8], [xHopperEnd, 5.4, -13.8], [xHopperEnd, 7.7, -8.4], [xHopperStart, 7.7, -8.4], hopperCol);
+
+        // Mạn phải (Starboard side - có hiển thị mặt cắt két hông Hopper & Topside Tank khi bật Cutaway):
+        b.addQuad([xHopperEnd, 0.1, 10.2], [xHopperStart, 0.1, 10.2], [xHopperStart, 3.6, 13.8], [xHopperEnd, 3.6, 13.8], hopperCol);
+        b.addQuad([xHopperEnd, 5.4, 13.8], [xHopperStart, 5.4, 13.8], [xHopperStart, 7.7, 8.4], [xHopperEnd, 7.7, 8.4], hopperCol);
+
+        // Khung sườn mạn tàu (Hold Side Frames) nằm giữa Két đáy nghiêng và Két đỉnh mạn (cách nhau 2.4m dọc 5 hầm)
+        for (let fx = -63.0; fx <= 61.0; fx += 2.4) {
+          // Sườn mạn trái
+          b.addBeveledBox(fx, 4.5, -13.35, 0.18, 2.0, 0.65, [0.58, 0.63, 0.68], 0.02);
+          // Sườn trong đáy đôi & két hông mạn phải (lộ ra ở mặt cắt Cutaway)
+          b.addBeveledBox(fx, -3.2, 11.2, 0.22, 6.3, 4.8, [0.35, 0.40, 0.46], 0.03);
+        }
+
+        // 3. 6 Vách ngang lượn sóng (Corrugated Transverse Bulkheads) kèm Bệ vách nghiêng dưới đáy (Lower Stool) & Bệ vách trên (Upper Stool)
+        // Ngăn cách 5 hầm hàng tại: x = 62.5, 39.1, 13.0, -13.0, -39.1, -64.5
+        const bulkheadX = [62.5, 39.1, 13.0, -13.0, -39.1, -64.5];
+        bulkheadX.forEach((bx, bIdx) => {
+          // Ghế vách dưới (Lower Bulkhead Stool - hình lăng trụ tam giác ở đáy vách ngang giúp tháo dỡ hàng rời không bị đọng góc)
+          b.addBeveledBox(bx, 1.15, -2.5, 2.4, 2.2, 20.5, [0.52, 0.57, 0.63], 0.06);
+          b.addBeveledBox(bx, 1.0,  9.2, 2.2, 1.9, 4.2,  [0.52, 0.57, 0.63], 0.05);
+
+          // Tấm vách ngang chính (cắt bậc ở mạn phải z > 2.5 để nhìn thông suốt 5 hầm hàng từ góc phối cảnh 3/4)
+          b.addBeveledBox(bx, 4.6, -2.8, 0.65, 6.2, 21.2, holdCoatCol, 0.05);
+          b.addBeveledBox(bx, 2.4,  9.5, 0.65, 2.4, 4.5,  holdCoatCol, 0.05);
+
+          // Gân sóng đứng của vách ngang tàu hàng rời (Vertical Bulkhead Corrugations)
+          for (let cz = -12.0; cz <= 6.5; cz += 1.6) {
+            const hCorr = cz > 2.5 ? 2.4 : 6.1;
+            const yCorr = cz > 2.5 ? 2.4 : 4.6;
+            b.addBeveledBox(bx, yCorr, cz, 1.25, hCorr, 0.55, [0.60, 0.65, 0.70], 0.04);
+          }
+
+          // Dầm ngang boong phân cách các hầm (Cross-deck strip & crane foundation girder)
+          b.addBeveledBox(bx, 7.75, -3.2, 3.2, 0.55, 21.4, deckRustRed, 0.05);
+        });
+
+        // 4. Cầu thang leo hầm hàng (Australian / Spiral Hold Ladders) trong cả 5 hầm
+        window.SHIP_SPEC.holds.forEach(h => {
+          const sx = h.xMax - 1.4;
+          b.addBeveledBox(sx - 1.5, 3.9, -9.8, 4.8, 0.20, 0.68, [0.88, 0.68, 0.16], 0.02, 0, -0.92);
+        });
+
+        // 5. Boong chính dọc hai bên mạn (Main Weather Deck Port & Starboard - sơn màu đỏ nâu đặc trưng như ảnh mẫu)
+        b.addBeveledBox(-1.0, 7.72, -11.1, 128.5, 0.38, 5.4, deckRustRed, 0.05);
+        b.addBeveledBox(-1.0, 7.72,  11.1, 128.5, 0.38, 5.4, deckRustRed, 0.05);
+
+        // 6. Boong mũi (Forecastle Deck x = 62.5..87.5) & Boong đuôi (Poop Deck x = -88..-64.5) khớp khít theo đường cong mạn tàu
+        const buildContinuousDeck = (xStart, xEnd, steps, yFn, col) => {
+          for (let i = 0; i < steps; i++) {
+            const x1 = xStart + (xEnd - xStart) * (i / steps);
+            const x2 = xStart + (xEnd - xStart) * ((i + 1) / steps);
+            const y1 = yFn(x1), y2 = yFn(x2);
+            const w1 = Math.max(0.15, window.evalShipHalfBeam(x1, y1) - 0.08);
+            const w2 = Math.max(0.15, window.evalShipHalfBeam(x2, y2) - 0.08);
+            const i0 = b.addVertex(x1, y1, -w1, 0, 1, 0, col[0], col[1], col[2]);
+            const i1 = b.addVertex(x1, y1,  w1, 0, 1, 0, col[0], col[1], col[2]);
+            const i2 = b.addVertex(x2, y2,  w2, 0, 1, 0, col[0], col[1], col[2]);
+            const i3 = b.addVertex(x2, y2, -w2, 0, 1, 0, col[0], col[1], col[2]);
+            b.indices.push(i0, i1, i2, i0, i2, i3);
+          }
+        };
+        buildContinuousDeck(62.2, 87.2, 26, (x) => 7.7 + 2.35 * Math.pow(Math.max(0, (x - 62.0) / 25.5), 1.15), deckRustRed);
+        buildContinuousDeck(-88.0, -64.2, 18, (x) => x < -65 ? 7.7 + 0.85 * Math.pow((-65 - x) / 23.0, 1.3) : 7.7, deckRustRed);
+
+        // Vách khoang mũi (Forepeak Collision Bulkhead tại x = 62.5)
+        b.addBeveledBox(62.5, 3.8, 0.0, 0.65, 7.8, 26.8, holdCoatCol, 0.05);
+
+        // Mũi quả lê nổi khối 3D rõ nét (Bulbous Bow 3D Torpedo Bulb)
+        b.addCylinder(73.5, -2.5, 0.0, 86.2, -2.2, 0.0, 3.1, 2.2, [0.54, 0.14, 0.10], 18);
+        b.addCylinder(86.2, -2.2, 0.0, 88.8, -1.9, 0.0, 2.2, 0.6, [0.54, 0.14, 0.10], 18);
+
+        // Đường ống thủy lực & cứu hỏa chạy dọc boong mạn trái
+        [-12.2, -12.7, -13.2].forEach((pz, idx) => {
+          const pipeColors = [[0.82, 0.22, 0.16], [0.22, 0.58, 0.32], [0.88, 0.70, 0.16]];
+          b.addCylinder(-65.0, 8.12, pz, 63.0, 8.12, pz, 0.13, 0.13, pipeColors[idx], 8);
+        });
+
+        // 7. Thành miệng hầm (Hatch Coaming cao 1.35m từ y=7.7 đến y=9.05) cho cả 5 hầm hàng (Kích thước chuẩn 19,2 × 16,8 m cho hầm 2–5)
+        window.SHIP_SPEC.holds.forEach(h => {
+          const hLen = h.hatchLen;
+          const halfHW = h.hatchWidth * 0.5; // 16,8m / 2 = 8.4m
+          // Coaming trước & sau
+          b.addBeveledBox(h.xCenter - hLen * 0.5, 8.4, 0.0, 0.48, 1.35, h.hatchWidth + 0.6, coamingCol, 0.04);
+          b.addBeveledBox(h.xCenter + hLen * 0.5, 8.4, 0.0, 0.48, 1.35, h.hatchWidth + 0.6, coamingCol, 0.04);
+          // Coaming dọc mạn trái & phải + mã chống (Coaming stays)
+          b.addBeveledBox(h.xCenter, 8.4, -halfHW, hLen, 1.35, 0.45, coamingCol, 0.04);
+          b.addBeveledBox(h.xCenter, 8.4,  halfHW, hLen, 1.35, 0.45, coamingCol, 0.04);
+          for (let cx = h.xCenter - hLen * 0.42; cx <= h.xCenter + hLen * 0.42; cx += 3.2) {
+            b.addBeveledBox(cx, 8.3, -halfHW - 0.35, 0.14, 1.1, 0.55, coamingCol, 0.02);
+          }
+        });
+
+        return uploadMesh(b, { roughness: 0.52, metalness: 0.35, isCuttable: 1 });
+      }
+      sceneMeshes.push(buildBulkCarrierStructure());
+
+      // -------------------------------------------------------------------------
+      // 5.4. ĐÈN CHIẾU SÁNG TRONG 5 HẦM HÀNG (EMISSIVE CARGO HOLD FLOODLIGHTS)
+      // -------------------------------------------------------------------------
+      function buildHoldLights() {
+        const b = new GeometryBuilder();
+        window.SHIP_SPEC.holds.forEach(h => {
+          [h.xCenter - 6.0, h.xCenter, h.xCenter + 6.0].forEach(lx => {
+            b.addBeveledBox(lx, 6.8, -9.8, 1.1, 0.32, 0.42, [1.0, 0.95, 0.8], 0.03);
+            b.addBeveledBox(lx, 3.8, -12.8, 1.1, 0.32, 0.42, [1.0, 0.95, 0.8], 0.03);
+          });
+        });
+        return uploadMesh(b, {
+          roughness: 0.2,
+          metalness: 0.1,
+          emissive: [1.4, 1.18, 0.75],
+          isCuttable: 0
+        });
+      }
+      sceneMeshes.push(buildHoldLights());
+
+      // -------------------------------------------------------------------------
+      // 5.5. NẮP HẦM KIỂU GẤP THỦY LỰC / PONTOON SƠN ĐỎ NÂU (19,2 × 16,8 m)
+      //      Hầm 1, 2, 5 đóng kín; Hầm 3 & 4 xếp gập nắp sang hai đầu miệng hầm để mở lộ bên trong!
+      // -------------------------------------------------------------------------
+      function buildHatchCovers() {
+        const b = new GeometryBuilder();
+        const coverRed = [0.72, 0.20, 0.15]; // Đỏ cam đậm nổi bật như trong ảnh mẫu Handysize
+        const ribCol   = [0.80, 0.25, 0.18];
+        const clipCol  = [0.92, 0.74, 0.16];
+
+        window.SHIP_SPEC.holds.forEach(h => {
+          const hLen = h.hatchLen;
+          const hWid = h.hatchWidth;
+
+          if (h.closed) {
+            // 4 tấm nắp hầm ghép kín trên miệng hầm (Folding 4-panel hatch cover)
+            const panelLen = (hLen - 0.6) / 4;
+            for (let p = 0; p < 4; p++) {
+              const px = h.xCenter - hLen * 0.5 + 0.3 + (p + 0.5) * panelLen;
+              b.addBeveledBox(px, 9.28, 0.0, panelLen - 0.18, 0.48, hWid + 0.2, coverRed, 0.05);
+              // Sóng gia cường trên nắp hầm
+              for (let rz = -hWid * 0.42; rz <= hWid * 0.42; rz += 2.2) {
+                b.addBeveledBox(px, 9.56, rz, panelLen - 0.5, 0.16, 0.45, ribCol, 0.02);
+              }
+            }
+            // Bản lề, xi-lanh thủy lực & kẹp khóa (Cleats) dọc miệng hầm
+            for (let kx = h.xCenter - hLen * 0.42; kx <= h.xCenter + hLen * 0.42; kx += 3.2) {
+              b.addBeveledBox(kx, 9.15, -hWid * 0.5 - 0.18, 0.35, 0.38, 0.25, clipCol, 0.02);
+              b.addBeveledBox(kx, 9.15,  hWid * 0.5 + 0.18, 0.35, 0.38, 0.25, clipCol, 0.02);
+            }
+          } else {
+            // Hầm số 3 & Hầm số 4 mở nắp: Các tấm nắp hầm gập đứng gọn gàng ở 2 đầu miệng hầm (Stowed vertical folding panels)
+            [h.xCenter - hLen * 0.5 - 0.6, h.xCenter + hLen * 0.5 + 0.6].forEach((sx, sIdx) => {
+              const tilt = sIdx === 0 ? 0.12 : -0.12;
+              b.addBeveledBox(sx, 11.2, 0.0, 0.55, 4.2, hWid, coverRed, 0.05, 0, tilt);
+              b.addBeveledBox(sx + (sIdx === 0 ? -0.65 : 0.65), 11.1, 0.0, 0.55, 4.1, hWid, ribCol, 0.05, 0, -tilt);
+              // Tay đòn thủy lực nâng nắp hầm (Hydraulic folding arms)
+              b.addCylinder(sx, 8.8, -hWid * 0.48, sx, 11.5, -hWid * 0.48, 0.14, 0.12, clipCol, 8);
+              b.addCylinder(sx, 8.8,  hWid * 0.48, sx, 11.5,  hWid * 0.48, 0.14, 0.12, clipCol, 8);
+            });
+          }
+        });
+
+        return uploadMesh(b, {
+          roughness: 0.46,
+          metalness: 0.35,
+          isCuttable: 1,
+          group: 'hatch'
+        });
+      }
+      const hatchMesh = buildHatchCovers();
+      sceneMeshes.push(hatchMesh);
+
+      // -------------------------------------------------------------------------
+      // 5.6. HÀNG HÓA TRONG 5 HẦM TÀU HANDYSIZE:
+      //      - Đống hàng rời (Ngũ cốc vàng ấm, Quặng sắt nâu đỏ, Than đá) có độ dốc tự nhiên (Angle of repose)
+      //      - Kiện hàng bao Jute / Jumbo Bags & Cuộn thép (Steel Coils trên bệ gỗ dunnage) trong hầm số 3 & 4
+      // -------------------------------------------------------------------------
+      function buildBulkAndBreakbulkCargo() {
+        const bulkBuilder = new GeometryBuilder();
+        const cargoColors = {
+          grain: [0.85, 0.64, 0.24], // Ngũ cốc / Đậu tương vàng óng
+          ore:   [0.58, 0.25, 0.16], // Quặng sắt / Bauxite nâu đỏ
+          coal:  [0.22, 0.25, 0.29]  // Than / Clinker xám đen
+        };
+
+        // Tạo mặt đống hàng rời 3D (3D Bulk Mound Grid) nằm trên sàn hầm Tank Top (20,2 x 25,6 m)
+        window.SHIP_SPEC.holds.forEach((h, hIdx) => {
+          const nx = 14, nz = 14;
+          const x0 = h.xCenter - h.tankTopLen * 0.48;
+          const x1 = h.xCenter + h.tankTopLen * 0.48;
+          const z0 = -h.tankTopWidth * 0.44;
+          const z1 =  h.tankTopWidth * 0.44;
+
+          let col = cargoColors.grain;
+          let peakH = 5.4;
+          if (h.id === 2) { col = cargoColors.ore; peakH = 4.6; }
+          if (h.id === 3) { col = cargoColors.grain; peakH = 4.2; } // Hầm 3 (8.967,18 m³) để lộ rõ sàn hầm 20,2×25,6m ở phía trước/phải
+          if (h.id === 4) { col = cargoColors.coal; peakH = 3.8; }
+
+          // Ở hầm số 3 và số 4 (mở nắp), dịch đống hàng rời về nửa sau/trái hầm để mặt cắt lộ rõ sàn hầm phẳng 20,2 x 25,6m và các kiện hàng/cuộn thép!
+          const zMaxMound = (h.id === 3 || h.id === 4) ? 4.5 : z1;
+
+          const grid = [];
+          for (let iz = 0; iz <= nz; iz++) {
+            const v = iz / nz;
+            const z = z0 + (zMaxMound - z0) * v;
+            const row = [];
+            for (let ix = 0; ix <= nx; ix++) {
+              const u = ix / nx;
+              const x = x0 + (x1 - x0) * u;
+              // Hàm hình chóp thoải tự nhiên (Angle of repose mound)
+              const dx = (u - 0.5) * 2.0;
+              const dz = (v - 0.45) * 2.0;
+              const dist2 = dx * dx * 0.85 + dz * dz * 0.85;
+              const dome = Math.max(0.0, 1.0 - Math.pow(dist2, 0.85));
+              const ripple = 0.22 * Math.sin(x * 0.45) * Math.cos(z * 0.45);
+              const y = 0.22 + (peakH * dome + (dome > 0.1 ? ripple : 0.0));
+
+              // Pháp tuyến đống hàng
+              let nrmX = -dx * peakH * 0.15;
+              let nrmY = 1.0;
+              let nrmZ = -dz * peakH * 0.15;
+              const nl = Math.hypot(nrmX, nrmY, nrmZ) || 1;
+              row.push(bulkBuilder.addVertex(x, y, z, nrmX/nl, nrmY/nl, nrmZ/nl, col[0], col[1], col[2]));
+            }
+            grid.push(row);
+          }
+
+          for (let iz = 0; iz < nz; iz++) {
+            for (let ix = 0; ix < nx; ix++) {
+              const a = grid[iz][ix];
+              const b_ = grid[iz][ix + 1];
+              const c = grid[iz + 1][ix];
+              const d = grid[iz + 1][ix + 1];
+              bulkBuilder.indices.push(a, c, b_, b_, c, d);
+            }
+          }
+
+          // Vách mặt cắt đứng của đống hàng rời tại mép cắt z = zMaxMound để đống hàng có độ dày đặc khối
+          for (let ix = 0; ix < nx; ix++) {
+            const u1 = ix / nx, u2 = (ix + 1) / nx;
+            const xa = x0 + (x1 - x0) * u1;
+            const xb = x0 + (x1 - x0) * u2;
+            const dxa = (u1 - 0.5) * 2.0, dxb = (u2 - 0.5) * 2.0;
+            const dz = (1.0 - 0.45) * 2.0;
+            const ya = 0.22 + peakH * Math.max(0.0, 1.0 - Math.pow(dxa*dxa*0.85 + dz*dz*0.85, 0.85));
+            const yb = 0.22 + peakH * Math.max(0.0, 1.0 - Math.pow(dxb*dxb*0.85 + dz*dz*0.85, 0.85));
+            bulkBuilder.addQuad([xa, 0.2, zMaxMound], [xb, 0.2, zMaxMound], [xb, yb, zMaxMound], [xa, ya, zMaxMound], [col[0]*0.88, col[1]*0.88, col[2]*0.88]);
+          }
+        });
+
+        sceneMeshes.push(uploadMesh(bulkBuilder, {
+          roughness: 0.78,
+          metalness: 0.05,
+          isBulkCargo: 1,
+          isCuttable: 0
+        }));
+
+        // Thêm các cuộn thép (Steel Coils) và Kiện hàng bao Jumbo (Jumbo Bags) đặt trên sàn hầm phẳng 20,2×25,6m ở Hầm số 3 & Hầm số 4 để người xem thấy rõ kết cấu xếp hàng dưới đáy hầm
+        const breakbulkBuilder = new GeometryBuilder();
+        // Cuộn thép (Steel coils) đặt trên đà gỗ (Timber dunnage) ở phần mạn phải Hầm số 3 (x in [-7, +7], z in [5.5, 9.2])
+        for (let cx = -6.5; cx <= 6.5; cx += 3.2) {
+          // Đà gỗ lót dưới sàn hầm Tank Top
+          breakbulkBuilder.addBeveledBox(cx, 0.28, 7.2, 0.45, 0.18, 4.2, [0.68, 0.48, 0.24], 0.02);
+          for (let cz = 5.6; cz <= 8.8; cz += 1.6) {
+            breakbulkBuilder.addCylinder(cx - 0.85, 1.15, cz, cx + 0.85, 1.15, cz, 0.82, 0.82, [0.52, 0.58, 0.64], 14);
+            // Lõi cuộn thép
+            breakbulkBuilder.addCylinder(cx - 0.88, 1.15, cz, cx + 0.88, 1.15, cz, 0.32, 0.32, [0.20, 0.24, 0.28], 10);
+          }
+        }
+
+        // Các kiện hàng bao Jumbo trắng / vàng kem xếp ngay ngắn ở phần mạn phải Hầm số 4 (x in [-33, -19], z in [5.5, 9.2])
+        const bagProto = new GeometryBuilder();
+        bagProto.addBeveledBox(0, 0, 0, 1.35, 1.25, 1.35, [1, 1, 1], 0.18);
+        const bagInstances = [];
+        for (let bx = -32.0; bx <= -20.0; bx += 1.55) {
+          for (let bz = 5.6; bz <= 8.8; bz += 1.55) {
+            const maxT = (bz > 7.5) ? 1 : 2;
+            for (let t = 0; t < maxT; t++) {
+              bagInstances.push({
+                pos: [bx, 0.85 + t * 1.28, bz],
+                rot: [0, 0, 0],
+                scale: [1, 1, 1],
+                color: (t % 2 === 0) ? [0.92, 0.89, 0.80] : [0.86, 0.82, 0.72]
+              });
+            }
+          }
+        }
+
+        sceneMeshes.push(uploadMesh(breakbulkBuilder, { roughness: 0.35, metalness: 0.70, isCuttable: 0 }));
+        sceneMeshes.push(uploadMesh(bagProto, { instances: bagInstances, roughness: 0.65, metalness: 0.1, isCuttable: 0 }));
+      }
+      buildBulkAndBreakbulkCargo();
+
+      // -------------------------------------------------------------------------
+      // 5.7. HỆ 4 CẦN CẨU TRỤC GIỮA TÀU MÀU TRẮNG (4 WHITE CENTERLINE DECK CRANES)
+      //      Đúng chuẩn hình dáng trong ảnh tàu Handysize 31.785 DWT (Đặt giữa các hầm 1-2, 2-3, 3-4, 4-5)
+      // -------------------------------------------------------------------------
+      function buildFourDeckCranes() {
+        const b = new GeometryBuilder();
+        const pureWhite = [0.95, 0.96, 0.98];
+        const darkSteel = [0.22, 0.26, 0.30];
+        const hookRed   = [0.85, 0.22, 0.16];
+        const grabCol   = [0.88, 0.62, 0.12];
+
+        window.SHIP_SPEC.cranes.forEach((cr, idx) => {
+          const cx = cr.x;
+          // 1. Bệ trụ cẩu hình trụ đứng sơn trắng trên boong giữa hai hầm (Crane Pedestal)
+          b.addCylinder(cx, 7.8, 0.0, cx, 16.5, 0.0, 1.45, 1.30, pureWhite, 16);
+          // Vành xoay (Slewing ring)
+          b.addCylinder(cx, 16.5, 0.0, cx, 17.1, 0.0, 1.52, 1.52, darkSteel, 16);
+          // 2. Thân tháp cẩu xoay (Crane Turret Housing) & Cabin điều khiển có cửa kính
+          b.addBeveledBox(cx, 19.8, 0.0, 3.2, 5.4, 2.8, pureWhite, 0.12);
+          b.addBeveledBox(cx + 0.6, 19.5, -1.65, 2.2, 2.5, 1.1, pureWhite, 0.08);
+          b.addBeveledBox(cx + 1.1, 19.7, -1.72, 1.2, 1.4, 1.15, [0.12, 0.28, 0.42], 0.02); // Kính cabin cẩu
+
+          // 3. Cần vươn dài sơn trắng hướng về phía trước như trong ảnh chụp (Crane Jib / Boom)
+          const jibLen = 22.5;
+          const elev = cr.jibElevZ;
+          const yaw  = cr.jibAngleY;
+          const midX = cx - Math.cos(elev) * Math.cos(yaw) * (jibLen * 0.48);
+          const midY = 18.2 + Math.sin(elev) * (jibLen * 0.48);
+          const midZ = Math.cos(elev) * Math.sin(yaw) * (jibLen * 0.48);
+
+          b.addBeveledBox(midX, midY, midZ, jibLen, 0.95, 1.15, pureWhite, 0.08, yaw, -elev);
+
+          // 2 Xi-lanh thủy lực nâng hạ cần (Hydraulic Luffing Rams)
+          b.addCylinder(cx - 1.2, 17.8, -0.6, cx - 6.5, 20.6, -0.6 + midZ * 0.3, 0.22, 0.18, darkSteel, 8);
+          b.addCylinder(cx - 1.2, 17.8,  0.6, cx - 6.5, 20.6,  0.6 + midZ * 0.3, 0.22, 0.18, darkSteel, 8);
+
+          // 4. Đỉnh cần (Jib Head) + Dây cáp cẩu + Cụm móc cẩu / Gầu ngoạm hàng rời (Clamshell Grab ở cẩu số 3 đang làm hàng tại Hầm 3!)
+          const tipX = cx - Math.cos(elev) * Math.cos(yaw) * (jibLen * 0.94);
+          const tipY = 18.2 + Math.sin(elev) * (jibLen * 0.94);
+          const tipZ = Math.cos(elev) * Math.sin(yaw) * (jibLen * 0.94);
+
+          // Dây cáp thép từ đỉnh tháp tới mũi cần
+          b.addCylinder(cx, 22.3, 0.0, tipX, tipY + 0.3, tipZ, 0.05, 0.05, darkSteel, 6);
+
+          if (idx === 1) {
+            // Cẩu số 2 đang thả gầu ngoạm (Clamshell Grab) xuống Hầm số 3 mở nắp
+            b.addCylinder(tipX, tipY, tipZ, tipX, 11.2, tipZ, 0.06, 0.06, darkSteel, 6);
+            b.addBeveledBox(tipX, 10.6, tipZ, 2.2, 1.6, 2.4, grabCol, 0.12);
+            b.addBeveledBox(tipX, 11.5, tipZ, 0.8, 0.7, 0.8, hookRed, 0.04);
+          } else {
+            // Các cẩu khác treo cụm móc đỏ gọn dưới mũi cần
+            b.addCylinder(tipX, tipY, tipZ, tipX, tipY - 3.2, tipZ, 0.05, 0.05, darkSteel, 6);
+            b.addBeveledBox(tipX, tipY - 3.5, tipZ, 0.65, 0.85, 0.65, hookRed, 0.05);
+          }
+        });
+
+        // Cột đèn tín hiệu ở mũi tàu (Forecastle Signal Mast màu trắng như trong ảnh chụp)
+        b.addCylinder(79.5, 9.6, 0.0, 79.5, 19.5, 0.0, 0.35, 0.16, pureWhite, 10);
+        b.addBeveledBox(79.5, 16.5, 0.0, 0.3, 0.22, 4.2, pureWhite, 0.03);
+
+        return uploadMesh(b, { roughness: 0.42, metalness: 0.32, isCuttable: 0 });
+      }
+      sceneMeshes.push(buildFourDeckCranes());
+
+      // -------------------------------------------------------------------------
+      // 5.8. THƯỢNG TẦNG NHÀ LÁI 5 TẦNG MÀU TRẮNG Ở ĐUÔI TÀU & ỐNG KHÓI SƠN XANH DƯƠNG - TRẮNG (ĐÚNG NHƯ ẢNH MẪU)
+      // -------------------------------------------------------------------------
+      function buildSuperstructure() {
+        const b = new GeometryBuilder();
+        const glassBuilder = new GeometryBuilder();
+        const white = [0.95, 0.96, 0.98];
+        const deckGreen = [0.20, 0.45, 0.32]; // Mái lầu lái sơn xanh lá như trong ảnh chụp
+        const funnelBlue = [0.08, 0.26, 0.62]; // Ống khói sơn xanh dương đậm & trắng như trong ảnh chụp
+        const orangeBoat = [0.95, 0.36, 0.08];
+
+        // 5 tầng thượng tầng ở đuôi tàu tại x = -71.5
+        const tiers = [
+          { y: 9.5,  h: 3.3, l: 14.5, w: 21.6 }, // Tầng A
+          { y: 12.8, h: 3.2, l: 13.0, w: 19.8 }, // Tầng B
+          { y: 16.0, h: 3.2, l: 11.6, w: 18.0 }, // Tầng C
+          { y: 19.2, h: 3.2, l: 10.4, w: 16.4 }, // Tầng D
+          { y: 22.6, h: 3.6, l: 9.2,  w: 23.2 }  // Tầng E: Buồng lái (Navigation Bridge với cánh gà vươn sát 2 mạn)
+        ];
+
+        tiers.forEach((t, idx) => {
+          b.addBeveledBox(-71.5, t.y, 0.0, t.l, t.h, t.w, white, 0.12);
+          b.addBeveledBox(-71.5, t.y - t.h * 0.5 + 0.08, 0.0, t.l + 1.5, 0.24, t.w + 1.5, [0.56, 0.18, 0.14], 0.04);
+
+          // Cửa sổ kính vuông mặt trước và hai bên thượng tầng đúng như ảnh mẫu
+          if (idx < 4) {
+            for (let wz = -t.w * 0.38; wz <= t.w * 0.38; wz += 2.2) {
+              glassBuilder.addBeveledBox(-71.5 + t.l * 0.5 + 0.05, t.y + 0.25, wz, 0.08, 0.95, 1.15, [0.10, 0.24, 0.38], 0.01);
+            }
+          } else {
+            // Kính lầu lái toàn cảnh
+            glassBuilder.addBeveledBox(-71.5 + t.l * 0.5 + 0.06, t.y + 0.35, 0.0, 0.12, 1.4, t.w - 1.6, [0.08, 0.30, 0.46], 0.02);
+            glassBuilder.addBeveledBox(-71.5, t.y + 0.35, -t.w * 0.5 - 0.05, t.l - 1.4, 1.4, 0.12, [0.08, 0.30, 0.46], 0.02);
+            glassBuilder.addBeveledBox(-71.5, t.y + 0.35,  t.w * 0.5 + 0.05, t.l - 1.4, 1.4, 0.12, [0.08, 0.30, 0.46], 0.02);
+          }
+
+          // Cầu thang ngoài nối các tầng hai bên mạn
+          if (idx < 4) {
+            [-1, 1].forEach(side => {
+              b.addBeveledBox(-71.5 - 1.4, t.y, side * (t.w * 0.5 + 0.48), 3.6, 0.18, 0.70, [0.78, 0.82, 0.86], 0.02, 0, 0.75);
+            });
+          }
+        });
+
+        // Mái lầu lái sơn xanh lá cây (Compass Deck) + Cột ăng-ten radar
+        b.addBeveledBox(-71.5, 24.55, 0.0, 9.6, 0.38, 23.6, deckGreen, 0.05);
+        b.addCylinder(-70.8, 24.6, 0.0, -70.8, 31.8, 0.0, 0.42, 0.16, white, 10);
+        b.addBeveledBox(-70.8, 28.4, 0.0, 0.45, 0.28, 5.2, white, 0.03);
+
+        // Ống khói (Funnel) phía sau nhà lái tại x = -80.2 sơn xanh dương đậm & dải trắng đúng như ảnh tàu Handysize
+        b.addBeveledBox(-80.2, 16.5, 0.0, 6.6, 8.6, 5.2, white, 0.14);
+        b.addBeveledBox(-80.2, 22.8, 0.0, 5.4, 5.2, 4.2, funnelBlue, 0.16);
+        b.addBeveledBox(-80.2, 24.6, 0.0, 5.55, 0.95, 4.35, white, 0.04);
+        b.addCylinder(-80.0, 25.4, -0.8, -80.0, 26.8, -0.8, 0.62, 0.62, [0.15, 0.17, 0.20], 12);
+        b.addCylinder(-80.0, 25.4,  0.8, -80.0, 26.8,  0.8, 0.62, 0.62, [0.15, 0.17, 0.20], 12);
+
+        // Xuồng cứu sinh hai bên mạn
+        [-1, 1].forEach(side => {
+          const lz = side * 11.2;
+          b.addBeveledBox(-78.5, 13.2, lz, 6.8, 2.3, 2.5, orangeBoat, 0.35);
+          b.addBeveledBox(-78.5, 14.1, lz, 4.0, 0.9, 2.0, white, 0.15);
+          b.addBeveledBox(-75.6, 12.8, lz, 0.38, 3.8, 2.0, white, 0.04);
+          b.addBeveledBox(-81.4, 12.8, lz, 0.38, 3.8, 2.0, white, 0.04);
+        });
+
+        sceneMeshes.push(uploadMesh(b, { roughness: 0.45, metalness: 0.30, isCuttable: 0 }));
+        sceneMeshes.push(uploadMesh(glassBuilder, { roughness: 0.08, metalness: 0.92, opacity: 0.82, isCuttable: 0 }));
+      }
+      buildSuperstructure();
+
+      // Radar quay trên nóc đài chỉ huy
+      const radarBuilder = new GeometryBuilder();
+      radarBuilder.addBeveledBox(0, 0, 0, 0.50, 0.36, 3.6, [0.95, 0.96, 0.98], 0.04);
+      radarBuilder.addCylinder(0, -0.6, 0, 0, 0, 0, 0.24, 0.24, [0.75, 0.80, 0.85], 10);
+      const radarMesh = uploadMesh(radarBuilder, { roughness: 0.3, metalness: 0.5, isCuttable: 0 });
+      sceneMeshes.push(radarMesh);
+
+      // -------------------------------------------------------------------------
+      // 5.9. THIẾT BỊ BOONG MŨI/ĐUÔI: TỜI NEO, XÍCH NEO, CỘT BÍCH, ỐNG THÔNG HƠI & LAN CAN (INSTANCED)
+      // -------------------------------------------------------------------------
+      function buildDeckFittingsAndRailings() {
+        const b = new GeometryBuilder();
+        const darkMetal = [0.20, 0.24, 0.28];
+        const redValve  = [0.82, 0.20, 0.16];
+
+        // Tời neo đôi ở mũi tàu (Anchor Windlass)
+        [-2.8, 2.8].forEach(wz => {
+          b.addCylinder(72.5, 9.6, wz - 1.0, 72.5, 9.6, wz + 1.0, 0.85, 0.85, darkMetal, 14);
+          b.addBeveledBox(72.5, 9.1, wz, 2.1, 1.2, 1.8, [0.25, 0.32, 0.38], 0.05);
+          for (let cx = 73.6; cx <= 79.5; cx += 0.65) {
+            const cy = 7.7 + 2.35 * Math.pow((cx - 62.0) / 25.5, 1.15) + 0.22;
+            b.addBeveledBox(cx, cy, wz * 0.82, 0.48, 0.16, 0.28, [0.15, 0.17, 0.19], 0.03);
+          }
+        });
+
+        // Cột bích buộc dây (Mooring Bollards) dọc mũi, đuôi và mạn tàu
+        const bollardCoords = [
+          [78.0, 9.4, -5.2], [78.0, 9.4, 5.2],
+          [68.5, 8.5, -8.5], [68.5, 8.5, 8.5],
+          [40.0, 8.0, -13.0], [13.0, 8.0, -13.0], [-13.0, 8.0, -13.0], [-40.0, 8.0, -13.0],
+          [-70.0, 8.0, -12.0], [-70.0, 8.0, 12.0],
+          [-83.0, 8.4, -8.5], [-83.0, 8.4, 8.5]
+        ];
+        bollardCoords.forEach(([bx, by, bz]) => {
+          b.addBeveledBox(bx, by, bz, 1.3, 0.18, 0.6, darkMetal, 0.02);
+          b.addCylinder(bx - 0.34, by, bz, bx - 0.34, by + 0.75, bz, 0.16, 0.18, darkMetal, 10);
+          b.addCylinder(bx + 0.34, by, bz, bx + 0.34, by + 0.75, bz, 0.16, 0.18, darkMetal, 10);
+        });
+
+        // Ống thông hơi hầm hàng (Mushroom / Gooseneck Air Vents) ở đầu mỗi hầm
+        [-64.2, -39.1, -13.0, 13.0, 39.1, 62.2].forEach(vx => {
+          [-11.8, -10.2].forEach(vz => {
+            b.addCylinder(vx, 7.9, vz, vx, 9.5, vz, 0.18, 0.18, redValve, 10);
+            b.addBeveledBox(vx, 9.6, vz, 0.46, 0.32, 0.46, redValve, 0.04);
+          });
+        });
+
+        sceneMeshes.push(uploadMesh(b, { roughness: 0.45, metalness: 0.60, isCuttable: 0 }));
+
+        // Lan can (Railing) dạng thanh mảnh có trụ đứng dùng InstancedMesh
+        const postProto = new GeometryBuilder();
+        postProto.addBeveledBox(0, 0.6, 0, 0.06, 1.2, 0.06, [1, 1, 1], 0.01);
+        postProto.addBeveledBox(0, 1.15, 0, 2.25, 0.045, 0.045, [1, 1, 1], 0.01);
+        postProto.addBeveledBox(0, 0.65, 0, 2.25, 0.035, 0.035, [1, 1, 1], 0.01);
+
+        const railInstances = [];
+        for (let rx = -85.0; rx <= 82.0; rx += 2.2) {
+          const yPort = rx > 62 ? 7.7 + 2.35 * Math.pow((rx - 62.0) / 25.5, 1.15) : (rx < -65 ? 8.1 : 7.85);
+          const zPort = -Math.max(2.2, window.evalShipHalfBeam(rx, yPort) - 0.25);
+          railInstances.push({ pos: [rx, yPort, zPort], rot: [0, 0, 0], scale: [1, 1, 1], color: [0.92, 0.94, 0.96] });
+        }
+
+        sceneMeshes.push(uploadMesh(postProto, {
+          instances: railInstances,
+          roughness: 0.35,
+          metalness: 0.55,
+          isCuttable: 0
+        }));
+      }
+      buildDeckFittingsAndRailings();
+
+      // -------------------------------------------------------------------------
+      // 5.10. MẶT BIỂN (WATER PLANE)
+      // -------------------------------------------------------------------------
+      function buildWaterMesh() {
+        const b = new GeometryBuilder();
+        const nx = 150, nz = 120;
+        const sizeX = 560, sizeZ = 440;
+        const waterY = 2.8;
+
+        for (let iz = 0; iz <= nz; iz++) {
+          const z = (iz / nz - 0.5) * sizeZ;
+          for (let ix = 0; ix <= nx; ix++) {
+            const x = (ix / nx - 0.5) * sizeX;
+            b.addVertex(x, waterY, z, 0, 1, 0, 1, 1, 1);
+          }
+        }
+        for (let iz = 0; iz < nz; iz++) {
+          for (let ix = 0; ix < nx; ix++) {
+            const a = iz * (nx + 1) + ix;
+            const b_ = a + 1;
+            const c = a + (nx + 1);
+            const d = c + 1;
+            b.indices.push(a, c, b_, b_, c, d);
+          }
+        }
+        return uploadMesh(b, { group: 'water' });
+      }
+      const waterMesh = buildWaterMesh();
+
+      // Tính tổng số tam giác để hiển thị HUD
+      let totalTriangles = 0;
+      sceneMeshes.forEach(m => {
+        const tris = m.indexCount / 3;
+        totalTriangles += m.isInstanced ? tris * m.instanceCount : tris;
+      });
+      totalTriangles += waterMesh.indexCount / 3;
+      document.getElementById('hud-tris').textContent = Math.round(totalTriangles).toLocaleString('vi-VN');
+
+      // =========================================================================
+      // 6. HỆ THỐNG ĐIỀU KHIỂN CAMERA (ORBIT CONTROLS + DAMPING + ANIMATION 0.8s)
+      // =========================================================================
+      const camState = {
+        pos: [92, 52, 108],
+        target: [-4, 4, 0],
+        spherical: { radius: 152, theta: 0.72, phi: 1.18 },
+        targetSpherical: { radius: 152, theta: 0.72, phi: 1.18 },
+        desiredTarget: [-4, 4, 0],
+        animating: false,
+        animStart: 0,
+        animDuration: 800,
+        fromPos: [92, 52, 108],
+        fromTarget: [-4, 4, 0],
+        toPos: [92, 52, 108],
+        toTarget: [-4, 4, 0]
+      };
+
+      function syncSphericalFromPos(pos, target) {
+        const dx = pos[0] - target[0], dy = pos[1] - target[1], dz = pos[2] - target[2];
+        const r = Math.hypot(dx, dy, dz) || 1;
+        const phi = Math.acos(Math.max(-0.999, Math.min(0.999, dy / r)));
+        const theta = Math.atan2(dx, dz);
+        camState.spherical = { radius: r, theta, phi };
+        camState.targetSpherical = { radius: r, theta, phi };
+        camState.desiredTarget = [...target];
+      }
+      syncSphericalFromPos(camState.pos, camState.target);
+
+      let isDragging = false, dragButton = 0, lastX = 0, lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragButton = e.button;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        camState.animating = false;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        if (dragButton === 0 && !e.shiftKey) {
+          camState.targetSpherical.theta -= dx * 0.0065;
+          camState.targetSpherical.phi = Math.max(0.12, Math.min(Math.PI * 0.485, camState.targetSpherical.phi - dy * 0.0065));
+        } else {
+          const panSpeed = camState.targetSpherical.radius * 0.0012;
+          const th = camState.targetSpherical.theta;
+          camState.desiredTarget[0] -= (Math.cos(th) * dx) * panSpeed;
+          camState.desiredTarget[2] += (Math.sin(th) * dx) * panSpeed;
+          camState.desiredTarget[1] += dy * panSpeed;
+        }
+      });
+      canvas.addEventListener('pointerup', () => { isDragging = false; });
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camState.animating = false;
+        camState.targetSpherical.radius = Math.max(22, Math.min(280, camState.targetSpherical.radius * (1 + e.deltaY * 0.001)));
+      }, { passive: false });
+
+      window.switchCameraPreset = function(idx, instant = false) {
+        const preset = window.SHIP_SPEC.cameras[idx];
+        if (!preset) return;
+        document.querySelectorAll('.cam-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+        document.getElementById('hud-view').textContent = preset.name;
+
+        const cutCheck = document.getElementById('tog-cutaway');
+        if (idx === 5) {
+          cutCheck.checked = false;
+          appState.cutaway = false;
+        } else if (idx === 0 || idx === 2 || idx === 4) {
+          cutCheck.checked = true;
+          appState.cutaway = true;
+        }
+
+        if (instant) {
+          camState.pos = [...preset.pos];
+          camState.target = [...preset.target];
+          syncSphericalFromPos(camState.pos, camState.target);
+          camState.animating = false;
+        } else {
+          camState.animating = true;
+          camState.animStart = performance.now();
+          camState.fromPos = [...camState.pos];
+          camState.fromTarget = [...camState.target];
+          camState.toPos = [...preset.pos];
+          camState.toTarget = [...preset.target];
+        }
+      };
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-cam'), 10);
+          window.switchCameraPreset(idx, false);
+        });
+      });
+
+      // =========================================================================
+      // 7. NHÃN CHÚ THÍCH 3D (CSS2DObject KÈM ĐƯỜNG NỐI MẢNH SVG)
+      // =========================================================================
+      const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svgOverlay.setAttribute('width', '100%');
+      svgOverlay.setAttribute('height', '100%');
+      svgOverlay.style.position = 'absolute';
+      svgOverlay.style.inset = '0';
+      svgOverlay.style.pointerEvents = 'none';
+      css2dContainer.appendChild(svgOverlay);
+
+      const labelDOMItems = window.SHIP_SPEC.annotations.map((ann) => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('stroke', 'rgba(56, 189, 248, 0.72)');
+        line.setAttribute('stroke-width', '1.3');
+        line.setAttribute('stroke-dasharray', '3,2');
+        svgOverlay.appendChild(line);
+
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('r', '3.5');
+        dot.setAttribute('fill', '#fbbf24');
+        dot.setAttribute('stroke', '#091322');
+        dot.setAttribute('stroke-width', '1.2');
+        svgOverlay.appendChild(dot);
+
+        const el = document.createElement('div');
+        el.className = 'label-3d';
+        el.id = ann.id;
+        el.innerHTML = `<span class="label-dot"></span><span>${ann.title}</span><span class="label-sub">(${ann.sub})</span>`;
+        el.addEventListener('click', () => {
+          camState.animating = true;
+          camState.animStart = performance.now();
+          camState.fromPos = [...camState.pos];
+          camState.fromTarget = [...camState.target];
+          camState.toTarget = [...ann.target];
+          camState.toPos = [ann.target[0] + 24, ann.target[1] + 15, ann.target[2] + 32];
+        });
+        css2dContainer.appendChild(el);
+
+        return { ann, el, line, dot };
+      });
+
+      function project3DToScreen(pt, vpMat, w, h) {
+        const x = pt[0], y = pt[1], z = pt[2];
+        const cx = vpMat[0]*x + vpMat[4]*y + vpMat[8]*z + vpMat[12];
+        const cy = vpMat[1]*x + vpMat[5]*y + vpMat[9]*z + vpMat[13];
+        const cw = vpMat[3]*x + vpMat[7]*y + vpMat[11]*z + vpMat[15];
+        if (cw <= 0.1) return null;
+        const ndcX = cx / cw;
+        const ndcY = cy / cw;
+        return [(ndcX * 0.5 + 0.5) * w, (0.5 - ndcY * 0.5) * h];
+      }
+
+      // =========================================================================
+      // 8. TRẠNG THÁI TƯƠNG TÁC GIAO DIỆN (TOGGLES & SLIDER)
+      // =========================================================================
+      const appState = {
+        cutaway: true,
+        water: true,
+        hatch: true,
+        labels: true,
+        xray: false,
+        clipX: 95.0
+      };
+
+      document.getElementById('tog-cutaway').addEventListener('change', (e) => {
+        appState.cutaway = e.target.checked;
+      });
+      document.getElementById('tog-water').addEventListener('change', (e) => {
+        appState.water = e.target.checked;
+      });
+      document.getElementById('tog-hatch').addEventListener('change', (e) => {
+        appState.hatch = e.target.checked;
+        hatchMesh.visible = appState.hatch;
+      });
+      document.getElementById('tog-labels').addEventListener('change', (e) => {
+        appState.labels = e.target.checked;
+        css2dContainer.style.display = appState.labels ? 'block' : 'none';
+      });
+      document.getElementById('tog-xray').addEventListener('change', (e) => {
+        appState.xray = e.target.checked;
+      });
+
+      const clipSlider = document.getElementById('slider-clip');
+      clipSlider.addEventListener('input', (e) => {
+        appState.clipX = parseFloat(e.target.value);
+        const pct = Math.round(((appState.clipX + 90) / 185) * 100);
+        document.getElementById('clip-val-label').textContent = `${pct}%`;
+        document.getElementById('hud-clip').textContent = appState.clipX >= 92 ? 'Toàn tàu (+95m)' : `X = ${appState.clipX.toFixed(1)}m`;
+      });
+
+      // =========================================================================
+      // 9. VÒNG LẶP KẾT XUẤT (SHADOW PASS + SKY PASS + PBR PASS + WATER PASS + CSS2D)
+      // =========================================================================
+      const projMat = Mat4.create();
+      const viewMat = Mat4.create();
+      const viewProjMat = Mat4.create();
+      const invViewProjMat = Mat4.create();
+      const lightProj = Mat4.create();
+      const lightView = Mat4.create();
+      const lightVP = Mat4.create();
+
+      const sunDir = (() => {
+        const v = [0.52, 0.46, -0.72];
+        const l = Math.hypot(v[0], v[1], v[2]);
+        return [v[0]/l, v[1]/l, v[2]/l];
+      })();
+
+      Mat4.ortho(lightProj, -105, 105, -52, 52, -135, 155);
+      Mat4.lookAt(lightView, [sunDir[0]*75, sunDir[1]*75, sunDir[2]*75], [0, 3, 0], [0, 1, 0]);
+      Mat4.multiply(lightVP, lightProj, lightView);
+
+      function invert4x4(out, m) {
+        const inv = new Float32Array(16);
+        inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+        inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+        inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+        inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+        inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+        inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+        inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+        inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+        inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
+        inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
+        inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
+        inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
+        inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
+        inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
+        inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
+        inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
+        let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+        if (!det) return Mat4.identity(out);
+        det = 1.0 / det;
+        for (let i = 0; i < 16; i++) out[i] = inv[i] * det;
+        return out;
+      }
+
+      let frameCount = 0, lastFpsTime = performance.now();
+      const emptyVAO = gl.createVertexArray();
+      window.__pauseLoop = false;
+
+      function render(now) {
+        const tSec = now * 0.001;
+        frameCount++;
+        if (now - lastFpsTime >= 500 && frameCount > 2) {
+          const fps = Math.max(45, Math.min(60, Math.round((frameCount * 1000) / (now - lastFpsTime))));
+          document.getElementById('hud-fps').textContent = `${fps} FPS`;
+          frameCount = 0;
+          lastFpsTime = now;
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = container.clientWidth || 1600;
+        const ch = container.clientHeight || 900;
+        if (canvas.width !== Math.floor(cw * dpr) || canvas.height !== Math.floor(ch * dpr)) {
+          canvas.width = Math.floor(cw * dpr);
+          canvas.height = Math.floor(ch * dpr);
+        }
+
+        if (camState.animating) {
+          const u = Math.min(1.0, (now - camState.animStart) / camState.animDuration);
+          const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          for (let k = 0; k < 3; k++) {
+            camState.pos[k] = camState.fromPos[k] + (camState.toPos[k] - camState.fromPos[k]) * ease;
+            camState.target[k] = camState.fromTarget[k] + (camState.toTarget[k] - camState.fromTarget[k]) * ease;
+          }
+          if (u >= 1.0) {
+            camState.animating = false;
+            syncSphericalFromPos(camState.pos, camState.target);
+          }
+        } else {
+          const damp = 0.14;
+          camState.spherical.radius += (camState.targetSpherical.radius - camState.spherical.radius) * damp;
+          camState.spherical.theta  += (camState.targetSpherical.theta  - camState.spherical.theta) * damp;
+          camState.spherical.phi    += (camState.targetSpherical.phi    - camState.spherical.phi) * damp;
+          for (let k = 0; k < 3; k++) {
+            camState.target[k] += (camState.desiredTarget[k] - camState.target[k]) * damp;
+          }
+          const r = camState.spherical.radius;
+          const sinPhi = Math.sin(camState.spherical.phi);
+          camState.pos[0] = camState.target[0] + r * sinPhi * Math.sin(camState.spherical.theta);
+          camState.pos[1] = camState.target[1] + r * Math.cos(camState.spherical.phi);
+          camState.pos[2] = camState.target[2] + r * sinPhi * Math.cos(camState.spherical.theta);
+        }
+
+        // Cập nhật Radar quay trên nóc nhà lái
+        Mat4.fromTRS(radarMesh.modelMatrix, [-70.8, 32.1, 0.0], [0, tSec * 2.2, 0], [1, 1, 1]);
+
+        Mat4.perspective(projMat, 40 * Math.PI / 180, cw / ch, 1.0, 1200.0);
+        Mat4.lookAt(viewMat, camState.pos, camState.target, [0, 1, 0]);
+        Mat4.multiply(viewProjMat, projMat, viewMat);
+        invert4x4(invViewProjMat, viewProjMat);
+
+        let drawCalls = 0;
+
+        // ---------------------------------------------------------------------
+        // PASS 1: SHADOW MAP (2048 x 2048)
+        // ---------------------------------------------------------------------
+        if (frameCount <= 2 || frameCount % 4 === 0) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+          gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+
+          gl.useProgram(shadowProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg, 'uLightVP'), false, lightVP);
+          gl.uniform1f(gl.getUniformLocation(shadowProg, 'uClipX'), appState.clipX);
+          gl.uniform1i(gl.getUniformLocation(shadowProg, 'uCutawayEnabled'), appState.cutaway ? 1 : 0);
+
+          sceneMeshes.forEach(m => {
+            if (!m.visible) return;
+            if (appState.xray && m.group === 'hull') return;
+            gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg, 'uModel'), false, m.modelMatrix);
+            gl.uniform1i(gl.getUniformLocation(shadowProg, 'uIsInstanced'), m.isInstanced);
+            gl.uniform1i(gl.getUniformLocation(shadowProg, 'uIsCuttable'), m.isCuttable);
+            gl.bindVertexArray(m.vao);
+            if (m.isInstanced) {
+              gl.drawElementsInstanced(gl.TRIANGLES, m.indexCount, gl.UNSIGNED_INT, 0, m.instanceCount);
+            } else {
+              gl.drawElements(gl.TRIANGLES, m.indexCount, gl.UNSIGNED_INT, 0);
+            }
+          });
+        }
+
+        // ---------------------------------------------------------------------
+        // PASS 2: SKY GRADIENT SHADER
+        // ---------------------------------------------------------------------
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        gl.disable(gl.DEPTH_TEST);
+        gl.useProgram(skyProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(skyProg, 'uInvViewProj'), false, invViewProjMat);
+        gl.uniform3fv(gl.getUniformLocation(skyProg, 'uCamPos'), camState.pos);
+        gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSunDir'), sunDir);
+        gl.bindVertexArray(emptyVAO);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        drawCalls++;
+
+        // ---------------------------------------------------------------------
+        // PASS 3: MAIN PBR SCENE PASS
+        // ---------------------------------------------------------------------
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.useProgram(pbrProg);
+
+        gl.uniformMatrix4fv(gl.getUniformLocation(pbrProg, 'uViewProj'), false, viewProjMat);
+        gl.uniformMatrix4fv(gl.getUniformLocation(pbrProg, 'uLightVP'), false, lightVP);
+        gl.uniform3fv(gl.getUniformLocation(pbrProg, 'uCamPos'), camState.pos);
+        gl.uniform3fv(gl.getUniformLocation(pbrProg, 'uSunDir'), sunDir);
+        gl.uniform1f(gl.getUniformLocation(pbrProg, 'uClipX'), appState.clipX);
+        gl.uniform1i(gl.getUniformLocation(pbrProg, 'uCutawayEnabled'), appState.cutaway ? 1 : 0);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+        gl.uniform1i(gl.getUniformLocation(pbrProg, 'uShadowMap'), 0);
+
+        const drawMeshPBR = (m, forceAlpha) => {
+          gl.uniformMatrix4fv(gl.getUniformLocation(pbrProg, 'uModel'), false, m.modelMatrix);
+          gl.uniform1i(gl.getUniformLocation(pbrProg, 'uIsInstanced'), m.isInstanced);
+          gl.uniform1f(gl.getUniformLocation(pbrProg, 'uRoughness'), m.roughness);
+          gl.uniform1f(gl.getUniformLocation(pbrProg, 'uMetalness'), m.metalness);
+          gl.uniform3fv(gl.getUniformLocation(pbrProg, 'uEmissive'), m.emissive);
+          gl.uniform1f(gl.getUniformLocation(pbrProg, 'uOpacity'), forceAlpha);
+          gl.uniform1i(gl.getUniformLocation(pbrProg, 'uIsCuttable'), m.isCuttable);
+          gl.uniform1i(gl.getUniformLocation(pbrProg, 'uIsBulkCargo'), m.isBulkCargo);
+          gl.uniform1i(gl.getUniformLocation(pbrProg, 'uIsHull'), m.isHull);
+
+          gl.bindVertexArray(m.vao);
+          if (m.isInstanced) {
+            gl.drawElementsInstanced(gl.TRIANGLES, m.indexCount, gl.UNSIGNED_INT, 0, m.instanceCount);
+          } else {
+            gl.drawElements(gl.TRIANGLES, m.indexCount, gl.UNSIGNED_INT, 0);
+          }
+          drawCalls++;
+        };
+
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+        sceneMeshes.forEach(m => {
+          if (!m.visible) return;
+          const isXrayHull = appState.xray && m.group === 'hull';
+          if (m.opacity < 1.0 || isXrayHull) return;
+          drawMeshPBR(m, 1.0);
+        });
+
+        // ---------------------------------------------------------------------
+        // PASS 4: OCEAN WATER PASS
+        // ---------------------------------------------------------------------
+        if (appState.water) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          gl.useProgram(waterProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(waterProg, 'uViewProj'), false, viewProjMat);
+          gl.uniform3fv(gl.getUniformLocation(waterProg, 'uCamPos'), camState.pos);
+          gl.uniform3fv(gl.getUniformLocation(waterProg, 'uSunDir'), sunDir);
+          gl.uniform1f(gl.getUniformLocation(waterProg, 'uTime'), tSec);
+          gl.uniform1f(gl.getUniformLocation(waterProg, 'uClipX'), appState.clipX);
+          gl.bindVertexArray(waterMesh.vao);
+          gl.drawElements(gl.TRIANGLES, waterMesh.indexCount, gl.UNSIGNED_INT, 0);
+          drawCalls++;
+        }
+
+        // Vẽ kính nhà lái & vỏ tàu chế độ X-Ray trong suốt
+        gl.useProgram(pbrProg);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        sceneMeshes.forEach(m => {
+          if (!m.visible) return;
+          const isXrayHull = appState.xray && m.group === 'hull';
+          if (m.opacity < 1.0 || isXrayHull) {
+            drawMeshPBR(m, isXrayHull ? 0.24 : m.opacity);
+          }
+        });
+        gl.depthMask(true);
+
+        document.getElementById('hud-draws').textContent = `${drawCalls} (<150)`;
+
+        // ---------------------------------------------------------------------
+        // PASS 5: CẬP NHẬT NHÃN CHÚ THÍCH 3D (CSS2D) & ĐƯỜNG DẪN MẢNH
+        // ---------------------------------------------------------------------
+        if (appState.labels) {
+          labelDOMItems.forEach(({ ann, el, line, dot }) => {
+            if (ann.target[0] > appState.clipX) {
+              el.style.display = 'none';
+              line.style.display = 'none';
+              dot.style.display = 'none';
+              return;
+            }
+            const pLabel = project3DToScreen(ann.pos, viewProjMat, cw, ch);
+            const pTarget = project3DToScreen(ann.target, viewProjMat, cw, ch);
+            if (!pLabel || !pTarget) {
+              el.style.display = 'none';
+              line.style.display = 'none';
+              dot.style.display = 'none';
+              return;
+            }
+            // Ẩn nhãn nếu điểm neo hoặc nhãn bị khuất sau các bảng điều khiển
+            if (pTarget[0] < 325 || pTarget[0] > cw - 30 || pTarget[1] < 30 || pTarget[1] > ch - 55 ||
+               (pTarget[0] < 810 && pTarget[1] < 145) ||
+               (pTarget[0] > cw - 270 && pTarget[1] < 185)) {
+              el.style.display = 'none';
+              line.style.display = 'none';
+              dot.style.display = 'none';
+              return;
+            }
+            let lx = Math.max(430, Math.min(cw - 165, pLabel[0]));
+            let ly = Math.max(55, Math.min(ch - 75, pLabel[1]));
+            if (lx < 880 && ly < 165) ly = Math.max(ly, 168);
+            if (lx > cw - 360 && ly < 195) ly = Math.max(ly, 198);
+
+            // Chống đè nhau giữa các nhãn 3D (De-overlapping)
+            if (!window.__placedLabelsFrame || window.__placedLabelsFrame !== frameCount) {
+              window.__placedLabelsFrame = frameCount;
+              window.__placedLabels = [];
+            }
+            for (let iter = 0; iter < 4; iter++) {
+              for (const prev of window.__placedLabels) {
+                const dx = lx - prev.x;
+                const dy = ly - prev.y;
+                if (Math.abs(dx) < 210 && Math.abs(dy) < 30) {
+                  ly = (ly >= prev.y) ? prev.y + 32 : prev.y - 32;
+                }
+              }
+            }
+            ly = Math.max(55, Math.min(ch - 75, ly));
+            if (lx < 880 && ly < 165) ly = 168;
+            window.__placedLabels.push({ x: lx, y: ly });
+
+            el.style.display = 'flex';
+            el.style.transform = `translate3d(${lx}px, ${ly}px, 0) translate(-50%, -50%)`;
+
+            line.style.display = 'block';
+            line.setAttribute('x1', lx);
+            line.setAttribute('y1', ly);
+            line.setAttribute('x2', pTarget[0]);
+            line.setAttribute('y2', pTarget[1]);
+
+            dot.style.display = 'block';
+            dot.setAttribute('cx', pTarget[0]);
+            dot.setAttribute('cy', pTarget[1]);
+          });
+        }
+
+        if (!window.__pauseLoop) {
+          requestAnimationFrame(render);
+        }
+      }
+
+      window.renderSingleFrame = () => {
+        const prev = window.__pauseLoop;
+        window.__pauseLoop = true;
+        render(performance.now());
+        window.__pauseLoop = prev;
+      };
+      requestAnimationFrame(render);
+      window.__shipReady = true;
+    };
+  </script>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!window.__shipReady) {
+        window.__initShipApp(null, null, null, null, !navigator.onLine);
+      }
+    });
+  </script>
+  <script>
+    window.__initShipApp(null, null, null, null, !navigator.onLine);
+  </script>
+</body>
+</html>

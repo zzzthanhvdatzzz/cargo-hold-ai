@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0F1117">
+<title>Kiểm tra khuyết tật lớp phủ — Hỗ trợ kiểm tra bề mặt hầm hàng</title>
+<meta name="description" content="Hỗ trợ kiểm tra khuyết tật lớp phủ hầm hàng từ ảnh và video. Khoanh vùng khuyết tật, đánh giá bề mặt và xuất báo cáo CSV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ================= HỆ THỐNG THIẾT KẾ ================= */
+  :root{
+    --u:min(calc(100vw/1600),calc(100vh/900)); /* Responsive unit from design_mau.html */
+    --r-sm:10px; --r:14px; --r-lg:18px; --r-pill:999px;
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+    --font-base:16.5px; --font-sm:14.5px; --font-xs:13px;
+    --tap:50px;
+    --ease:cubic-bezier(.2,.7,.3,1);
+    --night-k:1; /* Simulate night/day toggle impact on colors */
+  }
+  html[data-theme="dark"]{
+    --bg: #0b1426; /* Darker background from design_mau.html */
+    --surface: color-mix(in srgb, var(--bg) 90%, #fff);
+    --surface-2: color-mix(in srgb, var(--bg) 80%, #fff);
+    --surface-3: color-mix(in srgb, var(--bg) 70%, #fff);
+    --line: color-mix(in srgb, var(--bg) 70%, #fff);
+    --line-2: color-mix(in srgb, var(--bg) 60%, #fff);
+    --ink: color-mix(in srgb, #fff calc((1 - var(--night-k))*100%), #eef1f6); /* Color mix inspired by design_mau.html */
+    --ink-2: color-mix(in srgb, #fff calc((1 - var(--night-k))*100%), #dfe5ee);
+    --ink-3: color-mix(in srgb, #fff calc((1 - var(--night-k))*100%), #7c8794);
+    --brand:#4C8DFF; --brand-ink:#FFFFFF; --brand-soft:rgba(76,141,255,.14);
+    --ok:#2FBF87; --ok-soft:rgba(47,191,135,.14);
+    --warn:#F0A63C; --warn-soft:rgba(240,166,60,.14);
+    --bad:#F0554B; --bad-soft:rgba(240,85,75,.14);
+    --stage:#06080C;
+    --shadow-1:0 1px 2px rgba(0,0,0,.5);
+    --shadow-2:0 18px 40px -18px rgba(0,0,0,.75);
+  }
+  html[data-theme="light"]{
+    --bg:#F6F7FB; --surface:#FFFFFF; --surface-2:#F3F5FA; --surface-3:#EAEEF6;
+    --line:#E2E7F0; --line-2:#D3DAE7;
+    --ink:#111725; --ink-2:#59637A; --ink-3:#8590A6;
+    --brand:#2563EB; --brand-ink:#FFFFFF; --brand-soft:rgba(37,99,235,.09);
+    --ok:#0E8F62; --ok-soft:rgba(14,143,98,.10);
+    --warn:#A96508; --warn-soft:rgba(169,101,8,.10);
+    --bad:#C0342B; --bad-soft:rgba(192,52,43,.10);
+    --stage:#EDF1F7;
+    --shadow-1:0 1px 2px rgba(16,24,40,.06);
+    --shadow-2:0 16px 34px -18px rgba(16,24,40,.28);
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Instrument Sans",system-ui,sans-serif; /* Font from design_mau.html */
+    font-size:var(--font-base); line-height:1.55; letter-spacing:-.005em;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  h1,h2,h3{margin:0; line-height:1.2; letter-spacing:-.022em; font-weight:760}
+  h1{font-size:17.5px; font-weight:720}
+  h2{font-size:19px}
+  p{margin:0}
+  button,label,input,select{font-family:inherit; letter-spacing:inherit}
+  a{color:var(--brand)}
+  :focus-visible{outline:2.5px solid var(--brand); outline-offset:2px; border-radius:8px}
+  ::selection{background:var(--brand-soft)}
+
+
+  /* ================= THANH TRÊN ================= */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap;
+    padding:calc(12 * var(--u)) clamp(calc(14 * var(--u)),3vw,calc(28 * var(--u)));
+    background:color-mix(in srgb, var(--surface) 86%, transparent);
+    backdrop-filter:saturate(1.4) blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    width:calc(34 * var(--u)); height:calc(34 * var(--u)); flex:0 0 calc(34 * var(--u)); border-radius:calc(10 * var(--u));
+    display:grid; place-items:center;
+    background:linear-gradient(160deg,#5B9BFF,#2563EB);
+    box-shadow:0 calc(6 * var(--u)) calc(14 * var(--u)) calc(-8 * var(--u)) rgba(37,99,235,.9), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .logo svg{width:19px;height:19px;display:block}
+  .brand{min-width:0}
+  .brand h1{font-size:calc(16.5 * var(--u)); letter-spacing:-.015em}
+  .brand .sub{color:var(--ink-3); font-size:calc(12.5 * var(--u)); margin-top:calc(1 * var(--u)); letter-spacing:0}
+  .spacer{flex:1}
+
+  .pill{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:12.5px; font-weight:650; letter-spacing:.005em;
+    padding:7px 12px; border-radius:var(--r-pill);
+    border:1px solid var(--line); background:var(--surface-2); color:var(--ink-2);
+    white-space:nowrap;
+  }
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:0 0 7px}
+  .pill.live{color:var(--ok); border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+  .pill.live .dot{background:var(--ok); box-shadow:0 0 0 3px var(--ok-soft)}
+  .pill.demo{color:var(--warn); border-color:color-mix(in srgb,var(--warn) 35%,var(--line))}
+  .pill.demo .dot{background:var(--warn); box-shadow:0 0 0 3px var(--warn-soft)}
+
+  /* ================= NÚT ================= */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:var(--tap); padding:0 18px;
+    border-radius:var(--r); border:1px solid var(--line);
+    background:var(--surface-2); color:var(--ink);
+    font-size:15px; font-weight:650; cursor:pointer;
+    transition:background .18s var(--ease), border-color .18s var(--ease),
+               transform .12s var(--ease), box-shadow .18s var(--ease);
+    -webkit-tap-highlight-color:transparent; text-decoration:none;
+  }
+  .btn:hover{border-color:var(--line-2); background:var(--surface-3)}
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn.primary{
+    background:linear-gradient(180deg,#5B9BFF,#2F6FEA 55%,#2563EB);
+    border-color:#1E4FC4; color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 10px 22px -12px rgba(37,99,235,.85);
+  }
+  html[data-theme="light"] .btn.primary{
+    background:linear-gradient(180deg,#3B7BF6,#2563EB); border-color:#1D4ED8;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 10px 20px -12px rgba(29,78,216,.75);
+  }
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent}
+  .btn.ghost:hover{background:var(--surface-2)}
+  .btn.icon{min-width:var(--tap); padding:0 12px; font-size:17px; font-weight:600}
+  .btn[disabled]{opacity:.45; cursor:not-allowed; box-shadow:none; filter:none}
+  .backlink{display:none}
+  body.view-app .backlink{display:inline-flex}
+  body.view-home .backlink{display:none}
+
+  /* ================= BỐ CỤC ================= */
+  main{
+    max-width:calc(1180 * var(--u)); margin:0 auto; overflow-x:hidden;
+    padding:clamp(calc(14 * var(--u)),2.2vw,calc(24 * var(--u))); display:grid; gap:var(--s4);
+  }
+  .card{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--r-lg); box-shadow:var(--shadow-1);
+    padding:clamp(calc(16 * var(--u)),2vw,calc(22 * var(--u)));
+  }
+  .card > header{display:flex; align-items:center; gap:calc(10 * var(--u)); margin-bottom:var(--s4); flex-wrap:wrap}
+  .card > header h2{font-size:calc(16.5 * var(--u)); font-weight:700}
+  .stepnum{
+    width:calc(26 * var(--u)); height:calc(26 * var(--u)); flex:0 0 calc(26 * var(--u)); border-radius:calc(8 * var(--u));
+    background:var(--brand-soft); color:var(--brand);
+    display:grid; place-items:center; font-size:calc(13.5 * var(--u)); font-weight:800;
+    border:1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+  }
+
+  /* ================= THANH MÔ HÌNH ================= */
+  .modelbar{
+    display:flex; align-items:center; gap:calc(10 * var(--u)); flex-wrap:wrap;
+    padding:calc(10 * var(--u)) calc(12 * var(--u)); margin-bottom:var(--s4);
+    border:1px solid var(--line); border-radius:var(--r);
+    background:var(--surface-2);
+  }
+  .modelbar label{font-weight:650; font-size:var(--font-sm); color:var(--ink-2)}
+  .modelbar select{
+    flex:1 1 calc(220 * var(--u)); min-width:0; min-height:calc(42 * var(--u)); padding:0 calc(12 * var(--u));
+    font-size:calc(14.5 * var(--u)); border-radius:var(--r-sm);
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    cursor:pointer;
+  }
+  .modelbar select:hover{border-color:var(--line-2)}
+
+  /* ================= VÙNG THẢ TỆP ================= */
+  .dropzone{
+    border:calc(1.5 * var(--u)) dashed var(--line-2); border-radius:var(--r-lg);
+    padding:clamp(calc(22 * var(--u)),3.6vw,calc(34 * var(--u))) calc(18 * var(--u)); text-align:center;
+    background:
+      radial-gradient(120% 120% at 50% 0%, var(--brand-soft), transparent 60%),
+      var(--surface-2);
+    transition:border-color .18s var(--ease), background .18s var(--ease);
+  }
+  .dropzone:hover{border-color:color-mix(in srgb,var(--brand) 45%, var(--line-2))}
+  .dropzone.over{border-color:var(--brand); background:var(--brand-soft)}
+  .drop-icon{
+    width:calc(46 * var(--u));height:calc(46 * var(--u));margin:0 auto calc(12 * var(--u));border-radius:calc(14 * var(--u));
+    display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);
+    box-shadow:var(--shadow-1);
+  }
+  .drop-icon svg{width:calc(22 * var(--u));height:calc(22 * var(--u));color:var(--brand)}
+  .drop-title{font-size:calc(17.5 * var(--u)); font-weight:720; letter-spacing:-.015em}
+  .drop-sub{color:var(--ink-3); margin:calc(6 * var(--u)) 0 calc(16 * var(--u)); font-size:calc(14.5 * var(--u))}
+  .drop-actions{display:flex; gap:calc(10 * var(--u)); justify-content:center; flex-wrap:wrap}
+  .hint{color:var(--ink-3); font-size:var(--font-xs); margin-top:calc(12 * var(--u)); line-height:1.5}
+
+  /* ================= ĐIỀU KHIỂN ================= */
+  .filebar{
+    display:none; align-items:center; gap:var(--s3); flex-wrap:wrap;
+    padding:calc(10 * var(--u)) calc(12 * var(--u)); border-radius:var(--r);
+    border:1px solid var(--line); background:var(--surface-2); margin-bottom:var(--s4);
+  }
+  .card.has-files .filebar{display:flex}
+  .filebar .count{font-weight:650; font-size:calc(14.5 * var(--u)); color:var(--ink-2)}
+  .card.has-files .dropzone{display:none}
+
+  .controls{display:grid; gap:var(--s4); margin-top:var(--s4)}
+  .field{display:grid; gap:calc(6 * var(--u))}
+  .field .labelrow{display:flex; justify-content:space-between; align-items:baseline; gap:calc(12 * var(--u))}
+  .field .labelrow b{font-size:calc(14.5 * var(--u)); font-weight:650; color:var(--ink-2)}
+  .field output{
+    font-variant-numeric:tabular-nums; font-weight:750; font-size:calc(15 * var(--u));
+    color:var(--brand); background:var(--brand-soft);
+    padding:calc(2 * var(--u)) calc(9 * var(--u)); border-radius:calc(7 * var(--u));
+  }
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:calc(32 * var(--u)); background:transparent; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:calc(6 * var(--u)); border-radius:99px; background:var(--surface-3); border:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:calc(22 * var(--u)); height:calc(22 * var(--u)); margin-top:calc(-8 * var(--u)); border-radius:50%;
+    background:#fff; border:2px solid var(--brand); cursor:pointer;
+    box-shadow:0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(16,24,40,.28);
+  }
+  input[type=range]::-moz-range-track{height:calc(6 * var(--u)); border-radius:99px; background:var(--surface-3)}
+  input[type=range]::-moz-range-thumb{width:calc(20 * var(--u));height:calc(20 * var(--u));border-radius:50%;background:#fff;border:2px solid var(--brand)}
+  .switch{display:flex; align-items:center; gap:calc(10 * var(--u)); font-size:calc(14.5 * var(--u)); color:var(--ink-2); cursor:pointer}
+  .switch input{width:calc(20 * var(--u));height:calc(20 * var(--u));accent-color:var(--brand);cursor:pointer}
+  .runbar{display:flex; gap:calc(10 * var(--u)); flex-wrap:wrap; align-items:center; margin-top:calc(2 * var(--u))}
+  .runbar .btn.primary{min-height:calc(52 * var(--u)); font-size:calc(15.5 * var(--u)); padding:0 calc(24 * var(--u)); flex:1 1 calc(240 * var(--u))}
+
+  /* ================= KHUNG XEM ================= */
+  .viewer{display:none}
+  .viewer.on{display:block}
+  .toolbar{display:flex; align-items:center; gap:calc(8 * var(--u)); flex-wrap:wrap; margin-bottom:calc(12 * var(--u))}
+  .toolbar .fname{
+    font-weight:650; font-size:calc(14.5 * var(--u)); color:var(--ink-2);
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 calc(160 * var(--u));
+  }
+  .stage{
+    position:relative; border-radius:var(--r); overflow:hidden;
+    background:
+      linear-gradient(var(--line) calc(1 * var(--u)), transparent calc(1 * var(--u))) 0 0/calc(22 * var(--u)) calc(22 * var(--u)),
+      linear-gradient(90deg, var(--line) calc(1 * var(--u)), transparent calc(1 * var(--u))) 0 0/calc(22 * var(--u)) calc(22 * var(--u)),
+      var(--stage);
+    border:calc(1 * var(--u)) solid var(--line);
+    box-shadow:inset 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.14);
+    touch-action:none; height:clamp(calc(240 * var(--u)), 40vh, calc(440 * var(--u)));
+    display:grid; place-items:center;
+  }
+  .stage img,.stage canvas{position:absolute; max-width:none; user-select:none; -webkit-user-drag:none}
+  .stage .empty{position:relative; color:var(--ink-3); text-align:center; padding:calc(20 * var(--u)); font-size:calc(14.5 * var(--u))}
+
+  .videoslider{display:none; gap:calc(10 * var(--u)); align-items:center; margin-top:calc(12 * var(--u))}
+  .videoslider.on{display:flex}
+  .videoslider input[type=range]{flex:1}
+
+  /* ================= KẾT QUẢ ================= */
+  .work{display:none; gap:var(--s4); grid-template-columns:minmax(0,1fr) minmax(calc(330 * var(--u)),calc(392 * var(--u))); align-items:start}
+  .work > *, .card{min-width:0}
+  .work.on{display:grid}
+  .results{display:grid; gap:var(--s4)}
+  .results.on{display:grid}
+  .scorecard{display:grid; gap:var(--s4)}
+  .scorevalue{font-size:calc(46 * var(--u)); font-weight:800; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums}
+  .scoreunit{color:var(--ink-3); font-size:calc(13 * var(--u)); margin-top:calc(2 * var(--u))}
+  .grade{
+    display:inline-flex; align-items:center; gap:calc(8 * var(--u));
+    padding:calc(9 * var(--u)) calc(14 * var(--u)); border-radius:var(--r-pill);
+    font-weight:700; font-size:calc(14 * var(--u)); letter-spacing:.01em;
+    border:calc(1 * var(--u)) solid transparent;
+  }
+  .grade.ok{background:var(--ok-soft); color:var(--ok); border-color:color-mix(in srgb,var(--ok) 30%, transparent)}
+  .grade.warn{background:var(--warn-soft); color:var(--warn); border-color:color-mix(in srgb,var(--warn) 30%, transparent)}
+  .grade.bad{background:var(--bad-soft); color:var(--bad); border-color:color-mix(in srgb,var(--bad) 30%, transparent)}
+  .bars{display:grid; gap:calc(9 * var(--u))}
+  .bar{display:grid; grid-template-columns:calc(106 * var(--u)) 1fr calc(58 * var(--u)); gap:calc(10 * var(--u)); align-items:center; font-size:calc(13 * var(--u)); color:var(--ink-2)}
+  .bar .track{height:calc(7 * var(--u)); border-radius:99px; background:var(--surface-3); overflow:hidden}
+  .bar .fill{height:100%; border-radius:99px; transition:width .4s var(--ease)}
+  .bar .val{text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-3)}
+  .note{color:var(--ink-3); font-size:calc(12.5 * var(--u)); line-height:1.55; margin-top:calc(4 * var(--u)); padding-top:calc(10 * var(--u)); border-top:calc(1 * var(--u)) solid var(--line)}
+
+  table{width:100%; border-collapse:separate; border-spacing:0; font-size:calc(14.5 * var(--u))}
+  thead th{
+    text-align:left; font-size:calc(11.5 * var(--u)); text-transform:uppercase; letter-spacing:.07em;
+    color:var(--ink-3); font-weight:700; padding:calc(9 * var(--u)) calc(10 * var(--u));
+    border-bottom:calc(1 * var(--u)) solid var(--line); background:var(--surface-2); white-space:nowrap;
+  }
+  thead th:first-child{border-top-left-radius:calc(9 * var(--u))}
+  thead th:last-child{border-top-right-radius:calc(9 * var(--u))}
+  tbody td{padding:calc(11 * var(--u)) calc(10 * var(--u)); border-bottom:calc(1 * var(--u)) solid var(--line); vertical-align:middle}
+  tbody tr:hover td{background:var(--surface-2)}
+  tbody tr:last-child td{border-bottom:none}
+  .cls{font-weight:650}
+  .cls small{display:block; color:var(--ink-3); font-weight:500; font-size:calc(11.5 * var(--u)); letter-spacing:.02em; margin-top:calc(1 * var(--u))}
+  .tag{display:inline-block; padding:calc(3 * var(--u)) calc(9 * var(--u)); border-radius:var(--r-pill); font-size:calc(11.5 * var(--u)); font-weight:700}
+  .tag.s3{background:var(--bad-soft); color:var(--bad)}
+  .tag.s2{background:var(--warn-soft); color:var(--warn)}
+  .tag.s1{background:var(--ok-soft); color:var(--ok)}
+  .num{font-variant-numeric:tabular-nums; color:var(--ink-2)}
+
+  .batchlist{display:grid; gap:calc(10 * var(--u)); grid-template-columns:repeat(auto-fill,minmax(calc(196 * var(--u)),1fr))}
+  .batchitem{
+    display:grid; gap:calc(4 * var(--u)); padding:calc(12 * var(--u)); border-radius:var(--r);
+    border:calc(1 * var(--u)) solid var(--line); background:var(--surface-2);
+    cursor:pointer; text-align:left; color:var(--ink); font-size:calc(13.5 * var(--u));
+    transition:border-color .15s var(--ease), transform .12s var(--ease);
+  }
+  .batchitem:hover{border-color:var(--brand); transform:translateY(calc(-1 * var(--u)))}
+  .batchitem b{font-variant-numeric:tabular-nums; font-size:calc(14 * var(--u))}
+
+  /* ================= THANH TRẠNG THÁI ================= */
+  .statusbar{
+    position:sticky; bottom:0; z-index:30;
+    display:flex; align-items:center; gap:calc(10 * var(--u)); flex-wrap:wrap;
+    padding:calc(9 * var(--u)) clamp(calc(14 * var(--u)),3vw,calc(28 * var(--u)));
+    background:color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter:blur(calc(10 * var(--u)));
+    border-top:calc(1 * var(--u)) solid var(--line); color:var(--ink-3); font-size:calc(12.5 * var(--u));
+  }
+  .spinner{
+    width:calc(15 * var(--u));height:calc(15 * var(--u));border-radius:50%;
+    border:calc(2 * var(--u)) solid var(--line-2); border-top-color:var(--brand);
+    animation:spin .7s linear infinite; display:none;
+  }
+  .spinner.on{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ================= TRANG CHỦ ================= */
+  .home{max-width:calc(1000 * var(--u)); margin:0 auto; padding:clamp(calc(18 * var(--u)),3vw,calc(34 * var(--u))) clamp(calc(16 * var(--u)),3vw,calc(26 * var(--u))) calc(36 * var(--u))}
+  .hero{position:relative; text-align:center; padding:clamp(calc(10 * var(--u)),2.4vw,calc(30 * var(--u))) 0 clamp(calc(18 * var(--u)),2.6vw,calc(28 * var(--u)))}
+  .hero::before{
+    content:""; position:absolute; inset:-10% -20% auto; height:calc(260 * var(--u));
+    background:radial-gradient(60% 100% at 50% 0%, var(--brand-soft), transparent 72%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    position:relative; display:inline-flex; align-items:center; gap:calc(8 * var(--u));
+    font-size:calc(11.5 * var(--u)); font-weight:750; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--brand); background:var(--brand-soft);
+    border:calc(1 * var(--u)) solid color-mix(in srgb,var(--brand) 24%, transparent);
+    padding:calc(6 * var(--u)) calc(12 * var(--u)); border-radius:var(--r-pill); margin-bottom:calc(14 * var(--u));
+  }
+  .hero h2{
+    position:relative; font-size:clamp(calc(25 * var(--u)),3.2vw,calc(36 * var(--u))); line-height:1.16; letter-spacing:-.03em;
+    font-weight:790; margin-bottom:calc(12 * var(--u));
+  }
+  .hero h2 em{font-style:normal; color:var(--brand)}
+  .hero p{position:relative; color:var(--ink-2); font-size:calc(16 * var(--u)); max-width:calc(600 * var(--u)); margin:0 auto; line-height:1.6}
+  .hero .cta{position:relative; display:flex; gap:calc(10 * var(--u)); justify-content:center; flex-wrap:wrap; margin-top:calc(24 * var(--u))}
+  .hero .cta .btn{min-height:calc(52 * var(--u)); font-size:calc(15.5 * var(--u)); padding:0 calc(26 * var(--u))}
+
+  .steps{display:grid; gap:calc(12 * var(--u)); grid-template-columns:repeat(auto-fit,minmax(calc(216 * var(--u)),1fr)); margin-top:var(--s4)}
+  .step{
+    position:relative; padding:calc(18 * var(--u)); border:calc(1 * var(--u)) solid var(--line); border-radius:var(--r-lg);
+    background:var(--surface); box-shadow:var(--shadow-1); display:grid; gap:calc(6 * var(--u)); align-content:start;
+    transition:box-shadow .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease);
+  }
+  .step:hover{box-shadow:var(--shadow-2); border-color:var(--line-2); transform:translateY(calc(-2 * var(--u)))}
+  .step .n{
+    width:calc(26 * var(--u));height:calc(26 * var(--u));border-radius:calc(8 * var(--u));margin-bottom:calc(4 * var(--u));
+    background:var(--brand-soft); color:var(--brand); border:calc(1 * var(--u)) solid color-mix(in srgb,var(--brand) 22%,transparent);
+    display:grid;place-items:center;font-weight:800;font-size:calc(13 * var(--u));
+  }
+  .step b{font-size:calc(15.5 * var(--u)); font-weight:700; letter-spacing:-.01em}
+  .step span{color:var(--ink-2); font-size:calc(14 * var(--u)); line-height:1.55}
+
+  .guide{margin-top:var(--s5); display:grid; gap:calc(10 * var(--u))}
+  details.acc{
+    border:calc(1 * var(--u)) solid var(--line); border-radius:var(--r); background:var(--surface);
+    box-shadow:var(--shadow-1); overflow:hidden;
+  }
+  details.acc summary{
+    cursor:pointer; list-style:none; padding:calc(15 * var(--u)) calc(16 * var(--u)); font-weight:680; font-size:calc(15.5 * var(--u));
+    display:flex; justify-content:space-between; align-items:center; gap:calc(10 * var(--u));
+    transition:background .15s var(--ease);
+  }
+  details.acc summary:hover{background:var(--surface-2)}
+  details.acc summary::-webkit-details-marker{display:none}
+  details.acc summary::after{
+    content:""; width:calc(9 * var(--u));height:calc(9 * var(--u)); flex:0 0 calc(9 * var(--u));
+    border-right:calc(2 * var(--u)) solid var(--ink-3); border-bottom:calc(2 * var(--u)) solid var(--ink-3);
+    transform:rotate(45deg); transition:transform .2s var(--ease); margin-right:calc(4 * var(--u));
+  }
+  details.acc[open] summary::after{transform:rotate(-135deg)}
+  details.acc .body{padding:0 calc(16 * var(--u)) calc(16 * var(--u)); color:var(--ink-2); font-size:calc(14.5 * var(--u)); line-height:1.65}
+  details.acc .body ul{margin:calc(6 * var(--u)) 0 0; padding-left:calc(18 * var(--u))}
+  details.acc .body li{margin-bottom:calc(7 * var(--u))}
+  details.acc .body b{color:var(--ink)}
+
+  .limits{
+    display:flex; gap:calc(12 * var(--u)); margin-top:var(--s5); padding:calc(15 * var(--u)) calc(16 * var(--u)); border-radius:var(--r);
+    border:calc(1 * var(--u)) solid var(--line); border-left:calc(3 * var(--u)) solid var(--warn);
+    background:var(--surface); box-shadow:var(--shadow-1);
+    color:var(--ink-2); font-size:calc(14 * var(--u)); line-height:1.6;
+  }
+  .limits svg{width:calc(18 * var(--u));height:calc(18 * var(--u));color:var(--warn);flex:0 0 calc(18 * var(--u));margin-top:calc(2 * var(--u))}
+  .limits b{color:var(--ink)}
+  .homefoot{margin-top:var(--s5); text-align:center; color:var(--ink-3); font-size:calc(12 * var(--u)); letter-spacing:.01em}
+  body.view-home .statusbar{display:none}
+  body.view-home #modePill{display:none}
+
+  /* Input tệp ẩn nhưng vẫn bấm được bằng .click() trên mọi trình duyệt */
+  .vhidden{position:absolute; width:calc(1 * var(--u)); height:calc(1 * var(--u)); padding:0; margin:calc(-1 * var(--u));
+           overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; opacity:0}
+  .viewerhint{display:none}
+  .viewerhint.on{display:inline}
+
+
+  /* ===== Tinh chỉnh lần 2 ===== */
+  details.adv{
+    border:calc(1 * var(--u)) solid var(--line); border-radius:var(--r); background:var(--surface-2);
+    padding:0 calc(14 * var(--u)); margin-bottom:calc(12 * var(--u));
+  }
+  details.adv summary{
+    cursor:pointer; list-style:none; padding:calc(12 * var(--u)) 0; font-size:calc(13.5 * var(--u)); font-weight:650;
+    color:var(--ink-2); display:flex; justify-content:space-between; align-items:center;
+  }
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::after{
+    content:""; width:calc(8 * var(--u));height:calc(8 * var(--u)); border-right:calc(2 * var(--u)) solid var(--ink-3); border-bottom:calc(2 * var(--u)) solid var(--ink-3);
+    transform:rotate(45deg); transition:transform .2s var(--ease);
+  }
+  details.adv[open] summary::after{transform:rotate(-135deg)}
+  details.adv .field, details.adv .switch{margin-top:calc(10 * var(--u))}
+  details.adv .switch:last-of-type{margin-bottom:calc(14 * var(--u))}
+
+  /* Bảng kết quả trải toàn chiều rộng, nằm dưới hai cột */
+  .work.on{grid-template-columns:minmax(0,1fr) minmax(calc(330 * var(--u)),calc(392 * var(--u)))}
+  .work.on #resultsWrap{display:contents}
+  .work.on #viewerCard{grid-column:1; grid-row:1}
+  .work.on .scorecard{grid-column:2; grid-row:1; align-self:start}
+  .work.on #resultsWrap .card:not(.scorecard){grid-column:1/-1; grid-row:2}
+  @media (max-width:1080px){
+    .work.on #viewerCard,
+    .work.on .scorecard,
+    .work.on #resultsWrap .card:not(.scorecard){grid-column:1/-1; grid-row:auto}
+  }
+
+  /* Banner chế độ minh hoạ: phải không thể bỏ qua */
+  .banner{
+    display:flex; align-items:center; gap:calc(10 * var(--u));
+    margin:0 0 calc(2 * var(--u)); padding:calc(10 * var(--u)) calc(14 * var(--u)); border-radius:var(--r);
+    background:var(--warn-soft); color:var(--warn);
+    border:calc(1 * var(--u)) solid color-mix(in srgb, var(--warn) 34%, transparent);
+    font-size:calc(13.5 * var(--u)); font-weight:600; line-height:1.45;
+  }
+  .banner svg{width:calc(17 * var(--u));height:calc(17 * var(--u));flex:0 0 calc(17 * var(--u))}
+
+  /* Thẻ điểm: ngưỡng + số vết */
+  .threshold{color:var(--ink-3); font-size:calc(12 * var(--u)); line-height:1.5; letter-spacing:.005em}
+  .counts{display:grid; gap:calc(6 * var(--u)); font-size:calc(12.5 * var(--u)); color:var(--ink-2)}
+  .counts .row{display:flex; justify-content:space-between; gap:calc(10 * var(--u));
+    padding:calc(5 * var(--u)) 0; border-bottom:calc(1 * var(--u)) dashed var(--line)}
+  .counts .row:last-child{border-bottom:none}
+  .counts .row b{font-variant-numeric:tabular-nums; color:var(--ink)}
+
+  /* Ô nhập ngưỡng cạnh thanh trượt */
+  .confrow{display:flex; align-items:center; gap:calc(10 * var(--u))}
+  .confrow input[type=range]{flex:1}
+  .confrow input[type=number]{
+    width:calc(74 * var(--u)); min-height:calc(38 * var(--u)); padding:0 calc(8 * var(--u)); text-align:center;
+    font-size:calc(14.5 * var(--u)); font-weight:700; font-variant-numeric:tabular-nums;
+    color:var(--ink); background:var(--surface); color-scheme:dark light;
+    border:calc(1 * var(--u)) solid var(--line); border-radius:var(--r-sm);
+  }
+  html[data-theme="light"] .confrow input[type=number]{color-scheme:light}
+  .conflabels{display:flex; justify-content:space-between; font-size:calc(11.5 * var(--u)); color:var(--ink-3); margin-top:calc(-2 * var(--u))}
+
+  /* Bảng: đầu bảng dính khi cuộn */
+  thead th{position:sticky; top:0; z-index:1}
+
+  /* ================= ĐÁP ỨNG ================= */
+  @media (max-width:1080px){
+    .work.on{grid-template-columns:1fr}
+  }
+  @media (max-width:900px){
+    .bar{grid-template-columns:calc(92 * var(--u)) 1fr calc(52 * var(--u))}
+  }
+  @media (max-width:640px){
+    :root{--font-base:calc(16 * var(--u)); --font-sm:calc(14 * var(--u)); --font-xs:calc(12.5 * var(--u)); --tap:calc(50 * var(--u))}
+    .topbar{gap:calc(10 * var(--u)); padding:calc(10 * var(--u)) calc(14 * var(--u))}
+    .brand h1{font-size:calc(15 * var(--u))}
+    .brand .sub{display:none}
+    .logo{width:calc(30 * var(--u));height:calc(30 * var(--u));flex-basis:calc(30 * var(--u));border-radius:calc(9 * var(--u))}
+    main{padding:calc(12 * var(--u)); gap:calc(12 * var(--u)); padding-bottom:calc(92 * var(--u))}
+    .card{padding:calc(14 * var(--u)); border-radius:var(--r)}
+    .hero h2{font-size:calc(23 * var(--u))}
+    .hero p{font-size:calc(15 * var(--u))}
+    .hero .cta{display:grid; grid-template-columns:1fr; gap:calc(10 * var(--u)); margin-top:calc(18 * var(--u))}
+    .hero .cta .btn{width:100%}
+    .steps{grid-template-columns:1fr}
+    .step{padding:calc(15 * var(--u))}
+    .dropzone{padding:calc(20 * var(--u)) calc(12 * var(--u))}
+    .drop-title{font-size:calc(16 * var(--u))}
+    .drop-actions{display:grid; grid-template-columns:1fr; gap:calc(9 * var(--u))}
+    .drop-actions .btn{width:100%}
+    .runbar{position:sticky; bottom:0; background:var(--surface); padding:calc(10 * var(--u)) 0 calc(6 * var(--u)); margin:0 calc(-2 * var(--u)); z-index:5}
+    .runbar .btn.primary{flex:1 1 100%}
+    .stage{height:clamp(calc(230 * var(--u)), 42vh, calc(400 * var(--u)))}
+    .scorevalue{font-size:calc(40 * var(--u))}
+    .ringwrap{width:calc(116 * var(--u));height:calc(116 * var(--u))}
+    .ringwrap .scorevalue{font-size:calc(33 * var(--u))}
+    .fname{max-width:100%; overflow-wrap:anywhere; white-space:normal}
+    .viewerhint{display:none}
+    thead{display:none}
+    tbody tr{display:grid; grid-template-columns:1fr auto; gap:calc(2 * var(--u)) calc(10 * var(--u)); padding:calc(11 * var(--u)) 0; border-bottom:calc(1 * var(--u)) solid var(--line)}
+    tbody tr:hover td{background:transparent}
+    tbody td{border:none; padding:calc(2 * var(--u)) 0}
+    tbody td:nth-child(1){grid-column:1/-1}
+    tbody td:nth-child(2)::before{content:"Số vết: "; color:var(--ink-3)}
+    tbody td:nth-child(3)::before{content:"Tin cậy: "; color:var(--ink-3)}
+    tbody td:nth-child(4)::before{content:"Diện tích: "; color:var(--ink-3)}
+    .toolbar{gap:calc(8 * var(--u))}
+    .toolbar .fname{flex:1 1 100%; order:-1}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important; transition:none!important}
+  }
+
+/* =========================================================
+   LỚP HIỆU ỨNG — thêm vào cuối, không ghi đè logic sẵn có
+   Mọi chuyển động đều tắt khi người dùng bật "giảm chuyển động".
+   ========================================================= */
+:root{
+  --dur-1:.18s; --dur-2:.32s; --dur-3:.55s; --dur-4:.9s;
+  --spring:cubic-bezier(.16,1,.3,1);
+}
+
+/* ---------- 1. Chuyển cảnh giữa trang chủ và màn hình làm việc ---------- */
+#homeView, #appView{animation:none}
+#homeView.view-in{animation:viewIn var(--dur-3) var(--spring) both}
+#appView.view-in{animation:viewIn var(--dur-2) var(--spring) both}
+@keyframes viewIn{
+  from{opacity:0; transform:translateY(10px) scale(.995)}
+  to{opacity:1; transform:none}
+}
+
+/* ---------- 2. Nền aurora cho trang chủ ---------- */
+.home{position:relative; isolation:isolate}
+.home::before, .home::after{
+  content:""; position:absolute; z-index:-1; border-radius:50%;
+  filter:blur(70px); opacity:.5; pointer-events:none;
+}
+.home::before{
+  width:420px; height:420px; left:-120px; top:-40px;
+  background:radial-gradient(circle at 40% 40%, rgba(76,141,255,.55), transparent 70%);
+  animation:drift1 22s ease-in-out infinite alternate;
+}
+.home::after{
+  width:380px; height:380px; right:-110px; top:120px;
+  background:radial-gradient(circle at 60% 40%, rgba(47,191,135,.35), transparent 70%);
+  animation:drift2 26s ease-in-out infinite alternate;
+}
+html[data-theme="light"] .home::before{opacity:.35}
+html[data-theme="light"] .home::after{opacity:.25}
+@keyframes drift1{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(60px,40px,0) scale(1.12)}
+}
+@keyframes drift2{
+  from{transform:translate3d(0,0,0) scale(1.05)}
+  to{transform:translate3d(-50px,30px,0) scale(.95)}
+}
+
+/* ---------- 3. Chữ hiện dần ở hero ---------- */
+.hero .eyebrow, .hero h2, .hero p, .hero .cta{animation:riseIn var(--dur-4) var(--spring) both}
+.hero .eyebrow{animation-delay:.02s}
+.hero h2{animation-delay:.08s}
+.hero p{animation-delay:.16s}
+.hero .cta{animation-delay:.24s}
+@keyframes riseIn{
+  from{opacity:0; transform:translateY(16px)}
+  to{opacity:1; transform:none}
+}
+
+/* ---------- 4. Hiện khi cuộn tới ---------- */
+.reveal{opacity:0; transform:translateY(18px); transition:opacity .6s var(--spring), transform .6s var(--spring)}
+.reveal.in{opacity:1; transform:none}
+.step:nth-child(2){transition-delay:.06s}
+.step:nth-child(3){transition-delay:.12s}
+details.acc:nth-child(2){transition-delay:.05s}
+details.acc:nth-child(3){transition-delay:.1s}
+details.acc:nth-child(4){transition-delay:.15s}
+
+/* ---------- 5. Nút: nhấc lên + gợn sóng khi bấm ---------- */
+.btn{position:relative; overflow:hidden; transform:translateZ(0)}
+.btn:hover{transform:translateY(-1.5px)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn .ripple{
+  position:absolute; border-radius:50%; transform:scale(0);
+  background:rgba(255,255,255,.45); pointer-events:none;
+  animation:ripple .62s ease-out forwards;
+}
+html[data-theme="light"] .btn:not(.primary) .ripple{background:rgba(37,99,235,.18)}
+@keyframes ripple{to{transform:scale(2.6); opacity:0}}
+
+/* ---------- 6. Thẻ bước: vệt sáng chạy qua khi hover ---------- */
+.step::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(105deg, transparent 30%, rgba(255,255,255,.10) 45%, transparent 60%);
+  transform:translateX(-120%); transition:transform .8s var(--spring);
+}
+html[data-theme="light"] .step::after{background:linear-gradient(105deg, transparent 30%, rgba(37,99,235,.08) 45%, transparent 60%)}
+.step:hover::after{transform:translateX(120%)}
+
+/* ---------- 7. Vùng thả tệp: viền chạy + nhịp khi kéo vào ---------- */
+.dropzone{
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--brand) 55%, transparent) 50%, transparent 0);
+  background-size:14px 2px; background-repeat:repeat-x; background-position:0 0;
+  animation:ants 1.1s linear infinite;
+}
+@keyframes ants{to{background-position:14px 0}}
+.dropzone.over{animation:pulseBorder .9s ease-in-out infinite; transform:scale(1.005)}
+@keyframes pulseBorder{
+  0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 35%, transparent)}
+  50%{box-shadow:0 0 0 8px transparent}
+}
+
+/* ---------- 8. Thanh đầu: mảnh lại khi cuộn ---------- */
+.topbar{transition:padding var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), border-color var(--dur-2)}
+.topbar.scrolled{padding-top:8px; padding-bottom:8px; box-shadow:0 6px 24px -18px rgba(0,0,0,.6)}
+.topbar.scrolled .logo{transform:scale(.92)}
+.logo{transition:transform var(--dur-2) var(--spring)}
+
+/* ---------- 9. Vòng tròn điểm + số đếm ---------- */
+.ringwrap{
+  position:relative; display:inline-flex; align-items:center; justify-content:center;
+  width:136px; height:136px; border-radius:50%;
+}
+.ringwrap .scorevalue{font-size:38px; line-height:1}
+.ring{position:absolute; inset:0; transform:rotate(-90deg)}
+.ring circle{fill:none; stroke-width:2.6}
+.ring .bg{stroke:var(--line)}
+.ring .fg{
+  stroke:var(--brand); stroke-linecap:round;
+  transition:stroke-dashoffset .9s var(--spring), stroke .3s;
+}
+.ring.ok .fg{stroke:var(--ok)}
+.ring.warn .fg{stroke:var(--warn)}
+.ring.bad .fg{stroke:var(--bad)}
+.scorevalue{transition:color .3s}
+
+/* ---------- 10. Bảng: dòng hiện lần lượt ---------- */
+tbody tr{animation:rowIn .42s var(--spring) both}
+tbody tr:nth-child(1){animation-delay:.02s}
+tbody tr:nth-child(2){animation-delay:.07s}
+tbody tr:nth-child(3){animation-delay:.12s}
+tbody tr:nth-child(4){animation-delay:.17s}
+tbody tr:nth-child(5){animation-delay:.22s}
+tbody tr:nth-child(6){animation-delay:.27s}
+tbody tr:nth-child(n+7){animation-delay:.32s}
+@keyframes rowIn{
+  from{opacity:0; transform:translateY(7px)}
+  to{opacity:1; transform:none}
+}
+
+/* ---------- 11. Thanh tiến trình khi chạy ---------- */
+.runprogress{
+  position:relative; height:4px; border-radius:99px; overflow:hidden;
+  background:var(--surface-3); margin-top:10px; opacity:0; transition:opacity .25s;
+}
+.runprogress.on{opacity:1}
+.runprogress i{
+  position:absolute; inset:0; width:0%;
+  background:linear-gradient(90deg, var(--brand), color-mix(in srgb,var(--brand) 60%, #8EE6C8));
+  border-radius:99px; transition:width .35s var(--spring);
+}
+.runprogress.indeterminate i{width:36%!important; animation:indet 1.15s var(--ease) infinite}
+@keyframes indet{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(320%)}
+}
+
+/* ---------- 12. Toast ---------- */
+.toasts{
+  position:fixed; right:16px; bottom:56px; z-index:80;
+  display:grid; gap:8px; max-width:min(360px, calc(100vw - 32px));
+}
+.toast{
+  display:flex; gap:9px; align-items:flex-start;
+  padding:11px 13px; border-radius:12px; font-size:13.5px; line-height:1.45;
+  background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); border-left:3px solid var(--brand);
+  box-shadow:var(--shadow-2);
+  animation:toastIn .38s var(--spring) both;
+}
+.toast.ok{border-left-color:var(--ok)}
+.toast.warn{border-left-color:var(--warn)}
+.toast.bad{border-left-color:var(--bad)}
+.toast.out{animation:toastOut .28s ease forwards}
+@keyframes toastIn{from{opacity:0; transform:translateY(10px) scale(.97)} to{opacity:1; transform:none}}
+@keyframes toastOut{to{opacity:0; transform:translateY(6px) scale(.98)}}
+
+/* ---------- 13. Xương tải ảnh ---------- */
+.skeleton{
+  position:absolute; inset:0; border-radius:var(--r);
+  background:linear-gradient(100deg, var(--surface-2) 20%, var(--surface-3) 40%, var(--surface-2) 60%);
+  background-size:220% 100%; animation:shimmer 1.25s linear infinite;
+}
+@keyframes shimmer{to{background-position:-120% 0}}
+
+/* ---------- 14. Ảnh kết quả hiện mềm ---------- */
+#stage img, #stage canvas{transition:opacity .35s var(--ease), transform .22s var(--spring)}
+#stage canvas.fresh{animation:boxIn .45s var(--spring) both}
+@keyframes boxIn{from{opacity:0} to{opacity:1}}
+
+/* ---------- 15. Đổi chủ đề mượt ---------- */
+html.theme-anim, html.theme-anim body, html.theme-anim .card,
+html.theme-anim .topbar, html.theme-anim .btn, html.theme-anim .stage{
+  transition:background-color .32s var(--ease), color .32s var(--ease), border-color .32s var(--ease);
+}
+
+/* ---------- 16. Tôn trọng lựa chọn giảm chuyển động ---------- */
+@media (prefers-reduced-motion: reduce){
+  .home::before, .home::after, .dropzone, tbody tr, .toast, #homeView, #appView,
+  .hero .eyebrow, .hero h2, .hero p, .hero .cta, .runprogress i{animation:none!important}
+  .reveal{opacity:1!important; transform:none!important}
+  .btn:hover, .step:hover{transform:none}
+}
+
+
+/* Refined maritime workspace: stable reading sizes and responsive layouts. */
+:root{--u:1px;--r-lg:22px;--font-base:16px;--panel-2:var(--surface-2);--text-dim:var(--ink-3)}
+html[data-theme="dark"]{--bg:#101b20;--surface:#17262c;--surface-2:#1c2e34;--surface-3:#2a3e44;--line:#2c4046;--line-2:#496068;--ink:#f2f4ed;--ink-2:#b5c3c6;--ink-3:#95a9ae;--brand:#d8ee9c;--brand-ink:#1d2b21;--brand-soft:#d8ee9c12;--stage:#0b151b}
+html[data-theme="light"]{--bg:#f1f3ec;--surface:#fcfdf8;--surface-2:#eaf0e7;--surface-3:#dde5db;--line:#d6dfd5;--line-2:#a6b8ac;--ink:#182e2c;--ink-2:#4b625f;--ink-3:#657b75;--brand:#416324;--brand-ink:#fff;--brand-soft:#6b8f2912;--stage:#e0e7df}
+body{overflow-x:hidden} [hidden]{display:none!important}
+.topbar,.topbar.scrolled{padding:18px clamp(20px,4vw,64px);gap:14px;box-shadow:none;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.logo{width:40px;height:40px;flex-basis:40px;border-radius:13px;background:var(--brand);box-shadow:none}.logo svg{stroke:var(--brand-ink)}
+.brand h1{font-size:16px;font-weight:600}.brand .sub{font-size:12px;color:var(--ink-3)}
+.btn{border-radius:999px;box-shadow:none;font-weight:600;font-size:14px;min-height:46px}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:transparent;box-shadow:none}.btn.primary:hover{background:color-mix(in srgb,var(--brand) 88%,white)}
+.btn.icon{border-radius:50%;min-width:42px;width:42px;height:42px;min-height:42px}.btn:disabled{transform:none}
+.home{max-width:1320px;padding:32px 40px 44px}.home::before,.home::after,.hero::before{display:none}
+.hero{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:60px;text-align:left;padding:42px 0 62px;min-height:560px}
+.hero-copy{position:relative;z-index:1}.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:600;background:none;border:none;padding:0;margin-bottom:24px}.eyebrow::before{content:"";width:7px;height:7px;background:var(--brand);border-radius:50%;box-shadow:0 0 0 5px var(--brand-soft)}
+.hero h2{font-size:clamp(38px,4.3vw,62px);font-weight:500;letter-spacing:-.055em;line-height:1.13;margin-bottom:22px}.hero h2 em{color:var(--brand)}
+.hero p{font-size:16px;line-height:1.8;max-width:490px;margin:0;color:var(--ink-2)}.hero .cta{justify-content:flex-start;margin-top:30px;gap:12px}.hero .cta .btn{font-size:14px;min-height:52px;padding:0 24px}
+.hero-note{font-size:12px!important;color:var(--ink-3)!important;margin-top:20px!important}.hero-note span{color:var(--brand);margin-right:6px}
+.inspection-art{position:relative;border:1px solid var(--line-2);border-radius:28px;overflow:hidden;background:#172b32;box-shadow:0 26px 80px #0002;aspect-ratio:1.04;isolation:isolate}
+.inspection-art svg{width:100%;height:100%;display:block}.art-top{position:absolute;top:20px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;color:#dae6df;font-size:10px;letter-spacing:.12em}.art-top span{padding:6px 10px;border:1px solid #b1c3bb40;border-radius:100px;background:#15282b99;backdrop-filter:blur(12px)}
+.art-bottom{position:absolute;bottom:20px;left:20px;right:20px;padding:17px 18px;border:1px solid #cee7d52b;border-radius:16px;background:#182b2bd9;backdrop-filter:blur(16px);color:#eff6ec;display:flex;justify-content:space-between;align-items:center;gap:12px}.art-bottom small{display:block;color:#a5bcb3;font-size:11px;margin-top:4px}.art-bottom b{font-size:13px;font-weight:500}.art-bottom .art-tag{font-size:10px;color:#d8ee9c;border:1px solid #d8ee9c45;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.section-intro{display:flex;align-items:end;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding-top:28px;margin-bottom:22px}.section-intro h2{font-size:24px;font-weight:500;letter-spacing:-.035em}.section-intro p{font-size:12px;color:var(--ink-3)}
+.steps{grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 48px}.step{padding:26px;border-radius:18px;box-shadow:none;background:color-mix(in srgb,var(--surface) 65%,transparent);gap:10px;overflow:hidden}.step .n{font-size:12px;border:none;background:none;display:block;color:var(--brand);width:auto;height:auto;margin-bottom:12px}.step b{font-size:17px;font-weight:500}.step span{font-size:14px;line-height:1.7}.step::after{display:none}
+.guide{scroll-margin-top:110px;grid-template-columns:1fr 1fr;gap:12px;margin-top:0;align-items:start}details.acc summary{font-size:14px;padding:20px}details.acc .body{font-size:13px;padding:0 20px 20px}.limits{margin-top:24px;border-left:1px solid var(--line);background:transparent;padding:22px;font-size:12px}.homefoot{margin-top:28px;font-size:11px;letter-spacing:.04em}
+main{max-width:1280px;padding:30px 40px 100px;gap:20px}.workspace-title{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:4px}.workspace-title h2{font-size:30px;font-weight:500;letter-spacing:-.04em}.workspace-title p{font-size:13px;color:var(--ink-3);margin-top:6px}.workspace-title>span{font-size:11px;color:var(--brand);border:1px solid var(--line);padding:8px 12px;border-radius:100px}
+.card{padding:24px;box-shadow:none}.card>header{margin-bottom:20px}.card>header h2{font-size:16px;font-weight:500}.stepnum{border:none;border-radius:50%;font-weight:500;width:28px;height:28px;flex-basis:28px}.modelbar{padding:12px 14px;margin-bottom:20px}.dropzone{padding:34px 20px;background:var(--brand-soft);animation:none;border-color:var(--line-2)}.drop-icon{border-radius:50%;width:52px;height:52px}.drop-title{font-size:19px;font-weight:500}.drop-sub{font-size:13px}.controls{margin-top:20px}.runbar{padding-top:6px}.runbar .btn.primary{flex:0 1 260px}.statusbar{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px)}.scorecard{background:linear-gradient(150deg,var(--surface-2),var(--surface));border-color:var(--line-2)}.reveal{opacity:1;transform:none}
+@media(max-width:1080px){.hero{gap:30px}.hero h2{font-size:44px}.work.on{grid-template-columns:1fr}.work.on #viewerCard,.work.on .scorecard,.work.on #resultsWrap .card:not(.scorecard){grid-column:1/-1;grid-row:auto}}
+@media(max-width:820px){.home{padding:20px 24px 32px}.hero{grid-template-columns:1fr;gap:32px;padding:20px 0 36px;min-height:0}.hero-copy{max-width:600px}.hero h2{font-size:clamp(38px,7vw,54px)}.inspection-art{aspect-ratio:1.6}.steps{gap:10px}.step{padding:18px}.guide{grid-template-columns:1fr}.brand .sub{display:none}main{padding:24px 20px 100px}.topbar,.topbar.scrolled{padding:14px 20px}.brand h1{font-size:14px}}
+@media(max-width:540px){.topbar,.topbar.scrolled{gap:9px;padding:12px 16px}.logo{width:32px;height:32px;flex-basis:32px;border-radius:10px}.brand{flex:1}.brand h1{font-size:12px;max-width:180px}.topbar .spacer{display:none}.topbar .btn.icon{width:36px;height:36px;min-width:36px;min-height:36px}body.view-app #modePill{order:5;font-size:11px}body.view-app #homeLink{order:6;margin-left:auto}.home{padding:18px}.hero h2{font-size:40px}.hero p{font-size:14px}.hero .cta{display:flex;flex-wrap:wrap}.hero .cta .btn{width:auto;flex:1;padding:0 16px;font-size:13px}.hero-note{font-size:11px!important}.inspection-art{aspect-ratio:1.15;border-radius:20px}.art-top{left:14px;right:14px;font-size:8px}.art-bottom{left:14px;right:14px;bottom:14px;padding:14px}.art-bottom b{font-size:11px}.steps{grid-template-columns:1fr;margin-bottom:30px}.step{padding:20px;grid-template-columns:28px 1fr;gap:5px 12px}.step .n{grid-row:1/3;margin:3px 0}.step>span:last-child{grid-column:2}.section-intro{align-items:start;flex-direction:column;gap:8px}.section-intro h2{font-size:23px}.workspace-title h2{font-size:25px}.workspace-title>span{display:none}main{padding:20px 12px 100px}.card{padding:16px}.drop-actions{grid-template-columns:1fr 1fr;display:grid}.drop-actions .btn{font-size:12px;padding:0 10px}.modelbar{padding:10px}.modelbar label{width:100%}.runbar .btn.primary{flex:1 1 100%}.limits{padding:16px}.eyebrow{font-size:10px;margin-bottom:20px}}
+
+html[data-theme="light"] .btn.primary{background:var(--brand);color:var(--brand-ink);border-color:transparent;box-shadow:none}
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <span class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M20 8.5v-2A2.5 2.5 0 0 0 17.5 4h-2M4 15.5v2A2.5 2.5 0 0 0 6.5 20h2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2"/>
+      <path d="M8.6 12.4l2.3 2.3 4.5-5"/>
+    </svg>
+  </span>
+  <div class="brand">
+    <h1>Kiểm tra khuyết tật lớp phủ bề mặt</h1>
+    <div class="sub">Hỗ trợ kiểm tra bề mặt hầm hàng tàu biển</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill" id="modePill"><span class="dot"></span><span id="modeText">Đang kiểm tra…</span></span>
+  <button class="btn backlink" id="homeLink" style="min-height:44px;padding:0 14px">← Trang chủ</button>
+  <button class="btn icon" id="themeBtn" title="Đổi chế độ sáng / tối" aria-label="Đổi chế độ sáng tối">☀︎</button>
+  <button class="btn icon" id="helpBtn" title="Trợ giúp (F1)" aria-label="Trợ giúp">?</button>
+</header>
+
+<section class="home" id="homeView">
+  <div class="hero">
+    <div class="hero-copy">
+    <span class="eyebrow">THỊ GIÁC MÁY TÍNH · KIỂM TRA HẦM HÀNG</span>
+    <h2>Nhìn rõ bề mặt.<br><em>Chủ động kiểm tra.</em></h2>
+    <p>Phát hiện gỉ sét, bong sơn và khuyết tật lớp phủ từ ảnh chụp. Khoanh vùng cần xử lý, đánh giá bề mặt và tổng hợp báo cáo trong một không gian làm việc.</p>
+    <div class="cta">
+      <button class="btn primary" id="startBtn">Bắt đầu kiểm tra</button>
+      <a class="btn" href="#huong-dan" style="text-decoration:none">Xem hướng dẫn</a>
+    </div>
+
+    <p class="hero-note"><span>↗</span> Ảnh chụp · Thư mục · Video · Camera</p>
+    </div>
+    <div class="inspection-art" role="img" aria-label="Minh họa khoanh vùng gỉ sét trên vách hầm hàng, không phải kết quả kiểm tra thực tế">
+      <svg viewBox="0 0 560 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="wall" x2=".8" y2="1"><stop stop-color="#6f8580"/><stop offset="1" stop-color="#263c40"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#3d5558"/><stop offset="1" stop-color="#13272d"/></linearGradient><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#d7e6d9" stroke-opacity=".06"/></pattern><radialGradient id="glow"><stop stop-color="#d8ee9c" stop-opacity=".18"/><stop offset="1" stop-color="#d8ee9c" stop-opacity="0"/></radialGradient></defs>
+        <path fill="#20373d" d="M0 0h560v540H0z"/><path fill="url(#wall)" d="M80 0h480v366L80 427z"/><path fill="#263e43" d="M0 0h80v427L0 500z"/><path fill="url(#floor)" d="m0 500 80-73 480-61v174H0z"/>
+        <g fill="#1b3036" stroke="#a5b5a3" stroke-opacity=".2"><path d="M126 0h19v418l-19 3zM267 0h19v400l-19 3zM410 0h19v382l-19 3z"/><path d="m80 132 480-17v14L80 147zm0 148 480-38v15L80 295z"/></g>
+        <g stroke="#b0c2af" stroke-opacity=".15"><path d="M145 0v416m141-416v398M429 0v380M0 535l560-142M90 540l470-135M270 540l290-122"/></g>
+        <g fill="#a47046" opacity=".7"><path d="m322 202 20-9 18 13-4 18 13 16-20 8-22-8-12-20z"/><path d="m335 248 19-5 9 23-13 15-11-10z"/><path d="m165 337 28-8 17 9-8 16-26 7-18-11z"/></g>
+        <g fill="#704f38"><path d="m328 210 16-8 9 15-5 17-15-5z"/><path d="m171 339 20-3 6 10-22 7z"/></g>
+        <path fill="url(#grid)" d="M0 0h560v540H0z"/><ellipse fill="url(#glow)" cx="380" cy="140" rx="260" ry="260"/>
+        <g stroke="#d8ee9c" fill="#d8ee9c" fill-opacity=".035"><rect x="301" y="180" width="84" height="112" rx="3"/><path d="M301 194v-14h14m56 0h14v14m0 84v14h-14m-56 0h-14v-14" fill="none" stroke-width="3"/></g>
+        <rect x="301" y="157" width="84" height="23" rx="3" fill="#d8ee9c"/><text x="311" y="173" fill="#23352c" font-family="sans-serif" font-size="11">Gỉ sét</text>
+        <rect x="148" y="318" width="73" height="54" rx="3" fill="#e2b879" fill-opacity=".05" stroke="#e2b879" stroke-dasharray="5 3"/>
+        <g stroke="#eaf4e5" stroke-opacity=".7" fill="none"><path d="M35 96V79h17M508 79h17v17M35 401v17h17m456 0h17v-17"/></g>
+      </svg>
+      <div class="art-top"><span>PHÂN TÍCH BỀ MẶT</span><span>ẢNH MINH HỌA</span></div>
+      <div class="art-bottom"><div><b>Từ chi tiết nhỏ đến góc nhìn tổng thể</b><small>Khoanh vùng · Phân loại · Đánh giá</small></div><span class="art-tag">THỊ GIÁC AI</span></div>
+    </div>
+  </div>
+  <div class="section-intro"><h2>Một quy trình. Ba bước rõ ràng.</h2><p>Từ dữ liệu hiện trường đến báo cáo kiểm tra</p></div>
+  <div class="steps">
+    <div class="step"><span class="n">01 /</span><b>Đưa ảnh vào</b>
+      <span>Chọn một ảnh, cả thư mục, hoặc quay video quanh hầm. Trên điện thoại có thể chụp trực tiếp.</span></div>
+    <div class="step"><span class="n">02 /</span><b>Bấm “Kiểm tra”</b>
+      <span>Không cần chỉnh gì thêm. Hệ thống tự dùng mô hình và ngưỡng mặc định.</span></div>
+    <div class="step"><span class="n">03 /</span><b>Đọc kết luận</b>
+      <span>Một dòng kết luận, điểm 0–100, và danh sách vùng cần xử lý trước kèm ảnh chụp vùng đó.</span></div>
+  </div>
+
+  <div class="section-intro"><h2>Kiểm tra tốt hơn, từ ảnh đầu tiên.</h2><p>Hướng dẫn sử dụng</p></div>
+  <div class="guide" id="huong-dan">
+    <details class="acc" open>
+      <summary>Cách chụp ảnh để kết quả đúng</summary>
+      <div class="body">
+        <ul>
+          <li>Đứng cách bề mặt <b>1–2 mét</b>, giữ máy <b>vuông góc</b> với vách — nghiêng quá sẽ làm vết bẩn bị nhoè.</li>
+          <li>Đủ sáng nhưng <b>tránh đèn chiếu thẳng</b> vào mặt sơn bóng: đốm phản xạ dễ bị nhận nhầm là vết dầu.</li>
+          <li>Chụp thành nhiều khung phủ kín bề mặt, chồng lên nhau khoảng 20%. Một ảnh toàn cảnh không đủ thấy vết nhỏ.</li>
+          <li>Chụp cả vùng khó làm sạch: góc khuất, chân vách, quanh hố thu nước, mặt dưới nắp hầm.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Đọc kết quả thế nào</summary>
+      <div class="body">
+        <ul>
+          <li><b>Điểm 0–100</b>: 100 là sạch hoàn toàn. Điểm bị trừ theo loại khuyết tật và diện tích chiếm chỗ.</li>
+          <li><b>ĐẠT</b>: từ 90 điểm. <b>CẦN XỬ LÝ CỤC BỘ</b>: 70–90. <b>KHÔNG ĐẠT</b>: dưới 70.</li>
+          <li>Ba vùng bị trừ nặng nhất được liệt kê kèm ảnh cắt — đó là chỗ nên cho người làm sạch xem trước.</li>
+          <li>Kết quả nhiều ảnh được tổng hợp theo kiểu <b>lấy ảnh xấu nhất</b>, không lấy trung bình: một chỗ bẩn là đủ để phải làm lại.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Khi nào nên đổi ngưỡng tin cậy</summary>
+      <div class="body">
+        <ul>
+          <li>Mặc định <b>0.25</b> là phù hợp phần lớn trường hợp — không cần đổi.</li>
+          <li>Nghi ngờ <b>bỏ sót vết nhỏ</b> (hầm chuẩn bị xếp hàng ngũ cốc): hạ xuống 0.15, chấp nhận có báo nhầm.</li>
+          <li>Bị <b>báo nhầm nhiều</b> do bụi, vân sơn, phản xạ: nâng lên 0.40.</li>
+          <li>Ngưỡng nằm trong mục “Tuỳ chọn nâng cao” — người dùng thường không cần mở.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Xuất báo cáo và lưu kết quả</summary>
+      <div class="body">
+        <ul>
+          <li><b>Lưu ảnh</b>: tải ảnh đã vẽ khung để gửi vào nhóm hoặc chèn vào biên bản.</li>
+          <li><b>Xuất CSV</b>: mở bằng Excel, có tiêu đề, chi tiết từng vết và phần tổng hợp theo ảnh.</li>
+          <li>Mỗi lần kiểm tra nên lưu cả ảnh gốc và ảnh có khung — sau này đối chiếu mới biết vết nằm ở đâu.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <div class="limits">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/>
+    </svg>
+    <div><b>Hệ thống làm được gì và không làm được gì.</b>
+    Nó đọc ảnh bề mặt và chỉ ra khuyết tật nhìn thấy được. Nó <b>không</b> kiểm tra mùi, độ ẩm thực tế,
+    độ kín nước hay thử áp lực — những thứ vẫn phải do người làm. Kết quả là <b>hỗ trợ</b> để giám định
+    viên và thuyền viên quyết định nhanh hơn, <b>không thay thế</b> đánh giá hiện trường hay chứng nhận
+    của đăng kiểm.</div>
+  </div>
+
+  <div class="homefoot">
+    Nghiên cứu khoa học · Kiểm tra vệ sinh hầm hàng tàu Handysize · mô hình YOLO
+  </div>
+</section>
+
+<main id="appView" hidden>
+  <div class="workspace-title"><div><h2>Không gian kiểm tra</h2><p>Nhập dữ liệu, xem vùng khuyết tật và tổng hợp kết quả.</p></div><span>KIỂM TRA BỀ MẶT</span></div>
+  <div class="banner" id="demoBanner" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+    </svg>
+    <span><b>Chế độ minh hoạ.</b> Chưa nối được mô hình nên kết quả chỉ để xem giao diện —
+    không dùng cho báo cáo hay biên bản kiểm tra.</span>
+  </div>
+
+  <!-- Bước 1: chọn ảnh -->
+  <section class="card" id="uploadCard">
+    <header><span class="stepnum">1</span><h2>Chọn nguồn dữ liệu cần kiểm tra</h2></header>
+
+    <div class="modelbar">
+      <label for="modelSelect">Mô hình:</label>
+      <select id="modelSelect" aria-label="Chọn tệp trọng số"></select>
+      <button type="button" class="btn" id="loadModelBtn" style="min-height:44px;padding:0 14px">Nạp mô hình</button>
+      <span class="hint" id="modelHint" style="margin:0"></span>
+    </div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button"
+         aria-label="Kéo thả ảnh vào đây hoặc bấm để chọn ảnh">
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+        </svg>
+      </div>
+      <p class="drop-title">Kéo thả ảnh vào đây</p>
+      <p class="drop-sub">hoặc chọn từ thiết bị</p>
+      <div class="drop-actions">
+        <button type="button" class="btn primary" id="pickBtn">Chọn ảnh</button>
+        <button type="button" class="btn" id="dirBtn">Chọn thư mục</button>
+        <button type="button" class="btn" id="videoBtn">Chọn video</button>
+        <button type="button" class="btn" id="camBtn">Chụp từ camera</button>
+      </div>
+      <p class="hint">JPG · PNG · WEBP — tối đa 20 ảnh, 20 MB mỗi ảnh</p>
+      <input type="file" id="fileInput" class="vhidden" accept="image/*" multiple>
+      <input type="file" id="cameraInput" class="vhidden" accept="image/*" capture="environment">
+      <input type="file" id="dirInput" class="vhidden" webkitdirectory directory multiple>
+      <input type="file" id="videoInput" class="vhidden" accept="video/*">
+    </div>
+
+    <div class="filebar" id="filebar">
+      <span class="count" id="fileCount">0 ảnh đã chọn</span>
+      <div class="spacer"></div>
+      <button type="button" class="btn" id="pickBtn2" style="min-height:44px;padding:0 14px">Chọn thêm</button>
+      <button class="btn ghost" id="clearBtn2" style="min-height:44px;padding:0 14px">Xoá hết</button>
+    </div>
+
+    <div class="controls">
+      <details class="adv" id="advBox">
+        <summary>Tuỳ chọn nâng cao — ngưỡng, chế độ chạy</summary>
+      <div class="field">
+        <div class="labelrow">
+          <b>Độ tin cậy tối thiểu</b>
+          <output id="confOut">0.25</output>
+        </div>
+        <div class="confrow">
+          <input type="range" id="confRange" min="0.05" max="0.95" step="0.05" value="0.25"
+                 aria-label="Độ tin cậy tối thiểu">
+          <input type="number" id="confNum" min="0.05" max="0.95" step="0.05" value="0.25"
+                 aria-label="Nhập trực tiếp độ tin cậy">
+        </div>
+        <div class="conflabels"><span>0.05 · nhạy nhất</span><span>0.95 · chắc chắn nhất</span></div>
+        <div class="hint" style="margin-top:0">Thấp: bắt nhiều vết nhưng dễ báo nhầm · Cao: chắc chắn hơn nhưng dễ bỏ sót</div>
+      </div>
+
+      <label class="switch"><input type="checkbox" id="showLabels" checked> Hiện tên khuyết tật trên ảnh</label>
+      <label class="switch"><input type="checkbox" id="autoRerun"> Tự chạy lại khi đổi ngưỡng</label>
+      </details>
+
+      <div class="runbar">
+        <button class="btn primary" id="runBtn" disabled>▶︎ Chạy kiểm tra</button>
+        <button class="btn" id="csvBtn" disabled>Xuất CSV</button>
+        <button class="btn ghost" id="clearBtn" disabled>Xoá ảnh</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="work" id="work">
+  <!-- Bước 2: xem ảnh -->
+  <section class="card viewer" id="viewerCard">
+    <header><span class="stepnum">2</span><h2>Xem kết quả trên ảnh</h2></header>
+    <div class="toolbar">
+      <span class="fname" id="fileName">—</span>
+      <span class="pill" id="idxPill" style="display:none"></span>
+      <div class="spacer"></div>
+      <button class="btn icon" id="zoomOut" aria-label="Thu nhỏ">−</button>
+      <span class="pill" id="zoomPill">100%</span>
+      <button class="btn icon" id="zoomIn" aria-label="Phóng to">+</button>
+      <button class="btn" id="fitBtn">Vừa khung</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="empty">Chưa có ảnh — hãy chọn ảnh ở bước 1</div>
+    </div>
+    <div class="videoslider" id="videoSlider">
+      <span class="hint" style="margin:0; white-space:nowrap">Khung hình</span>
+      <input type="range" id="frameRange" min="0" max="0" step="1" value="0" aria-label="Chọn khung hình video">
+      <span class="hint" id="frameLabel" style="margin:0; white-space:nowrap; min-width:92px; text-align:right">—</span>
+    </div>
+  </section>
+
+  <!-- Bước 3: đọc kết quả -->
+  <section class="results" id="resultsWrap">
+    <div class="card scorecard">
+      <header style="margin-bottom:0"><span class="stepnum">3</span><h2>Kết luận</h2></header>
+      <div>
+        <div class="scorevalue" id="scoreValue">—</div>
+        <div class="scoreunit">điểm vệ sinh / 100</div>
+      </div>
+      <div class="grade" id="gradeBadge" style="background:var(--panel-2); color:var(--text-dim)">CHƯA CÓ KẾT QUẢ</div>
+      <p class="threshold" id="thresholdNote">Ngưỡng xếp cấp: ĐẠT ≥ 90 · CẦN XỬ LÝ 70–90 · KHÔNG ĐẠT &lt; 70</p>
+      <div class="counts" id="counts"></div>
+      <div class="bars" id="bars"></div>
+      <p class="note" id="scoreNote">Điểm = 100 − Σ (trọng số mức nghiêm trọng × % diện tích). Quy ước tạm, sẽ hiệu chỉnh với chuyên gia.</p>
+    </div>
+
+    <div class="card">
+      <header><h2 id="tableTitle">Khuyết tật phát hiện được</h2></header>
+      <table>
+        <thead>
+          <tr><th>Loại khuyết tật</th><th>Số vết</th><th>Tin cậy</th><th>Diện tích</th><th>Mức</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="batchlist" id="batchList" style="margin-top:14px"></div>
+    </div>
+  </section>
+  </div><!-- /.work -->
+</main>
+
+<footer class="statusbar">
+  <div class="spinner" id="spinner"></div>
+  <span id="statusText" role="status" aria-live="polite">Sẵn sàng</span>
+  <div class="spacer"></div>
+  <span class="viewerhint" id="viewerHint" style="color:var(--text-dim)">Kéo để di chuyển · lăn/pinch để phóng to · F vừa khung</span>
+</footer>
+
+<script>
+/* ===================================================================
+   Từ điển khuyết tật: tên tiếng Việt + mức nghiêm trọng (1–3)
+   Sửa đúng dict này là đổi được bộ lớp khi train lại mô hình.
+   =================================================================== */
+const DEFECTS = {
+  rust:          ["Rỉ sét", 3],
+  Peel_off:      ["Bong tróc màng sơn", 3],
+  flaking:       ["Bong vảy", 3],
+  blistering:    ["Mụn nước (rộp)", 3],
+  Complex_crack: ["Nứt phức tạp", 3],
+  crack:         ["Nứt", 3],
+  dents:         ["Lõm cơ học", 3],
+  Pinhole:       ["Rỗ kim", 2],
+  Sagging:       ["Chảy sơn", 2],
+  bleeding:      ["Loang màu", 2],
+  chalking:      ["Phấn hoá", 2],
+  cissing:       ["Co rúm", 2],
+  Orange_peel:   ["Vỏ cam", 1],
+  Wrinkle:       ["Nhăn da", 1],
+  Stain:         ["Vết ố", 1],
+  bittiness:    ["Mụn sần", 1],
+  Running:       ["Rỉ nước", 1],
+  Bubble:        ["Bọt khí", 1]
+};
+const WEIGHT = {1: 0.3, 2: 0.6, 3: 1.0};
+const SEV_LABEL = {1: "Nhẹ", 2: "Trung bình", 3: "Nặng"};
+const COLOR = {3: "#EF4444", 2: "#F59E0B", 1: "#38BDF8"};
+
+const viName = c => (DEFECTS[c] ? DEFECTS[c][0] : c);
+const severity = c => (DEFECTS[c] ? DEFECTS[c][1] : 2);
+
+/* ---------------- Trạng thái ---------------- */
+const state = {
+  files: [],          // {file, name, url, dets, w, h, score, grade}
+  index: 0,
+  conf: 0.25,
+  zoom: 1,
+  offset: {x: 0, y: 0},
+  backend: false,
+  busy: false,
+  batch: false,
+  dragging: false
+};
+
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+/* ---------------- Chủ đề sáng/tối ---------------- */
+function applyTheme(mode){
+  document.documentElement.setAttribute("data-theme", mode);
+  $("#themeBtn").textContent = mode === "dark" ? "☀︎" : "☾";
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.setAttribute("content", mode === "dark" ? "#0F1117" : "#F4F6FA");
+  try { localStorage.setItem("nckh-theme", mode); } catch(e){}
+}
+(function initTheme(){
+  let saved = null;
+  try { saved = localStorage.getItem("nckh-theme"); } catch(e){}
+  const sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  applyTheme(saved || sys);
+})();
+$("#themeBtn").addEventListener("click", () => {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  draw();
+});
+
+/* ---------------- Kết nối backend (nếu có) ---------------- */
+async function probeBackend(){
+  try{
+    const r = await fetch("api/health", {cache:"no-store"});
+    if (!r.ok) throw new Error("no backend");
+    const j = await r.json();
+    // Chỉ coi là "mô hình thật" khi máy chủ báo đã nạp được trọng số.
+    state.backend = !!j.model_ready;
+    setMode(state.backend, j.model || "mô hình sẵn sàng");
+  }catch(e){
+    state.backend = false;
+    setMode(false, "minh hoạ");
+  }
+}
+function setMode(live, label){
+  const pill = $("#modePill");
+  pill.classList.toggle("live", live);
+  pill.classList.toggle("demo", !live);
+  $("#modeText").textContent = live ? "Mô hình thật · " + label : "Chế độ minh hoạ";
+  const banner = document.getElementById("demoBanner");
+  if (banner) banner.hidden = !!live;
+}
+
+/* ---------------- Chọn / nạp ảnh ---------------- */
+function addFiles(fileList){
+  const all = [...fileList];
+  const isImg = f => (f.type && f.type.startsWith("image/")) ||
+                     /\.(jpe?g|png|webp|bmp|gif|tiff?)$/i.test(f.name || "");
+  const files = all.filter(isImg);
+  if (!files.length){
+    if (all.length) setStatus("Tệp đã chọn không phải ảnh — chỉ nhận JPG, PNG, WEBP", true);
+    return;
+  }
+  const room = 20 - state.files.length;
+  if (room <= 0){ setStatus("Đã đủ 20 ảnh — xoá bớt trước khi thêm", true); return; }
+  files.slice(0, room).forEach(f => {
+    state.files.push({ file:f, name:f.name, url:URL.createObjectURL(f), dets:null, w:0, h:0, score:null, grade:null });
+  });
+  state.batch = state.files.length > 1;
+  state.index = Math.min(state.index, state.files.length - 1);
+  onFilesChanged();
+}
+
+function onFilesChanged(){
+  const n = state.files.length;
+  $("#runBtn").disabled = n === 0;
+  $("#clearBtn").disabled = n === 0;
+  $("#csvBtn").disabled = n === 0;
+  $("#work").classList.toggle("on", n > 0);
+  $("#viewerCard").classList.add("on");
+  $("#uploadCard").classList.toggle("has-files", n > 0);
+  $("#filebar").hidden = n === 0;
+  $("#fileCount").textContent = n === 1 ? "1 ảnh đã chọn" : `${n} ảnh đã chọn`;
+  $("#viewerHint").classList.toggle("on", n > 0);
+  if (n === 0){
+    $("#resultsWrap").classList.remove("on");
+    $("#stage").innerHTML = '<div class="empty">Chưa có ảnh — hãy chọn ảnh ở bước 1</div>';
+    $("#fileName").textContent = "—";
+    return;
+  }
+  loadImage(state.index);
+  const bad = state.files.filter(f => f.bad);
+  setStatus(bad.length
+    ? `Bỏ qua ${bad.length} tệp không phải ảnh (${bad.map(b => b.name).join(", ")})`
+    : (n === 1 ? "Đã nạp 1 ảnh — bấm Chạy kiểm tra" : `Đã nạp ${n} ảnh — bấm Chạy kiểm tra`));
+}
+
+function loadImage(i){
+  if (!state.files[i]) return;
+  state.index = i;
+  state.zoom = 1; state.offset = {x:0, y:0};
+  $("#fileName").textContent = state.files[i].name;
+  const idx = $("#idxPill");
+  if (state.files.length > 1){
+    idx.style.display = ""; idx.textContent = `Ảnh ${i + 1}/${state.files.length}`;
+  } else idx.style.display = "none";
+  $("#zoomPill").textContent = "100%";
+  ensureStage();
+  draw();
+  renderResults();
+}
+
+function ensureStage(){
+  const stage = $("#stage");
+  if (!stage.querySelector("img")){
+    stage.innerHTML = "";
+    const img = el("img");
+    img.alt = "Ảnh bề mặt cần kiểm tra";
+    img.addEventListener("load", () => {
+      if (!state.files[state.index].w){
+        state.files[state.index].w = img.naturalWidth;
+        state.files[state.index].h = img.naturalHeight;
+      }
+      draw();
+    });
+    img.addEventListener("error", () => {
+      const f = state.files[state.index];
+      setStatus(`Không đọc được ảnh “${f ? f.name : ""}”. ` +
+                "Nếu đây là ảnh HEIC/HEIF từ iPhone, hãy chụp lại ở định dạng JPG hoặc chuyển sang JPG/PNG.", true);
+    });
+    stage.appendChild(img);
+    const cv = el("canvas");
+    cv.style.pointerEvents = "none";
+    stage.appendChild(cv);
+  }
+  const f = state.files[state.index];
+  const img = stage.querySelector("img");
+  if (img.src !== f.url){ img.src = f.url; }
+}
+
+/* ---------------- Vẽ ảnh + khung nhận diện ---------------- */
+function fitScale(){
+  const stage = $("#stage");
+  const f = state.files[state.index];
+  const img = stage.querySelector("img");
+  const nw = img.naturalWidth || f.w || 1, nh = img.naturalHeight || f.h || 1;
+  return Math.min(stage.clientWidth / nw, stage.clientHeight / nh);
+}
+
+function draw(){
+  const stage = $("#stage");
+  const f = state.files[state.index];
+  if (!f) return;
+  const img = stage.querySelector("img");
+  const cv = stage.querySelector("canvas");
+  if (!img || !cv) return;
+  if (!img.naturalWidth) return;
+
+  const base = fitScale();
+  const scale = base * state.zoom;
+  const w = Math.max(1, Math.round(img.naturalWidth * scale));
+  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+  const left = Math.round((stage.clientWidth - w) / 2 + state.offset.x);
+  const top = Math.round((stage.clientHeight - h) / 2 + state.offset.y);
+
+  img.style.width = w + "px"; img.style.height = h + "px";
+  img.style.left = left + "px"; img.style.top = top + "px";
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  cv.style.width = w + "px"; cv.style.height = h + "px";
+  cv.style.left = left + "px"; cv.style.top = top + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const labels = $("#showLabels").checked;
+  (f.dets || []).forEach(d => {
+    const [x1, y1, x2, y2] = d.box;
+    const sx = w / img.naturalWidth, sy = h / img.naturalHeight;
+    const rx = x1 * sx, ry = y1 * sy, rw = (x2 - x1) * sx, rh = (y2 - y1) * sy;
+    const sev = severity(d.cls);
+    ctx.lineWidth = Math.max(2, Math.round(w / 420));
+    ctx.strokeStyle = COLOR[sev];
+    ctx.strokeRect(rx, ry, rw, rh);
+    if (labels){
+      const text = viName(d.cls) + " " + d.conf.toFixed(2);
+      ctx.font = `600 ${Math.max(13, Math.round(w / 70))}px Inter, system-ui, sans-serif`;
+      const tw = ctx.measureText(text).width;
+      const th = Math.max(18, Math.round(w / 46));
+      const ty = Math.max(0, ry - th);
+      ctx.fillStyle = COLOR[sev];
+      ctx.fillRect(rx, ty, tw + 12, th);
+      ctx.fillStyle = "#fff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, rx + 6, ty + th / 2);
+    }
+  });
+  $("#zoomPill").textContent = Math.round(state.zoom * 100) + "%";
+}
+
+/* ---------------- Kết quả & chấm điểm ---------------- */
+function scoreOf(dets){
+  if (!dets || !dets.length){
+    return { score: 100, grade: "ĐẠT", cls: "ok", sev: {1:0, 2:0, 3:0} };
+  }
+  const sev = {1:0, 2:0, 3:0};
+  let pen = 0;
+  dets.forEach(d => {
+    const s = severity(d.cls);
+    sev[s] += d.areaPct;
+    pen += WEIGHT[s] * d.areaPct;
+  });
+  const score = Math.max(0, Math.min(100, 100 - pen));
+  let grade = "KHÔNG ĐẠT", cls = "bad";
+  if (score >= 90){ grade = "ĐẠT"; cls = "ok"; }
+  else if (score >= 70){ grade = "CẦN XỬ LÝ CỤC BỘ"; cls = "warn"; }
+  return { score, grade, cls, sev };
+}
+
+function renderResults(){
+  const f = state.files[state.index];
+  if (!f) return;
+  const wrap = $("#resultsWrap");
+  const hasAny = state.files.some(x => x.dets !== null);
+  wrap.classList.toggle("on", hasAny);
+  if (!hasAny) return;
+
+  if (state.batch){
+    renderBatch();
+    return;
+  }
+
+  const dets = f.dets || [];
+  const s = scoreOf(dets);
+  f.score = s.score; f.grade = s.grade;
+
+  $("#tableTitle").textContent = "Khuyết tật phát hiện được";
+  $("#batchList").innerHTML = "";
+  $("#scoreValue").textContent = dets.length ? s.score.toFixed(1) : "100";
+  const badge = $("#gradeBadge");
+  badge.textContent = s.grade; badge.className = "grade " + s.cls;
+
+  // số vết theo từng mức — người đọc cần biết "bao nhiêu chỗ", không chỉ "bao nhiêu %"
+  const countsEl = $("#counts");
+  if (countsEl){
+    const perSev = {3: 0, 2: 0, 1: 0};
+    dets.forEach(d => { perSev[severity(d.cls)] += 1; });
+    const rows = [[3, "Nặng"], [2, "Trung bình"], [1, "Nhẹ"]]
+      .map(([k, lab]) => `<div class="row"><span>${lab}</span><b>${perSev[k]} vết</b></div>`)
+      .join("");
+    countsEl.innerHTML = rows +
+      `<div class="row"><span>Tổng cộng</span><b>${dets.length} vết</b></div>`;
+  }
+
+  const bars = $("#bars");
+  bars.innerHTML = "";
+  [[3,"Mức nặng","#EF4444"],[2,"Trung bình","#F59E0B"],[1,"Mức nhẹ","#38BDF8"]].forEach(([k,lab,col]) => {
+    const row = el("div","bar");
+    row.appendChild(el("span","",lab));
+    const track = el("div","track");
+    const fill = el("div","fill");
+    fill.style.width = Math.min(100, s.sev[k] * 12) + "%";
+    fill.style.background = col;
+    track.appendChild(fill); row.appendChild(track);
+    row.appendChild(el("span","val", s.sev[k].toFixed(2) + "%"));
+    bars.appendChild(row);
+  });
+
+  const tb = $("#rows"); tb.innerHTML = "";
+  const grouped = {};
+  dets.forEach(d => {
+    const g = grouped[d.cls] || (grouped[d.cls] = {n:0, confs:[], area:0});
+    g.n++; g.confs.push(d.conf); g.area += d.areaPct;
+  });
+  const entries = Object.entries(grouped).sort((a,b) => b[1].n - a[1].n);
+  if (!entries.length){
+    const tr = el("tr");
+    const td = el("td","", "Không phát hiện khuyết tật nào ở ngưỡng tin cậy hiện tại.");
+    td.style.gridColumn = "1/-1"; td.style.padding = "18px 12px";
+    tr.appendChild(td); tb.appendChild(tr);
+  }
+  entries.forEach(([cls, g]) => {
+    const tr = el("tr");
+    const c1 = el("td"); const b = el("span","cls", viName(cls)); b.appendChild(el("small","",cls)); c1.appendChild(b);
+    const c2 = el("td","num", String(g.n));
+    const c3 = el("td","num", Math.round(100 * g.confs.reduce((a,b)=>a+b,0) / g.confs.length) + "%");
+    const c4 = el("td","num", g.area.toFixed(2) + "%");
+    const c5 = el("td"); const tag = el("span","tag s" + severity(cls), SEV_LABEL[severity(cls)]); c5.appendChild(tag);
+    [c1,c2,c3,c4,c5].forEach(c => tr.appendChild(c));
+    tb.appendChild(tr);
+  });
+  const th = document.getElementById("thresholdNote");
+  if (th) th.textContent = `Ngưỡng xếp cấp: ĐẠT ≥ 90 · CẦN XỬ LÝ 70–90 · KHÔNG ĐẠT < 70  ·  chấm ở độ tin cậy ${state.conf.toFixed(2)}`;
+  setStatus(`Xong: ${dets.length} vết trên ${Object.keys(grouped).length} loại khuyết tật`);
+  // Lần đầu có kết quả: đưa người dùng tới phần kết luận, vì đó là thứ họ cần đọc
+  if (!state._scrolledToResults){
+    state._scrolledToResults = true;
+    const wrap = document.getElementById("resultsWrap");
+    if (wrap) setTimeout(() => wrap.scrollIntoView({behavior:"smooth", block:"start"}), 120);
+  }
+}
+
+function renderBatch(){
+  $("#tableTitle").textContent = "Tổng hợp lô ảnh";
+  $("#rows").innerHTML = "";
+  const list = $("#batchList");
+  list.innerHTML = "";
+  let sum = 0, done = 0, bad = 0;
+  state.files.forEach((f, i) => {
+    const s = scoreOf(f.dets || []);
+    f.score = s.score; f.grade = s.grade;
+    if (f.dets !== null){ sum += s.score; done++; if (s.grade !== "ĐẠT") bad++; }
+    const btn = el("button","batchitem");
+    btn.type = "button";
+    btn.appendChild(el("span","", f.name.length > 26 ? f.name.slice(0,24) + "…" : f.name));
+    btn.appendChild(el("b","", (f.dets === null ? "chưa chạy" : s.score.toFixed(1) + " · " + s.grade)));
+    btn.addEventListener("click", () => { loadImage(i); });
+    list.appendChild(btn);
+  });
+  $("#scoreValue").textContent = done ? (sum / done).toFixed(1) : "—";
+  const badge = $("#gradeBadge");
+  badge.textContent = done ? `${done} ảnh đã chấm · ${bad} ảnh chưa đạt` : "CHƯA CÓ KẾT QUẢ";
+  badge.className = "grade " + (bad ? "bad" : done ? "ok" : "");
+  $("#bars").innerHTML = "";
+  setStatus(`Đã kiểm tra ${done}/${state.files.length} ảnh`);
+}
+
+
+/* ===================================================================
+   VIDEO: cắt thành các khung hình rồi chạy như ảnh.
+   Mỗi khung là một "ảnh" trong danh sách, nên phần xem kết quả, tổng hợp
+   và xuất CSV dùng lại được toàn bộ, không phải viết đường riêng.
+   =================================================================== */
+const VIDEO_MAX_FRAMES = 24;
+const VIDEO_FRAME_WIDTH = 1280;
+
+async function handleVideo(file){
+  setStatus("Đang đọc video…");
+  $("#spinner").classList.add("on");
+  try{
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto";
+    v.src = URL.createObjectURL(file);
+    await new Promise((ok, err) => {
+      v.onloadedmetadata = ok;
+      v.onerror = () => err(new Error("không đọc được video (định dạng không được trình duyệt hỗ trợ)"));
+    });
+    const dur = isFinite(v.duration) ? v.duration : 0;
+    if (!dur) throw new Error("video không có thời lượng đọc được");
+
+    const count = Math.max(2, Math.min(VIDEO_MAX_FRAMES, Math.round(dur / Math.max(0.4, dur / VIDEO_MAX_FRAMES))));
+    const step = dur / count;
+    const cv = document.createElement("canvas");
+    const ctx = cv.getContext("2d");
+    const frames = [];
+
+    for (let k = 0; k < count; k++){
+      const t = Math.min(dur - 0.05, k * step);
+      v.currentTime = t;
+      await new Promise(ok => { v.onseeked = ok; });
+      const scale = Math.min(1, VIDEO_FRAME_WIDTH / (v.videoWidth || VIDEO_FRAME_WIDTH));
+      cv.width = Math.round((v.videoWidth || 640) * scale);
+      cv.height = Math.round((v.videoHeight || 360) * scale);
+      ctx.drawImage(v, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.9));
+      const mm = Math.floor(t / 60), ss = Math.floor(t % 60);
+      frames.push({
+        file: null, blob,
+        name: `${file.name} · ${mm}:${String(ss).padStart(2, "0")}`,
+        url: URL.createObjectURL(blob),
+        dets: null, w: cv.width, h: cv.height,
+        videoName: file.name, timecode: `${mm}:${String(ss).padStart(2, "0")}`
+      });
+      setStatus(`Đang cắt khung hình ${k + 1}/${count}…`);
+    }
+    state.files = frames;
+    state.index = 0;
+    state.batch = true;
+    state.isVideo = true;
+    onFilesChanged();
+    $("#videoSlider").classList.add("on");
+    $("#frameRange").max = String(frames.length - 1);
+    $("#frameRange").value = "0";
+    setStatus(`Đã cắt ${frames.length} khung hình từ “${file.name}” — đang chạy kiểm tra…`);
+    runInspection();
+  }catch(err){
+    setStatus("Lỗi video: " + err.message, true);
+  }finally{
+    $("#spinner").classList.remove("on");
+  }
+}
+
+/* Thanh trượt chọn khung hình */
+$("#frameRange").addEventListener("input", e => {
+  if (!state.isVideo) return;
+  loadImage(parseInt(e.target.value, 10) || 0);
+  $("#frameLabel").textContent = state.files[state.index].timecode || "";
+});
+
+/* ===================================================================
+   CHỌN MÔ HÌNH
+   =================================================================== */
+async function loadModelList(){
+  const sel = $("#modelSelect");
+  try{
+    const r = await fetch("api/models", {cache:"no-store"});
+    if (!r.ok) throw new Error("không có máy chủ");
+    const j = await r.json();
+    sel.innerHTML = "";
+    if (!j.models.length){
+      const o = document.createElement("option");
+      o.textContent = "(chưa có tệp .pt nào trong thư mục)";
+      sel.appendChild(o);
+      $("#modelHint").textContent = "Đặt best.pt cạnh server.py rồi tải lại trang";
+      return;
+    }
+    j.models.forEach(m => {
+      const o = document.createElement("option");
+      o.value = m.name;
+      o.textContent = `${m.name} (${m.size_mb} MB)`;
+      if (m.name === j.current) o.selected = true;
+      sel.appendChild(o);
+    });
+    $("#modelHint").textContent = j.current ? "Đang dùng: " + j.current : "";
+  }catch(e){
+    sel.innerHTML = "<option>(cần chạy server.py để đổi mô hình)</option>";
+    $("#modelHint").textContent = "Chế độ minh hoạ — không có máy chủ";
+  }
+}
+
+$("#loadModelBtn").addEventListener("click", async () => {
+  const name = $("#modelSelect").value;
+  if (!name || name.startsWith("(")) return;
+  $("#loadModelBtn").disabled = true;
+  $("#modelHint").textContent = "Đang nạp…";
+  try{
+    const fd = new FormData(); fd.append("name", name);
+    const r = await fetch("api/model", {method:"POST", body:fd});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.detail || ("HTTP " + r.status));
+    $("#modelHint").textContent = `Đang dùng: ${j.model} · ${j.classes} lớp`;
+    state.backend = true; setMode(true, j.model);
+    setStatus(`Đã nạp mô hình ${j.model} (${j.classes} lớp)`);
+  }catch(err){
+    $("#modelHint").textContent = "Không nạp được: " + err.message;
+    setStatus("Không nạp được mô hình: " + err.message, true);
+  }finally{
+    $("#loadModelBtn").disabled = false;
+  }
+});
+
+/* ---------------- Gọi mô hình ---------------- */
+async function runInspection(){
+  if (state.busy || !state.files.length) return;
+  if (!state.backend && !state._warnedDemo){
+    state._warnedDemo = true;
+    setStatus("Đang ở chế độ minh hoạ — kết quả không dùng cho báo cáo");
+  }
+  state.busy = true;
+  $("#runBtn").disabled = true;
+  $("#spinner").classList.add("on");
+  setStatus(state.backend ? "Đang chạy mô hình…" : "Đang tạo kết quả minh hoạ…");
+
+  try{
+    for (let i = 0; i < state.files.length; i++){
+      const f = state.files[i];
+      setStatus(`Đang xử lý ${i + 1}/${state.files.length}: ${f.name}`);
+      if (state.backend){
+        try {
+          f.dets = await inferViaBackend(f);
+        } catch (err) {
+          // máy chủ có nhưng chưa nạp được mô hình -> chuyển sang minh hoạ, nói rõ
+          state.backend = false;
+          setMode(false, "minh hoạ");
+          setStatus("Máy chủ chưa nạp được mô hình — đang hiển thị kết quả minh hoạ");
+          f.dets = demoDetections(f);
+        }
+      } else {
+        f.dets = demoDetections(f);
+      }
+      $("#fileName").textContent = f.name;
+    }
+    loadImage(0);
+    renderResults();
+  }catch(err){
+    setStatus("Lỗi: " + err.message, true);
+    console.error(err);
+  }finally{
+    state.busy = false;
+    $("#spinner").classList.remove("on");
+    $("#runBtn").disabled = false;
+  }
+}
+
+async function inferViaBackend(f){
+  const fd = new FormData();
+  fd.append("file", f.blob || f.file, f.blob ? "frame.jpg" : (f.file ? f.file.name : "image.jpg"));
+  fd.append("conf", String(state.conf));
+  const res = await fetch("api/predict", { method:"POST", body: fd });
+  if (!res.ok) throw new Error("máy chủ trả về " + res.status);
+  const j = await res.json();
+  f.w = j.width; f.h = j.height;
+  return j.detections.map(d => ({ cls: d.cls, conf: d.conf, box: d.box, areaPct: d.areaPct }));
+}
+
+/* Sinh kết quả minh hoạ theo tên tệp để xem trước bố cục (KHÔNG phải kết quả mô hình) */
+function demoDetections(f){
+  const seed = [...f.name].reduce((a,c) => a + c.charCodeAt(0), 7);
+  const rnd = n => { const x = Math.sin(seed * (n + 1) * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const classes = ["rust","Peel_off","crack","Stain","Orange_peel","Pinhole","blistering","flaking"];
+  const n = 3 + Math.floor(rnd(1) * 4);
+  const out = [];
+  for (let k = 0; k < n; k++){
+    const cls = classes[Math.floor(rnd(k + 2) * classes.length)];
+    const bw = 0.08 + rnd(k + 3) * 0.14, bh = 0.08 + rnd(k + 4) * 0.14;
+    const x1 = (0.06 + rnd(k + 5) * (0.88 - bw)), y1 = (0.08 + rnd(k + 6) * (0.84 - bh));
+    out.push({
+      cls, conf: 0.42 + rnd(k + 7) * 0.5,
+      box: [x1, y1, x1 + bw, y1 + bh],
+      areaPct: bw * bh * 100
+    });
+  }
+  return out;
+}
+
+/* ---------------- Tương tác khung xem ---------------- */
+let pinch = null;
+$("#stage").addEventListener("pointerdown", e => {
+  if (e.target.tagName === "IMG" || e.target.tagName === "CANVAS"){
+    state.dragging = true; state._start = {x:e.clientX, y:e.clientY, ox:state.offset.x, oy:state.offset.y};
+    e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
+  }
+});
+$("#stage").addEventListener("pointermove", e => {
+  if (!state.dragging || !state._start) return;
+  state.offset.x = state._start.ox + (e.clientX - state._start.x);
+  state.offset.y = state._start.oy + (e.clientY - state._start.y);
+  draw();
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev =>
+  $("#stage").addEventListener(ev, () => { state.dragging = false; }));
+
+$("#stage").addEventListener("wheel", e => {
+  if (!state.files.length) return;
+  e.preventDefault();
+  setZoom(state.zoom * (e.deltaY < 0 ? 1.12 : 1/1.12));
+}, {passive:false});
+
+/* pinch trên điện thoại */
+$("#stage").addEventListener("touchmove", e => {
+  if (e.touches.length === 2){
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+    if (pinch) { setZoom(state.zoom * (d / pinch)); }
+    pinch = d;
+    e.preventDefault();
+  }
+}, {passive:false});
+$("#stage").addEventListener("touchend", () => { pinch = null; });
+
+function setZoom(z){
+  state.zoom = Math.max(0.25, Math.min(8, z));
+  draw();
+}
+$("#zoomIn").addEventListener("click", () => setZoom(state.zoom * 1.2));
+$("#zoomOut").addEventListener("click", () => setZoom(state.zoom / 1.2));
+$("#fitBtn").addEventListener("click", () => { state.zoom = 1; state.offset = {x:0,y:0}; draw(); });
+window.addEventListener("resize", () => draw());
+/* Vẽ lại khi khung xem đổi kích thước thật (xoay máy, thu phóng trình duyệt,
+   hoặc khung hình đổi từ bố cục 2 cột sang 1 cột). */
+if (window.ResizeObserver){
+  let t = null;
+  new ResizeObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(() => { if (state.files.length) draw(); }, 80);
+  }).observe(document.getElementById("stage"));
+}
+
+/* ---------------- Điều khiển khác ---------------- */
+/* Mỗi nút gọi thẳng input.click() đúng một lần.
+   Trước đây cả vùng thả lẫn nhãn <label> đều kích hoạt input -> trình duyệt mở
+   hộp thoại hai lần, lần thứ hai đóng lần thứ nhất, người dùng thấy như không mở được. */
+$("#pickBtn").addEventListener("click", () => $("#fileInput").click());
+$("#dirBtn").addEventListener("click", () => $("#dirInput").click());
+$("#videoBtn").addEventListener("click", () => $("#videoInput").click());
+$("#pickBtn2").addEventListener("click", () => $("#fileInput").click());
+$("#camBtn").addEventListener("click", () => $("#cameraInput").click());
+$("#dropzone").addEventListener("click", e => {
+  // chỉ mở hộp chọn khi bấm vào nền vùng thả, không bấm trúng nút
+  if (e.target === $("#dropzone")) $("#fileInput").click();
+});
+$("#dropzone").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") $("#fileInput").click(); });
+$("#fileInput").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+$("#cameraInput").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+$("#dirInput").addEventListener("change", e => {
+  const isImg = f => (f.type && f.type.startsWith("image/")) ||
+                     /\.(jpe?g|png|webp|bmp|gif|tiff?)$/i.test(f.name || "");
+  const files = [...e.target.files]
+    .filter(isImg)
+    .sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
+  if (!files.length){ setStatus("Thư mục không có tệp ảnh nào (JPG/PNG/WEBP)", true); return; }
+  addFiles(files);
+  const folder = (e.target.files[0].webkitRelativePath || "").split("/")[0];
+  setStatus(`Đã nạp ${files.length} ảnh từ thư mục “${folder}” — bấm Chạy kiểm tra`);
+  e.target.value = "";
+});
+$("#videoInput").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (f) handleVideo(f);
+});
+
+["dragenter","dragover"].forEach(ev => $("#dropzone").addEventListener(ev, e => {
+  e.preventDefault(); $("#dropzone").classList.add("over");
+}));
+["dragleave","drop"].forEach(ev => $("#dropzone").addEventListener(ev, e => {
+  e.preventDefault(); $("#dropzone").classList.remove("over");
+}));
+$("#dropzone").addEventListener("drop", e => { if (e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+document.addEventListener("paste", e => {
+  const items = [...(e.clipboardData?.files || [])];
+  if (items.length) addFiles(items);
+});
+
+function applyConf(value){
+  const v = Math.max(0.05, Math.min(0.95, parseFloat(value) || 0.25));
+  state.conf = Math.round(v * 100) / 100;
+  $("#confRange").value = String(state.conf);
+  $("#confNum").value = state.conf.toFixed(2);
+  $("#confOut").textContent = state.conf.toFixed(2);
+  if ($("#autoRerun").checked){
+    clearTimeout(state._rerun);
+    state._rerun = setTimeout(runInspection, 400);
+  }
+}
+$("#confRange").addEventListener("input", e => applyConf(e.target.value));
+$("#confNum").addEventListener("change", e => applyConf(e.target.value));
+$("#showLabels").addEventListener("change", draw);
+$("#runBtn").addEventListener("click", runInspection);
+const doClear = () => {
+  state.files.forEach(f => URL.revokeObjectURL(f.url));
+  state.files = []; state.index = 0; state.batch = false;
+  onFilesChanged();
+};
+$("#clearBtn").addEventListener("click", doClear);
+$("#clearBtn2").addEventListener("click", doClear);
+
+function buildCsv(){
+  /* CSV đọc được bằng mắt: có tiêu đề báo cáo, phần chi tiết và phần tổng hợp,
+     tiêu đề cột bằng tiếng Việt, số liệu đã làm tròn. Mở bằng Excel vẫn đúng cột. */
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const stamp = `${pad(now.getHours())}:${pad(now.getMinutes())} ${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()}`;
+  const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+  const line = arr => arr.map(q).join(",");
+  const rows = [];
+
+  const imgs = state.files.filter(f => f.dets !== null);
+  rows.push("sep=,");
+  rows.push(line(["BÁO CÁO KIỂM TRA KHUYẾT TẬT LỚP PHỦ BỀ MẶT"]));
+  rows.push(line(["Thời điểm xuất", stamp]));
+  rows.push(line(["Mô hình", state.backend ? ($("#modelHint").textContent.replace("Đang dùng: ", "") || "máy chủ") : "minh hoạ (chưa nối mô hình)"]));
+  rows.push(line(["Ngưỡng tin cậy", state.conf.toFixed(2)]));
+  rows.push(line(["Số ảnh / khung hình đã chấm", imgs.length]));
+  rows.push("");
+
+  rows.push(line(["CHI TIẾT PHÁT HIỆN"]));
+  rows.push(line(["STT", "Tệp / Khung hình", "Loại khuyết tật", "Mã lớp", "Số vết",
+                  "Tin cậy TB (%)", "Diện tích bị ảnh hưởng (%)", "Mức nghiêm trọng"]));
+  let stt = 0;
+  imgs.forEach(f => {
+    const g = {};
+    (f.dets || []).forEach(d => {
+      const o = g[d.cls] || (g[d.cls] = { n: 0, confs: [], area: 0 });
+      o.n++; o.confs.push(d.conf); o.area += d.areaPct;
+    });
+    Object.entries(g).forEach(([cls, o]) => {
+      stt++;
+      rows.push(line([stt, f.name, viName(cls), cls, o.n,
+        (100 * o.confs.reduce((a, b) => a + b, 0) / o.confs.length).toFixed(1),
+        o.area.toFixed(2), SEV_LABEL[severity(cls)]]));
+    });
+  });
+  if (stt === 0) rows.push(line(["", "", "Không phát hiện khuyết tật nào ở ngưỡng hiện tại", "", "", "", "", ""]));
+  rows.push("");
+
+  rows.push(line(["TỔNG HỢP THEO ẢNH"]));
+  rows.push(line(["STT", "Tệp / Khung hình", "Số vết", "Diện tích bị ảnh hưởng (%)",
+                  "Điểm vệ sinh", "Cấp đánh giá", "Ghi chú"]));
+  imgs.forEach((f, i) => {
+    const sc = scoreOf(f.dets || []);
+    const area = (f.dets || []).reduce((a, d) => a + d.areaPct, 0);
+    rows.push(line([i + 1, f.name, (f.dets || []).length, area.toFixed(2),
+      sc.score.toFixed(1), sc.grade,
+      sc.grade === "ĐẠT" ? "" : "Cần xem lại khu vực có vết nặng"]));
+  });
+  rows.push("");
+  rows.push(line(["GHI CHÚ"]));
+  rows.push(line(["Điểm vệ sinh = 100 − tổng (trọng số mức nghiêm trọng × tỷ lệ diện tích bị ảnh hưởng)."]));
+  rows.push(line(["Trọng số đang dùng: Nặng 1,0 · Trung bình 0,6 · Nhẹ 0,3. Ngưỡng xếp cấp: ≥90 ĐẠT · 70–90 CẦN XỬ LÝ CỤC BỘ · <70 KHÔNG ĐẠT."]));
+  rows.push(line(["Đây là quy ước tạm để hỗ trợ kiểm tra, chưa hiệu chỉnh với chuyên gia hàng hải; kết quả không thay thế đánh giá hiện trường."]));
+
+  return "\uFEFF" + rows.join("\r\n");
+}
+window.buildCsv = buildCsv;
+
+$("#csvBtn").addEventListener("click", () => {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const imgs = state.files.filter(f => f.dets !== null);
+  const csv = buildCsv();
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const a = el("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ketqua_kiemtra_${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  setStatus(`Đã xuất CSV: ${imgs.length} ảnh/khung hình`);
+});
+
+function setStatus(text, isError){
+  $("#statusText").textContent = text;
+  $("#statusText").style.color = isError ? "var(--bad)" : "";
+}
+
+/* ---------------- Phím tắt + trợ giúp ---------------- */
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea")) return;
+  if (e.key === "f" || e.key === "F"){ state.zoom = 1; state.offset={x:0,y:0}; draw(); }
+  if (e.key === "+" || e.key === "=") setZoom(state.zoom * 1.2);
+  if (e.key === "-") setZoom(state.zoom / 1.2);
+  if (e.key === "ArrowRight" && state.files.length > 1) loadImage(Math.min(state.index + 1, state.files.length - 1));
+  if (e.key === "ArrowLeft" && state.files.length > 1) loadImage(Math.max(state.index - 1, 0));
+  if (e.key === "Enter" && !state.busy) runInspection();
+  if (e.key === "?") showHelp();
+  if (e.key === "t" || e.key === "T") $("#themeBtn").click();
+});
+
+$("#helpBtn").addEventListener("click", showHelp);
+function showHelp(){
+  const lines = [
+    "HƯỚNG DẪN NHANH",
+    "",
+    "1. Kéo thả ảnh vào khung, hoặc bấm “Chọn ảnh”. Trên điện thoại có thể bấm “Chụp từ camera”.",
+    "2. Kéo thanh “Độ tin cậy tối thiểu” nếu muốn bắt nhiều vết hơn (thấp) hoặc chắc chắn hơn (cao).",
+    "3. Bấm “Chạy kiểm tra”. Kết quả hiện khung trên ảnh và bảng bên dưới.",
+    "4. Xem “Kết luận”: điểm 0–100 và cấp ĐẠT / CẦN XỬ LÝ CỤC BỘ / KHÔNG ĐẠT.",
+    "",
+    "Thao tác ảnh: kéo để di chuyển, lăn chuột hoặc chụp hai ngón để phóng to, phím F để vừa khung.",
+    "Phím tắt: Enter chạy · ← → đổi ảnh · T đổi sáng/tối · ? mở trợ giúp.",
+    "",
+    "Lưu ý: kết quả chỉ mang tính hỗ trợ trên ảnh đã chụp; không thay thế đánh giá hiện trường và không kiểm tra mùi, độ ẩm thực tế."
+  ].join("\n");
+  alert(lines);
+}
+
+/* ---------------- Khởi động ---------------- */
+$("#confOut").textContent = state.conf.toFixed(2);
+onFilesChanged();
+
+/* ===================================================================
+   TRANG CHỦ ↔ MÀN HÌNH KIỂM TRA
+   Dùng hash để nút Back của trình duyệt hoạt động đúng, và để gửi link
+   trực tiếp vào màn hình kiểm tra khi cần.
+   =================================================================== */
+function showHome(){
+  document.getElementById("homeView").hidden = false;
+  document.getElementById("appView").hidden = true;
+  document.body.classList.remove("view-app");
+  document.body.classList.add("view-home");
+  window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+  if (location.hash !== "") history.replaceState(null, "", location.pathname + location.search);
+}
+function showApp(){
+  document.getElementById("homeView").hidden = true;
+  document.getElementById("appView").hidden = false;
+  document.body.classList.remove("view-home");
+  document.body.classList.add("view-app");
+  window.scrollTo(0, 0);
+  if (location.hash !== "#kiem-tra") history.replaceState(null, "", "#kiem-tra");
+}
+document.getElementById("startBtn").addEventListener("click", showApp);
+document.getElementById("homeLink").addEventListener("click", showHome);
+document.querySelector('a[href="#huong-dan"]').addEventListener("click", e => {
+  e.preventDefault();
+  const el = document.getElementById("huong-dan");
+  el.scrollIntoView({behavior:"smooth", block:"start"});
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#kiem-tra") showApp(); else if (location.hash === "") showHome();
+});
+if (location.hash === "#kiem-tra") showApp(); else showHome();
+
+probeBackend().then(loadModelList);
+</script>
+<script>
+/* =========================================================
+   LỚP HIỆU ỨNG — JS. Chạy SAU script chính, không sửa logic cũ.
+   ========================================================= */
+(function(){
+  "use strict";
+  const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  /* ---------- 1. Chuyển cảnh mượt (dùng View Transitions nếu có) ---------- */
+  function withTransition(fn){
+    if (RM || !document.startViewTransition){ fn(); return; }
+    document.startViewTransition(fn);
+  }
+
+  /* ---------- 2. Toast ---------- */
+  let toastBox = null;
+  function toast(msg, kind){
+    if (!toastBox){
+      toastBox = document.createElement("div");
+      toastBox.className = "toasts";
+      document.body.appendChild(toastBox);
+    }
+    const el = document.createElement("div");
+    el.className = "toast " + (kind || "");
+    el.textContent = msg;
+    toastBox.appendChild(el);
+    setTimeout(() => {
+      el.classList.add("out");
+      setTimeout(() => el.remove(), 300);
+    }, 3600);
+  }
+  window.toast = toast;
+
+  /* Bọc setStatus: mọi thông báo quan trọng đều thành toast, thanh dưới vẫn giữ */
+  const originalStatus = window.setStatus;
+  if (typeof originalStatus === "function"){
+    window.setStatus = function(text, isError){
+      originalStatus.call(this, text, isError);
+      if (!text) return;
+      if (isError) toast(text, "bad");
+      else if (/minh hoạ|chưa|không/i.test(text)) toast(text, "warn");
+    };
+  }
+
+  /* ---------- 3. Gợn sóng trên nút ---------- */
+  document.addEventListener("pointerdown", e => {
+    const btn = e.target.closest && e.target.closest(".btn");
+    if (!btn || RM) return;
+    const r = btn.getBoundingClientRect();
+    const d = Math.max(r.width, r.height);
+    const s = document.createElement("span");
+    s.className = "ripple";
+    s.style.width = s.style.height = d + "px";
+    s.style.left = (e.clientX - r.left - d / 2) + "px";
+    s.style.top  = (e.clientY - r.top  - d / 2) + "px";
+    btn.appendChild(s);
+    setTimeout(() => s.remove(), 640);
+  }, {passive:true});
+
+  /* ---------- 4. Hiện dần khi cuộn ---------- */
+  const revealTargets = () => $$(".step, details.acc, .limits, .scorecard, #viewerCard, #resultsWrap .card");
+  function armReveal(){
+    if (RM) return;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, {rootMargin:"0px 0px -8% 0px", threshold:.08});
+    revealTargets().forEach(el => {
+      if (el.closest("#homeView") || el.closest("#appView")){
+        el.classList.add("reveal");
+        io.observe(el);
+      }
+    });
+  }
+
+  /* ---------- 5. Thanh đầu mảnh lại khi cuộn ---------- */
+  const topbar = $(".topbar");
+  function onScroll(){
+    if (!topbar) return;
+    topbar.classList.toggle("scrolled", window.scrollY > 8);
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+
+  /* ---------- 6. Đổi chủ đề mượt ---------- */
+  const themeBtn = $("#themeBtn");
+  if (themeBtn){
+    themeBtn.addEventListener("click", () => {
+      document.documentElement.classList.add("theme-anim");
+      setTimeout(() => document.documentElement.classList.remove("theme-anim"), 380);
+    }, true);
+  }
+
+  /* ---------- 7. Vòng tròn điểm + đếm số ---------- */
+  let ringEl = null, ringFg = null;
+  function ensureRing(){
+    const score = $("#scoreValue");
+    if (!score || ringEl) return;
+    let wrap = score.parentElement;
+    if (!wrap || !wrap.classList.contains("ringwrap")){
+      wrap = document.createElement("span");
+      wrap.className = "ringwrap";
+      score.parentNode.insertBefore(wrap, score);
+      wrap.appendChild(score);
+    }
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "ring");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    const bg = document.createElementNS(NS, "circle");
+    bg.setAttribute("class", "bg");
+    bg.setAttribute("cx", "50"); bg.setAttribute("cy", "50"); bg.setAttribute("r", "46");
+    const fg = document.createElementNS(NS, "circle");
+    fg.setAttribute("class", "fg");
+    fg.setAttribute("cx", "50"); fg.setAttribute("cy", "50"); fg.setAttribute("r", "46");
+    const C = 2 * Math.PI * 46;
+    fg.style.strokeDasharray = C;
+    fg.style.strokeDashoffset = C;
+    svg.appendChild(bg); svg.appendChild(fg);
+    wrap.insertBefore(svg, score);
+    ringEl = svg; ringFg = fg;
+  }
+
+  function animateScore(text, grade){
+    const score = $("#scoreValue");
+    if (!score) return;
+    const target = parseFloat(String(text).replace(",", "."));
+    if (isNaN(target)){ return; }
+    ensureRing();
+    if (ringEl){
+      ringEl.classList.remove("ok", "warn", "bad");
+      ringEl.classList.add(target >= 90 ? "ok" : target >= 70 ? "warn" : "bad");
+    }
+    if (ringFg){
+      const C = 2 * Math.PI * 46;
+      ringFg.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(100, target)) / 100);
+    }
+    if (RM){ return; }
+    // đánh dấu đang chạy để MutationObserver không kích hoạt lại (nếu không sẽ lặp vô hạn)
+    score.dataset.animating = "1";
+    const dur = 780, t0 = performance.now();
+    function step(now){
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      score.textContent = (target * eased).toFixed(1);
+      if (p < 1) requestAnimationFrame(step);
+      else { score.textContent = target.toFixed(1); delete score.dataset.animating; }
+    }
+    requestAnimationFrame(step);
+  }
+
+  const scoreNode = $("#scoreValue");
+  if (scoreNode){
+    new MutationObserver(() => {
+      if (scoreNode.dataset.animating === "1") return;
+      const t = scoreNode.textContent.trim();
+      if (t && t !== "—" && scoreNode.dataset.last !== t){
+        scoreNode.dataset.last = t;
+        animateScore(t);
+      }
+    }).observe(scoreNode, {childList:true, characterData:true, subtree:true});
+  }
+
+  /* ---------- 8. Thanh tiến trình khi chạy kiểm tra ---------- */
+  function ensureProgress(){
+    const runbar = $(".runbar");
+    if (!runbar) return null;
+    let p = $("#runProgress");
+    if (!p){
+      p = document.createElement("div");
+      p.id = "runProgress";
+      p.className = "runprogress";
+      p.innerHTML = "<i></i>";
+      runbar.parentElement.appendChild(p);
+    }
+    return p;
+  }
+  const runBtn = $("#runBtn");
+  if (runBtn){
+    runBtn.addEventListener("click", () => {
+      const p = ensureProgress();
+      if (!p) return;
+      p.classList.add("on");
+      const bar = p.querySelector("i");
+      const t0 = performance.now();
+      bar.style.width = "10%";
+      let v = 10;
+      const timer = setInterval(() => {
+        v = Math.min(90, v + Math.random() * 8);
+        bar.style.width = v + "%";
+      }, 300);
+      let stopTimer = null;
+      const stop = () => {
+        if (stopTimer) return;
+        const elapsed = performance.now() - t0;
+        const wait = Math.max(0, 650 - elapsed);   // giữ thanh hiện tối thiểu 0.65s cho thấy có phản hồi
+        stopTimer = setTimeout(() => {
+          clearInterval(timer);
+          bar.style.width = "100%";
+          setTimeout(() => { p.classList.remove("on"); bar.style.width = "0%"; }, 420);
+          clearInterval(guard);
+        }, wait);
+      };
+      const guard = setInterval(() => {
+        const busy = (typeof state !== "undefined" && state.busy) ||
+                     !!document.querySelector("#spinner.on");
+        if (!busy) stop();
+      }, 220);
+      setTimeout(() => { const busy = (typeof state !== "undefined" && state.busy); if (!busy) stop(); }, 120);
+    }, true);
+  }
+
+  /* ---------- 9. Xương tải khi nạp ảnh ---------- */
+  const stage = $("#stage");
+  if (stage){
+    const mo = new MutationObserver(() => {
+      const img = stage.querySelector("img");
+      if (!img) return;
+      if (!img.complete || !img.naturalWidth){
+        if (!stage.querySelector(".skeleton")){
+          const sk = document.createElement("div");
+          sk.className = "skeleton";
+          stage.appendChild(sk);
+        }
+      } else {
+        const sk = stage.querySelector(".skeleton");
+        if (sk) sk.remove();
+      }
+    });
+    mo.observe(stage, {childList:true, subtree:true});
+  }
+
+  /* ---------- 10. Chuyển cảnh khi đổi giữa trang chủ và app ---------- */
+  ["startBtn", "homeLink"].forEach(id => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.addEventListener("click", () => {
+      const target = id === "startBtn" ? "#appView" : "#homeView";
+      const el = $(target);
+      if (el && !RM){
+        el.classList.remove("view-in");
+        void el.offsetWidth;
+        el.classList.add("view-in");
+      }
+    }, true);
+  });
+
+  /* ---------- 11. Bảng: gắn class tươi cho canvas sau khi chạy ---------- */
+  const rows = $("#rows");
+  if (rows){
+    new MutationObserver(() => {
+      const cv = $("#stage canvas");
+      if (cv){ cv.classList.remove("fresh"); void cv.offsetWidth; cv.classList.add("fresh"); }
+    }).observe(rows, {childList:true});
+  }
+
+  /* ---------- 12. Khởi động ---------- */
+  if (document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", armReveal);
+  } else {
+    armReveal();
+  }
+  window.addEventListener("hashchange", () => setTimeout(armReveal, 60));
+})();
+
+</script>
+</body>
+</html>

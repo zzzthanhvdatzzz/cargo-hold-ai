@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 18
+names: ['Bubble', 'Complex_crack', 'Orange_peel', 'Peel_off', 'Pinhole', 'Running', 'Sagging', 'Stain', 'Wrinkle', 'bittiness', 'bleeding', 'blistering', 'chalking', 'cissing', 'crack', 'dents', 'flaking', 'rust']
+
+roboflow:
+  workspace: zzzthanhvdatzzz-gmail-com
+  project: coating-defect-final-glfiu-b4vuz
+  version: 1
+  license: CC BY 4.0
+  url: https://app.roboflow.com/zzzthanhvdatzzz-gmail-com/coating-defect-final-glfiu-b4vuz/1

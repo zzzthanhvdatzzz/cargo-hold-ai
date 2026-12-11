@@ -1,0 +1,37 @@
+.DS_Store
+.vscode/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+.cargo_private/
+.env
+.env.*
+*.sqlite*
+*.db
+
+*.zip
+*.rar
+*.blend1
+*.pt
+runs/
+saved_weights/
+!/coating defect final.v1i.yolov12/yolo12n.pt
+!/coating defect final.v1i.yolov12/CargoHold_AI_Project/best.pt
+
+/coating defect final.v1i.yolov12 2/
+/coating defect final.v1i.yolov12/train/
+/coating defect final.v1i.yolov12/valid/
+/coating defect final.v1i.yolov12/test/
+/coating defect final.v1i.yolov12/ketqua_kiemtra.csv
+/coating defect final.v1i.yolov12/.qqbot/
+/coating defect final.v1i.yolov12/dshqqbot/
+/coating defect final.v1i.yolov12/表情包/
+
+/cargo_hold_rust_dirt_test.mp4
+/colorImage1002.jpg
+/hull053.jpg
+/hull054.jpg
+/images (9).jfif
+/images-_9_.jpg
