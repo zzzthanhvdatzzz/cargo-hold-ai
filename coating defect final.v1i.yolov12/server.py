@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authenticated ship hold inspection API. Run: python server.py --port 8000."""
+"""Authenticated cargo hold cleanliness inspection API. Run: python server.py --port 8001."""
 import argparse
 import json
 import math
@@ -18,6 +18,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from PIL import Image, ImageOps
 from auth_store import AuthStore, SESSION_SECONDS
+import cleanliness
+from ship_importer import MAX_SHIP_UPLOAD
 
 APP_DIR = Path(__file__).resolve().parent
 DASHBOARD = APP_DIR / 'CargoHold_AI_Project/code/dashboard'
@@ -26,33 +28,14 @@ MAX_UPLOAD = 20 * 1024 * 1024
 MAX_PIXELS = 25_000_000
 COOKIE = 'cargo_session'
 FACES = {'floor', 'fore', 'aft', 'port', 'starboard'}
-SEVERITY = {
-    # Legacy 18-class detection names
-    'rust': 3, 'Peel_off': 3, 'flaking': 3, 'blistering': 3,
-    'Complex_crack': 3, 'crack': 3, 'dents': 3,
-    'Pinhole': 2, 'Sagging': 2, 'bleeding': 2, 'chalking': 2, 'cissing': 2,
-    'Orange_peel': 1, 'Wrinkle': 1, 'Stain': 1, 'bittiness': 1, 'Running': 1, 'Bubble': 1,
-    # Current 16-class YOLO11m-seg names (CargoHold_AI_Project/best.pt)
-    'surface_rust': 3, 'paint_peeling': 3, 'paint_flaking': 3, 'paint_blistering': 3,
-    'paint_crack': 3, 'paint_damage': 3, 'oil_marks': 3,
-    'wet_area_water': 2, 'water_marks': 2, 'paint_scratches': 2,
-    'paint_sagging': 2, 'paint_pinholes': 2, 'paint_solvent_pop': 2,
-    'paint_orange_peel': 1, 'paint_dust_nibs': 1, 'paint_fisheye': 1,
-}
-CLASS_NAMES_VI = {
-    'surface_rust': 'Gỉ bề mặt', 'paint_peeling': 'Bong tróc sơn dạng mảng',
-    'paint_flaking': 'Bong vảy sơn', 'paint_blistering': 'Phồng rộp sơn',
-    'paint_crack': 'Nứt sơn', 'paint_sagging': 'Chảy xệ sơn',
-    'paint_orange_peel': 'Sần da cam', 'paint_scratches': 'Trầy xước sơn',
-    'paint_damage': 'Hư hại lớp sơn', 'wet_area_water': 'Vùng ướt/đọng nước',
-    'water_marks': 'Vết nước', 'oil_marks': 'Vết dầu',
-    'paint_pinholes': 'Lỗ kim trên màng sơn', 'paint_solvent_pop': 'Lỗ do dung môi thoát ra',
-    'paint_dust_nibs': 'Hạt bụi nổi trên màng sơn', 'paint_fisheye': 'Khuyết tật mắt cá',
-}
-app = FastAPI(title='Kiểm tra khuyết tật lớp phủ')
+MODEL_REGISTRY = APP_DIR / 'models.json'
+# Inference settings; changed from the command line in main().
+# imgsz None keeps the size stored in the weights. tiling: 'auto' slices very large photos.
+_config = {'imgsz': None, 'tiling': 'auto', 'tile_size': None, 'nms_iou': 0.5}
+app = FastAPI(title='Hỗ trợ kiểm tra vệ sinh hầm hàng')
 app.mount('/hold3d', StaticFiles(directory=APP_DIR / 'CargoHold_AI_Project/code/hold3d', html=True), name='hold3d')
 app.mount('/dashboard-assets', StaticFiles(directory=DASHBOARD, check_dir=False), name='dashboard-assets')
-_state = {'model': None, 'path': '', 'error': ''}
+_state = {'model': None, 'path': '', 'error': '', 'unknown_classes': []}
 _store = None
 _store_lock = threading.Lock()
 _model_lock = threading.RLock()
@@ -94,11 +77,14 @@ async def security(request: Request, call_next):
             if not username:
                 return JSONResponse({'detail': 'Vui lòng đăng nhập'}, status_code=401)
             request.state.username = username
+            request.state.role = await run_in_threadpool(get_store().role, username)
         length = request.headers.get('content-length')
         if length:
+            max_body = MAX_SHIP_UPLOAD if path == '/api/ship-models' and request.method == 'POST' else MAX_UPLOAD
             try:
-                if int(length) < 0 or int(length) > MAX_UPLOAD + 1024 * 1024:
-                    return JSONResponse({'detail': 'Tệp vượt quá giới hạn 20 MB'}, status_code=413)
+                if int(length) < 0 or int(length) > max_body + 1024 * 1024:
+                    limit_mb = max_body // (1024 * 1024)
+                    return JSONResponse({'detail': f'Tệp vượt quá giới hạn {limit_mb} MB'}, status_code=413)
             except ValueError:
                 return JSONResponse({'detail': 'Content-Length không hợp lệ'}, status_code=400)
     response = await call_next(request)
@@ -139,7 +125,7 @@ async def login(request: Request):
 
 @app.get('/api/session')
 def session(request: Request):
-    return {'user': {'username': request.state.username}}
+    return {'user': {'username': request.state.username, 'role': request.state.role}}
 
 
 @app.post('/api/logout')
@@ -179,26 +165,40 @@ async def change_password(request: Request):
     return response
 
 
+def registry() -> dict:
+    """Allowed weights. Only files listed in models.json can be loaded from the UI."""
+    try:
+        data = json.loads(MODEL_REGISTRY.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'default': '', 'models': []}
+    models = [m for m in data.get('models', []) if isinstance(m, dict) and isinstance(m.get('name'), str)]
+    return {'default': data.get('default', ''), 'models': models}
+
+
 def find_model() -> Path | None:
-    for name in ('best.pt', 'last.pt', 'yolo12n.pt', 'yolov12n.pt'):
-        p = APP_DIR / name
-        if p.exists():
-            return p
-    for pattern in ('**/weights/best.pt', '../**/weights/best.pt'):
-        for p in APP_DIR.glob(pattern):
-            return p
+    """Default task model from models.json. Never falls back to generic (COCO) weights."""
+    default = registry()['default']
+    if default:
+        path = (APP_DIR / default).resolve()
+        if path.is_file():
+            return path
     return None
 
 
 def load_model(path: Path) -> None:
     with _model_lock:
-        _state.update(model=None, path='', error='')
+        _state.update(model=None, path='', error='', unknown_classes=[])
         try:
             from ultralytics import YOLO
             model = YOLO(str(path))
+            names = list((getattr(model, 'names', {}) or {}).values())
+            check = cleanliness.check_model_classes(names)
+            if not check['ok']:
+                _state['error'] = check['message']
+                return
             resolved = path.resolve()
             model_name = str(resolved.relative_to(APP_DIR)) if APP_DIR in resolved.parents else path.name
-            _state.update(model=model, path=model_name)
+            _state.update(model=model, path=model_name, unknown_classes=check['unknown'])
         except ImportError:
             _state['error'] = 'chưa cài ultralytics'
         except Exception:
@@ -217,25 +217,32 @@ def health():
     ready = _state['model'] is not None
     return {'ok': True, 'model_ready': ready,
             'model': _state['path'] if ready else _state['error'] or 'chưa nạp',
-            'classes': len(getattr(_state['model'], 'names', {}) or {})}
+            'classes': len(getattr(_state['model'], 'names', {}) or {}),
+            'unknown_classes': _state.get('unknown_classes', [])}
 
 
 @app.get('/api/models')
 def list_models():
     items = []
-    for p in sorted(APP_DIR.glob('*.pt')) + sorted(APP_DIR.glob('**/weights/*.pt')):
-        if APP_DIR in p.resolve().parents and p.is_file():
-            items.append({'name': str(p.relative_to(APP_DIR)), 'size_mb': round(p.stat().st_size / 1_000_000, 1)})
+    for entry in registry()['models']:
+        p = (APP_DIR / entry['name']).resolve()
+        if APP_DIR in p.parents and p.is_file():
+            items.append({'name': entry['name'], 'label': entry.get('label', entry['name']),
+                          'size_mb': round(p.stat().st_size / 1_000_000, 1)})
     return {'models': items, 'current': _state['path']}
 
 
 @app.post('/api/model')
-def switch_model(name: str = Form(...)):
+def switch_model(request: Request, name: str = Form(...)):
     if len(name) > 512 or '\x00' in name:
         raise HTTPException(400, 'Tên không hợp lệ')
     target = (APP_DIR / name).resolve()
     if APP_DIR not in target.parents or target.suffix.lower() != '.pt':
         raise HTTPException(400, 'Đường dẫn không hợp lệ')
+    if name not in {m['name'] for m in registry()['models']}:
+        raise HTTPException(400, 'Mô hình không có trong danh sách models.json')
+    if getattr(request.state, 'role', '') != 'admin':
+        raise HTTPException(403, 'Chỉ quản trị viên được đổi mô hình dùng chung')
     if not target.is_file():
         raise HTTPException(404, 'Không thấy tệp mô hình')
     with _model_lock:
@@ -244,6 +251,79 @@ def switch_model(name: str = Form(...)):
             raise HTTPException(503, _state['error'])
         names = list(getattr(_state['model'], 'names', {}).values())
         return {'ok': True, 'model': target.name, 'classes': len(names), 'class_names': names[:20]}
+
+
+def _predict_once(model, image, conf, offset=(0.0, 0.0)):
+    """One forward pass. Returns raw detections with boxes and mask polygons in image pixels."""
+    kwargs = {'source': image, 'conf': conf, 'verbose': False}
+    if _config['imgsz']:
+        kwargs['imgsz'] = _config['imgsz']
+    res = model.predict(**kwargs)[0]
+    names = getattr(res, 'names', {}) or {}
+    polygons = None
+    masks = getattr(res, 'masks', None)
+    if masks is not None:
+        try:
+            polygons = list(masks.xy)
+        except Exception:
+            polygons = None
+    ox, oy = offset
+    found = []
+    for index, box in enumerate(res.boxes):
+        cls_id = int(box.cls[0].item())
+        coords = [float(v) for v in box.xyxy[0].tolist()]
+        score = float(box.conf[0].item())
+        if not all(math.isfinite(v) for v in coords + [score]):
+            raise ValueError('Invalid model output')
+        polygon = None
+        if polygons is not None and index < len(polygons) and len(polygons[index]) >= 3:
+            polygon = [[float(x) + ox, float(y) + oy] for x, y in polygons[index]]
+            if not all(math.isfinite(v) for p in polygon for v in p):
+                polygon = None
+        found.append({'cls': names.get(cls_id, str(cls_id)), 'conf': score,
+                      'box': [coords[0] + ox, coords[1] + oy, coords[2] + ox, coords[3] + oy],
+                      'polygon': polygon})
+    return found
+
+
+def _iou(a, b):
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2]-a[0])*(a[3]-a[1]) + (b[2]-b[0])*(b[3]-b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def _merge(found, iou):
+    """Class-wise NMS for detections coming from overlapping tiles and the full image."""
+    kept = []
+    for item in sorted(found, key=lambda d: -d['conf']):
+        if all(k['cls'] != item['cls'] or _iou(k['box'], item['box']) < iou for k in kept):
+            kept.append(item)
+    return kept
+
+
+def _tiles(width, height):
+    base = _config['imgsz'] or 640
+    mode = _config['tiling']
+    if mode == 'off' or (mode == 'auto' and max(width, height) <= 3 * base):
+        return []
+    size = _config['tile_size'] or 2 * base
+    if max(width, height) <= size:
+        return []
+    stride = int(size * 0.8)
+    xs = list(range(0, max(1, width - size), stride)) + [max(0, width - size)]
+    ys = list(range(0, max(1, height - size), stride)) + [max(0, height - size)]
+    return sorted({(x, y, min(width, x + size), min(height, y + size)) for x in xs for y in ys})
+
+
+def run_model(model, img, conf):
+    """Full-image pass plus optional sliced passes so small defects survive downscaling."""
+    found = _predict_once(model, img, conf)
+    tiles = _tiles(*img.size)
+    for x1, y1, x2, y2 in tiles:
+        found.extend(_predict_once(model, img.crop((x1, y1, x2, y2)), conf, (x1, y1)))
+    return (_merge(found, _config['nms_iou']) if tiles else found), len(tiles)
 
 
 def infer(raw, conf):
@@ -267,26 +347,26 @@ def infer(raw, conf):
             raise HTTPException(503, 'Mô hình chưa sẵn sàng')
         try:
             model_name = _state['path']
-            res = _state['model'].predict(source=img, conf=conf, verbose=False)[0]
-            detections = []
-            for box in res.boxes:
-                cls_id = int(box.cls[0].item())
-                cls_name = (getattr(res, 'names', {}) or {}).get(cls_id, str(cls_id))
-                coords = [float(v) for v in box.xyxy[0].tolist()]
-                score = float(box.conf[0].item())
-                if not all(math.isfinite(v) for v in coords + [score]):
-                    raise ValueError('Invalid model output')
-                x1, y1, x2, y2 = coords
-                area = max(0., x2-x1) * max(0., y2-y1)
-                detections.append({'id': len(detections), 'cls': cls_name,
-                    'label_vi': CLASS_NAMES_VI.get(cls_name, cls_name), 'conf': round(score, 4),
-                    'box': coords, 'areaPct': round(100 * area / (width * height), 4),
-                    'severity': SEVERITY.get(cls_name, 2)})
+            found, tile_count = run_model(_state['model'], img, conf)
         except Exception:
             raise HTTPException(500, 'Lỗi suy luận mô hình')
+    detections = []
+    for item in found:
+        x1, y1, x2, y2 = item['box']
+        box = [max(0.0, min(width, x1)), max(0.0, min(height, y1)), max(0.0, min(width, x2)), max(0.0, min(height, y2))]
+        if box[2] <= box[0] or box[3] <= box[1]:
+            continue
+        detection = {'id': len(detections), 'cls': item['cls'], 'conf': round(item['conf'], 4), 'box': box}
+        if item['polygon']:
+            polygon = cleanliness.simplify_polygon(item['polygon'])
+            if len(polygon) >= 3 and cleanliness.polygon_area(polygon) > 0:
+                detection['polygon'] = polygon
+        detections.append(cleanliness.annotate(detection, width, height))
     normalized = BytesIO()
     img.save(normalized, format='JPEG', quality=90)
-    return {'width': width, 'height': height, 'model': model_name, 'count': len(detections), 'detections': detections}, normalized.getvalue()
+    return {'width': width, 'height': height, 'model': model_name, 'count': len(detections), 'detections': detections,
+            'inference': {'imgsz': _config['imgsz'], 'tiles': tile_count},
+            'assessment': cleanliness.assess(detections, width, height)}, normalized.getvalue()
 
 
 async def run_prediction(file, conf):
@@ -392,7 +472,9 @@ async def create_inspection(request: Request, file: UploadFile = File(...), conf
     result.update(id=identifier, created_at=datetime.now(timezone.utc).isoformat(),
                   face=face, filename=filename, source='manual_face', conf=conf,
                   image_url=f'/api/inspections/{identifier}/image',
-                  conclusion=f"AI hỗ trợ phát hiện {result['count']} vùng nghi vấn trên mặt hầm; cần chuyên gia kiểm tra. Đây không phải chứng nhận an toàn hoặc chứng nhận tình trạng hầm tàu.")
+                  conclusion=(f"AI hỗ trợ phát hiện {result['count']} vùng nghi vấn. Đánh giá sơ bộ theo mức "
+                              f"{cleanliness.TARGET_STANDARD}: {result['assessment']['verdict_label']}. Người kiểm tra "
+                              "phải xác nhận tại hiện trường; đây không phải chứng nhận vệ sinh hoặc chứng nhận tình trạng hầm tàu."))
     return await run_in_threadpool(domain.save_inspection, request.state.username, result, image,
                                    hold_snapshot, calibration_data, baseline_id)
 
@@ -431,20 +513,31 @@ def lan_ip() -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--port', type=int, default=8000)
-    parser.add_argument('--model', default='')
+    parser = argparse.ArgumentParser(description='Hệ thống hỗ trợ kiểm tra vệ sinh hầm hàng')
+    parser.add_argument('--port', type=int, default=8001)
+    parser.add_argument('--host', default='127.0.0.1',
+                        help='Mặc định chỉ mở trên máy này. Dùng 0.0.0.0 để mở trong LAN (nên đặt sau proxy HTTPS).')
+    parser.add_argument('--model', default='', help='Đường dẫn .pt; mặc định lấy mục default trong models.json')
+    parser.add_argument('--imgsz', type=int, default=None, help='Kích thước suy luận; mặc định theo trọng số (640)')
+    parser.add_argument('--tiling', choices=('auto', 'on', 'off'), default='auto',
+                        help='Chia ô ảnh lớn để giữ lỗi nhỏ; auto chỉ chia khi cạnh dài > 3 x imgsz')
+    parser.add_argument('--tile-size', type=int, default=None, help='Cạnh ô (px); mặc định 2 x imgsz')
     args = parser.parse_args()
+    _config.update(imgsz=args.imgsz, tiling=args.tiling, tile_size=args.tile_size)
     get_store()
     model_path = Path(args.model) if args.model else find_model()
     if model_path and model_path.exists():
         load_model(model_path)
+        if _state['model'] is None:
+            print(f'CẢNH BÁO: không nạp được {model_path}: {_state["error"]}')
     else:
-        _state['error'] = 'không tìm thấy tệp .pt'
+        _state['error'] = 'không tìm thấy trọng số; kiểm tra models.json hoặc --model'
+        print('CẢNH BÁO: ' + _state['error'])
     print(f'Mở trên máy tính: http://localhost:{args.port}')
-    print(f'Mở trong mạng LAN: http://{lan_ip()}:{args.port}')
+    if args.host not in ('127.0.0.1', 'localhost'):
+        print(f'Mở trong mạng LAN: http://{lan_ip()}:{args.port} (HTTP không mã hóa; nên dùng proxy HTTPS)')
     import uvicorn
-    uvicorn.run(app, host='0.0.0.0', port=args.port, log_level='warning')
+    uvicorn.run(app, host=args.host, port=args.port, log_level='warning')
 
 
 from inspection_domain import install_routes

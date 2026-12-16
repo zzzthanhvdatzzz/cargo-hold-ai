@@ -72,7 +72,7 @@ def test_login_logout_security(api):
     with store.connect() as db:
         assert db.execute('SELECT token_hash FROM sessions').fetchone()[0] != token
         assert db.execute('SELECT password_hash FROM users').fetchone()[0] != password
-    assert client.get('/api/session').json() == {'user': {'username': 'admin'}}
+    assert client.get('/api/session').json() == {'user': {'username': 'admin', 'role': 'admin'}}
     assert client.post('/api/logout').status_code == 200
     assert store.session(token) is None
     assert client.get('/api/session').status_code == 401

@@ -1,0 +1,6 @@
+# Chỉ cần khi chạy bộ test (pytest + test giao diện bằng Playwright).
+-r requirements.txt
+pytest==9.2.0
+httpx==0.28.1
+playwright
+# Sau khi cài: python -m playwright install chromium

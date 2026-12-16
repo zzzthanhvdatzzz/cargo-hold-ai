@@ -1,0 +1,17 @@
+# Môi trường đã kiểm tra: Python 3.15.0, macOS (Apple Silicon), 2026-12-16.
+# Cài: python -m pip install -r requirements.txt
+fastapi==0.162.7
+uvicorn[standard]==0.54.0
+python-multipart==0.0.33
+pillow==13.0.0
+numpy==2.5.4
+opencv-python==5.0.0.93
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.212
+PyYAML==6.0.3
+requests==2.34.0
+python-dotenv==1.2.4
+# Tùy chọn Cloud API cho tính năng AI sinh mô hình tàu 3D (mặc định dùng Ollama cục bộ, không cần cài thêm):
+# anthropic
+# google-genai

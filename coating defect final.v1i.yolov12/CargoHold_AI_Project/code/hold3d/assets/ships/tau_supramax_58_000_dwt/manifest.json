@@ -1,0 +1,988 @@
+{
+  "id": "tau_supramax_58_000_dwt",
+  "name": "Tàu Supramax 58.000 DWT",
+  "vessel_type": "Tàu hàng tổng hợp (Bulk Carrier)",
+  "model_file": "model.glb",
+  "x_range": [
+    -97.0,
+    101.0
+  ],
+  "cutaway_zone": {
+    "x_min": -64.79,
+    "x_max": 68.58,
+    "y_min": -0.3,
+    "z_cut": 0.2
+  },
+  "cameras": {
+    "overview": {
+      "pos": [
+        121.6,
+        70.3,
+        140.6
+      ],
+      "target": [
+        -2,
+        6.5,
+        0
+      ]
+    },
+    "bow": {
+      "pos": [
+        131.1,
+        33.3,
+        64.4
+      ],
+      "target": [
+        49.4,
+        4,
+        0
+      ]
+    },
+    "top": {
+      "pos": [
+        0,
+        180.5,
+        38.6
+      ],
+      "target": [
+        -2,
+        2,
+        0
+      ]
+    },
+    "port": {
+      "pos": [
+        118.8,
+        62.9,
+        -137.8
+      ],
+      "target": [
+        -2,
+        6.5,
+        0
+      ]
+    }
+  },
+  "vessel": {
+    "name": "Tàu Supramax 58.000 DWT",
+    "loa_m": 190.0,
+    "beam_m": 32.2,
+    "depth_m": 18.5,
+    "draft_m": 16.0,
+    "dwt": 58000,
+    "cutaway_meshes": [
+      "Hull_Starboard_CargoZone_Cutaway",
+      "Deck_Main_Starboard",
+      "Hold_01_starboard",
+      "Hold_01_topside_starboard",
+      "Hold_01_hopper_starboard",
+      "Hold_02_starboard",
+      "Hold_02_topside_starboard",
+      "Hold_02_hopper_starboard",
+      "Hold_03_starboard",
+      "Hold_03_topside_starboard",
+      "Hold_03_hopper_starboard",
+      "Hold_04_starboard",
+      "Hold_04_topside_starboard",
+      "Hold_04_hopper_starboard",
+      "Hold_05_starboard",
+      "Hold_05_topside_starboard",
+      "Hold_05_hopper_starboard"
+    ],
+    "hatch_cover_meshes": [
+      "HatchCover_01",
+      "HatchCover_02",
+      "HatchCover_03",
+      "HatchCover_04",
+      "HatchCover_05"
+    ],
+    "hatch_mechanism": {
+      "type": "4-panel hydraulic folding hatch cover (alligator pair)",
+      "animation_frames": {
+        "start": 1,
+        "end": 120,
+        "all_closed_frame": 20,
+        "all_open_frame": 90
+      },
+      "panels_per_hold": {
+        "Hold_01": [
+          "Hatch_01_Aft_P1",
+          "Hatch_01_Aft_P2",
+          "Hatch_01_Fore_P1",
+          "Hatch_01_Fore_P2"
+        ],
+        "Hold_02": [
+          "Hatch_02_Aft_P1",
+          "Hatch_02_Aft_P2",
+          "Hatch_02_Fore_P1",
+          "Hatch_02_Fore_P2"
+        ],
+        "Hold_03": [
+          "Hatch_03_Aft_P1",
+          "Hatch_03_Aft_P2",
+          "Hatch_03_Fore_P1",
+          "Hatch_03_Fore_P2"
+        ],
+        "Hold_04": [
+          "Hatch_04_Aft_P1",
+          "Hatch_04_Aft_P2",
+          "Hatch_04_Fore_P1",
+          "Hatch_04_Fore_P2"
+        ],
+        "Hold_05": [
+          "Hatch_05_Aft_P1",
+          "Hatch_05_Aft_P2",
+          "Hatch_05_Fore_P1",
+          "Hatch_05_Fore_P2"
+        ]
+      }
+    }
+  },
+  "holds": [
+    {
+      "hold_id": 1,
+      "node_name": "Hold_01",
+      "name": "Hầm số 1 (Mũi)",
+      "position": "Mũi (Hầm 1)",
+      "x_aft_m": 42.46,
+      "x_fore_m": 67.73,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 22.54,
+      "height_m": 11.17,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 5038.3,
+      "inspectable_surfaces": [
+        {
+          "mesh_name": "Hold_01_floor",
+          "face": "floor",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 22.54,
+          "height_m": 22.74,
+          "gltf_bbox_min": [
+            42.46,
+            0.15,
+            -11.27
+          ],
+          "gltf_bbox_max": [
+            67.73,
+            0.15,
+            11.27
+          ]
+        },
+        {
+          "mesh_name": "Hold_01_fore",
+          "face": "fore",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 27.5,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            66.58,
+            0.15,
+            -13.748
+          ],
+          "gltf_bbox_max": [
+            67.61,
+            11.32,
+            13.748
+          ]
+        },
+        {
+          "mesh_name": "Hold_01_aft",
+          "face": "aft",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 31.44,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            42.58,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            43.61,
+            11.32,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_01_port",
+          "face": "port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            42.46,
+            5.06,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            67.73,
+            8.19,
+            -13.464
+          ]
+        },
+        {
+          "mesh_name": "Hold_01_starboard",
+          "face": "starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            42.46,
+            5.06,
+            13.464
+          ],
+          "gltf_bbox_max": [
+            67.73,
+            8.19,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_01_hopper_port",
+          "face": "hopper_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            42.46,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            67.73,
+            5.06,
+            -10.874
+          ]
+        },
+        {
+          "mesh_name": "Hold_01_hopper_starboard",
+          "face": "hopper_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            42.46,
+            0.15,
+            10.874
+          ],
+          "gltf_bbox_max": [
+            67.73,
+            5.06,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_01_topside_port",
+          "face": "topside_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            42.46,
+            8.19,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            67.73,
+            11.32,
+            -9.015
+          ]
+        },
+        {
+          "mesh_name": "Hold_01_topside_starboard",
+          "face": "topside_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            42.46,
+            8.19,
+            9.015
+          ],
+          "gltf_bbox_max": [
+            67.73,
+            11.32,
+            15.72
+          ]
+        }
+      ]
+    },
+    {
+      "hold_id": 2,
+      "node_name": "Hold_02",
+      "name": "Hầm số 2",
+      "position": "Hầm 2",
+      "x_aft_m": 15.86,
+      "x_fore_m": 41.13,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 27.05,
+      "height_m": 11.17,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 6046.4,
+      "inspectable_surfaces": [
+        {
+          "mesh_name": "Hold_02_floor",
+          "face": "floor",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 27.05,
+          "height_m": 22.74,
+          "gltf_bbox_min": [
+            15.86,
+            0.15,
+            -12.5
+          ],
+          "gltf_bbox_max": [
+            41.13,
+            0.15,
+            12.5
+          ]
+        },
+        {
+          "mesh_name": "Hold_02_fore",
+          "face": "fore",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 31.44,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            39.98,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            41.01,
+            11.32,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_02_aft",
+          "face": "aft",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 31.44,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            15.98,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            17.01,
+            11.32,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_02_port",
+          "face": "port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            15.86,
+            5.06,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            41.13,
+            8.19,
+            -15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_02_starboard",
+          "face": "starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            15.86,
+            5.06,
+            15.72
+          ],
+          "gltf_bbox_max": [
+            41.13,
+            8.19,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_02_hopper_port",
+          "face": "hopper_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            15.86,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            41.13,
+            5.06,
+            -12.5
+          ]
+        },
+        {
+          "mesh_name": "Hold_02_hopper_starboard",
+          "face": "hopper_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            15.86,
+            0.15,
+            12.5
+          ],
+          "gltf_bbox_max": [
+            41.13,
+            5.06,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_02_topside_port",
+          "face": "topside_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            15.86,
+            8.19,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            41.13,
+            11.32,
+            -9.015
+          ]
+        },
+        {
+          "mesh_name": "Hold_02_topside_starboard",
+          "face": "topside_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            15.86,
+            8.19,
+            9.015
+          ],
+          "gltf_bbox_max": [
+            41.13,
+            11.32,
+            15.72
+          ]
+        }
+      ]
+    },
+    {
+      "hold_id": 3,
+      "node_name": "Hold_03",
+      "name": "Hầm số 3",
+      "position": "Hầm 3",
+      "x_aft_m": -10.74,
+      "x_fore_m": 14.53,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 27.05,
+      "height_m": 11.17,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 6046.4,
+      "inspectable_surfaces": [
+        {
+          "mesh_name": "Hold_03_floor",
+          "face": "floor",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 27.05,
+          "height_m": 22.74,
+          "gltf_bbox_min": [
+            -10.74,
+            0.15,
+            -12.5
+          ],
+          "gltf_bbox_max": [
+            14.53,
+            0.15,
+            12.5
+          ]
+        },
+        {
+          "mesh_name": "Hold_03_fore",
+          "face": "fore",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 31.44,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            13.38,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            14.41,
+            11.32,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_03_aft",
+          "face": "aft",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 31.44,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            -10.62,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -9.59,
+            11.32,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_03_port",
+          "face": "port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -10.74,
+            5.06,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            14.53,
+            8.19,
+            -15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_03_starboard",
+          "face": "starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -10.74,
+            5.06,
+            15.72
+          ],
+          "gltf_bbox_max": [
+            14.53,
+            8.19,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_03_hopper_port",
+          "face": "hopper_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            -10.74,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            14.53,
+            5.06,
+            -12.5
+          ]
+        },
+        {
+          "mesh_name": "Hold_03_hopper_starboard",
+          "face": "hopper_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            -10.74,
+            0.15,
+            12.5
+          ],
+          "gltf_bbox_max": [
+            14.53,
+            5.06,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_03_topside_port",
+          "face": "topside_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -10.74,
+            8.19,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            14.53,
+            11.32,
+            -9.015
+          ]
+        },
+        {
+          "mesh_name": "Hold_03_topside_starboard",
+          "face": "topside_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -10.74,
+            8.19,
+            9.015
+          ],
+          "gltf_bbox_max": [
+            14.53,
+            11.32,
+            15.72
+          ]
+        }
+      ]
+    },
+    {
+      "hold_id": 4,
+      "node_name": "Hold_04",
+      "name": "Hầm số 4",
+      "position": "Hầm 4",
+      "x_aft_m": -37.34,
+      "x_fore_m": -12.07,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 27.05,
+      "height_m": 11.17,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 6046.4,
+      "inspectable_surfaces": [
+        {
+          "mesh_name": "Hold_04_floor",
+          "face": "floor",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 27.05,
+          "height_m": 22.74,
+          "gltf_bbox_min": [
+            -37.34,
+            0.15,
+            -12.5
+          ],
+          "gltf_bbox_max": [
+            -12.07,
+            0.15,
+            12.5
+          ]
+        },
+        {
+          "mesh_name": "Hold_04_fore",
+          "face": "fore",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 31.44,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            -13.22,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -12.19,
+            11.32,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_04_aft",
+          "face": "aft",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 31.44,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            -37.22,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -36.19,
+            11.32,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_04_port",
+          "face": "port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -37.34,
+            5.06,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -12.07,
+            8.19,
+            -15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_04_starboard",
+          "face": "starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -37.34,
+            5.06,
+            15.72
+          ],
+          "gltf_bbox_max": [
+            -12.07,
+            8.19,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_04_hopper_port",
+          "face": "hopper_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            -37.34,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -12.07,
+            5.06,
+            -12.5
+          ]
+        },
+        {
+          "mesh_name": "Hold_04_hopper_starboard",
+          "face": "hopper_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            -37.34,
+            0.15,
+            12.5
+          ],
+          "gltf_bbox_max": [
+            -12.07,
+            5.06,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_04_topside_port",
+          "face": "topside_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -37.34,
+            8.19,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -12.07,
+            11.32,
+            -9.015
+          ]
+        },
+        {
+          "mesh_name": "Hold_04_topside_starboard",
+          "face": "topside_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -37.34,
+            8.19,
+            9.015
+          ],
+          "gltf_bbox_max": [
+            -12.07,
+            11.32,
+            15.72
+          ]
+        }
+      ]
+    },
+    {
+      "hold_id": 5,
+      "node_name": "Hold_05",
+      "name": "Hầm số 5 (Đuôi)",
+      "position": "Đuôi (Hầm 5)",
+      "x_aft_m": -63.94,
+      "x_fore_m": -38.67,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 24.47,
+      "height_m": 11.17,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 5469.7,
+      "inspectable_surfaces": [
+        {
+          "mesh_name": "Hold_05_floor",
+          "face": "floor",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 24.47,
+          "height_m": 22.74,
+          "gltf_bbox_min": [
+            -63.94,
+            0.15,
+            -12.235
+          ],
+          "gltf_bbox_max": [
+            -38.67,
+            0.15,
+            12.235
+          ]
+        },
+        {
+          "mesh_name": "Hold_05_fore",
+          "face": "fore",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 31.44,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            -39.82,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -38.79,
+            11.32,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_05_aft",
+          "face": "aft",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 30.41,
+          "height_m": 11.17,
+          "gltf_bbox_min": [
+            -63.82,
+            0.15,
+            -15.344
+          ],
+          "gltf_bbox_max": [
+            -62.79,
+            11.32,
+            15.344
+          ]
+        },
+        {
+          "mesh_name": "Hold_05_port",
+          "face": "port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -63.94,
+            5.06,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -38.67,
+            8.19,
+            -15.204
+          ]
+        },
+        {
+          "mesh_name": "Hold_05_starboard",
+          "face": "starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -63.94,
+            5.06,
+            15.204
+          ],
+          "gltf_bbox_max": [
+            -38.67,
+            8.19,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_05_hopper_port",
+          "face": "hopper_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            -63.94,
+            0.15,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -38.67,
+            5.06,
+            -11.745
+          ]
+        },
+        {
+          "mesh_name": "Hold_05_hopper_starboard",
+          "face": "hopper_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 4.91,
+          "gltf_bbox_min": [
+            -63.94,
+            0.15,
+            11.745
+          ],
+          "gltf_bbox_max": [
+            -38.67,
+            5.06,
+            15.72
+          ]
+        },
+        {
+          "mesh_name": "Hold_05_topside_port",
+          "face": "topside_port",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -63.94,
+            8.19,
+            -15.72
+          ],
+          "gltf_bbox_max": [
+            -38.67,
+            11.32,
+            -9.015
+          ]
+        },
+        {
+          "mesh_name": "Hold_05_topside_starboard",
+          "face": "topside_starboard",
+          "uv_convention": "u in [0,1] left->right, v in [0,1] bottom->top (floor: top=fore)",
+          "width_m": 25.27,
+          "height_m": 3.13,
+          "gltf_bbox_min": [
+            -63.94,
+            8.19,
+            9.015
+          ],
+          "gltf_bbox_max": [
+            -38.67,
+            11.32,
+            15.72
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -25,10 +25,10 @@ class Hold3DTests(unittest.TestCase):
             self.assertIn(name, ids)
 
     def test_integration(self):
-        html = (ROOT / 'index.html').read_text()
+        app_js = (CODE / 'dashboard/app.js').read_text()
         source = (ROOT / 'server.py').read_text()
         ast.parse(source)
-        self.assertIn('src="/hold3d/"', html)
+        self.assertIn("src='/hold3d/", app_js)
         self.assertRegex(source, r'''app\.mount\(['"]\/hold3d['"], StaticFiles\(''')
         self.assertIn('CargoHold_AI_Project/code/hold3d', source)
         self.assertRegex(source, r'''@app\.post\(['"]/api/predict['"]\)''')
@@ -47,7 +47,7 @@ class Hold3DTests(unittest.TestCase):
         self.assertIn('mapping.mjs', js)
         self.assertIn('requestFullscreen', js)
         self.assertIn('webglcontextlost', js)
-        self.assertIn('allowfullscreen', (ROOT / 'index.html').read_text())
+        self.assertIn('allowfullscreen', (CODE / 'dashboard/index.html').read_text())
         for view in ('overview', 'top', 'front', 'side'):
             self.assertIn('id="' + view + '"', html)
 

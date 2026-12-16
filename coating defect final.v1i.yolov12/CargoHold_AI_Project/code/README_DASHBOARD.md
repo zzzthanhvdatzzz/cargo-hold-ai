@@ -7,14 +7,14 @@ Từ thư mục gốc dự án, dùng môi trường Python có các phụ thu�
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install fastapi 'uvicorn[standard]' python-multipart pillow ultralytics
+python -m pip install -r requirements.txt
 python auth_store.py --init-admin
 python server.py --port 8001
 ```
 
 Mở **http://localhost:8001**. Cổng 8000 trên máy từng được ứng dụng chấm công dùng; không dừng ứng dụng khác để giành cổng. Nếu cập nhật từ bản cũ, chỉ khởi động lại tiến trình CargoHold rồi tải lại mạnh bằng Cmd + Shift + R. Không mở HTML bằng `file://`.
 
-Chọn model trong màn hình **Kiểm tra → Model AI** hoặc thêm `--model "đường/dẫn/best.pt"` vào lệnh khởi động. Không có trọng số thì không quét được; hệ thống không tạo phát hiện giả.
+Server tự nạp mô hình mặc định khai báo trong `models.json` (`CargoHold_AI_Project/best.pt`). Tài khoản admin có thể đổi sang mô hình khác trong danh sách đó tại **Kiểm tra → Model AI**, hoặc thêm `--model "đường/dẫn/best.pt"` vào lệnh khởi động. Trọng số không thuộc bài toán (ví dụ `yolo12n.pt` của COCO) bị từ chối. Không có trọng số thì không quét được; hệ thống không tạo phát hiện giả. Server mặc định chỉ mở trên máy này; thêm `--host 0.0.0.0` khi cần mở trong LAN.
 
 Tên đăng nhập là **admin**, mật khẩu ban đầu trong [tệp thông tin đăng nhập](<../../.cargo_private/ADMIN_LOGIN.txt>). Chạy `--init-admin` lại không đổi mật khẩu đã có. Không chia sẻ tệp này hoặc cơ sở dữ liệu riêng. Phiên đăng nhập dùng cookie HttpOnly, SameSite=Strict, 12 giờ; Secure khi HTTPS. Triển khai mạng ngoài cần HTTPS, proxy giới hạn request và kiểm soát truy cập phù hợp.
 
@@ -70,7 +70,7 @@ Kết quả lưu hồ sơ gốc, các vị trí ghép được và các vị tr�
 
 Số lượt phát hiện có thể chứa cùng một vết bẩn ở nhiều ảnh, không phải số vết bẩn duy nhất. Ghép vị trí chỉ là kết quả hỗ trợ. Hồ sơ chưa gắn hầm không bị tự nhập vào thống kê của hầm mới.
 
-Báo cáo từng ảnh có thể in hoặc xuất JSON/CSV. JSON chứa tọa độ, nguồn định vị, phiên bản bản đồ và kết quả đối chiếu. Tóm tắt vệ sinh theo quy tắc `image-union-v1` từ loại AI nhận diện; % là hợp diện tích khung bao chia diện tích ảnh (không cộng trùng), **không phải % hư hại hoặc diện tích vết bẩn thực**. Không có phát hiện không chứng minh hầm sạch.
+Báo cáo từng ảnh có thể in hoặc xuất JSON/CSV. JSON chứa tọa độ, nguồn định vị, phiên bản bản đồ và kết quả đối chiếu. Tóm tắt vệ sinh theo quy tắc `cleanliness-v2` (file `cleanliness.py`): CHƯA ĐẠT khi có chất bẩn, vết dầu, vùng ướt, gỉ vảy hoặc sơn bong rời; CẦN XÁC NHẬN khi chỉ có gỉ bề mặt hoặc hư hỏng lớp phủ; lỗi hoàn thiện sơn chỉ ghi nhận. % là hợp diện tích mặt nạ phân đoạn của các vùng cần xử lý chia diện tích ảnh (không cộng trùng). Khi ảnh đã định vị 4 mốc và mặt hầm có kích thước, báo cáo thêm diện tích m². Hồ sơ cũ lưu trước bản này vẫn hiển thị theo quy tắc `image-union-v1` (khung bao). Không có phát hiện không chứng minh hầm sạch.
 
 ## Kiểm thử
 
@@ -79,7 +79,7 @@ python3 CargoHold_AI_Project/code/test_dashboard.py
 python3 CargoHold_AI_Project/code/test_hold3d.py
 node tests/test_image_assessment.mjs
 node tests/test_viewer_mapping.mjs
-python -m pip install pytest playwright httpx
+python -m pip install -r requirements-dev.txt
 python -m playwright install chromium
 python -m pytest tests/test_inspection_api.py tests/test_domain_api.py tests/test_dashboard_v2_static.py tests/test_dashboard_v2_races.py tests/test_viewer_browser.py
 python tests/test_dashboard_v2_browser.py

@@ -11,6 +11,7 @@ import time
 
 DEFAULT_DIR = Path(__file__).resolve().parent / '.cargo_private'
 SESSION_SECONDS = 12 * 60 * 60
+ROLES = ('admin', 'inspector')
 
 
 def password_hash(password, salt):
@@ -30,6 +31,7 @@ class AuthStore:
                 CREATE TABLE IF NOT EXISTS inspections(id TEXT PRIMARY KEY, username TEXT NOT NULL, record TEXT NOT NULL, image BLOB NOT NULL);
                 CREATE TABLE IF NOT EXISTS login_attempts(ip TEXT NOT NULL, created REAL NOT NULL);
             ''')
+            self._migrate(db)
             db.execute('BEGIN IMMEDIATE')
             if not db.execute('SELECT 1 FROM users LIMIT 1').fetchone():
                 credential = self.directory / 'ADMIN_LOGIN.txt'
@@ -47,8 +49,30 @@ class AuthStore:
                         out.flush()
                         os.fsync(out.fileno())
                 salt = secrets.token_hex(16)
-                db.execute('INSERT INTO users VALUES(?,?,?)', ('admin', salt, password_hash(password, salt)))
+                db.execute('INSERT INTO users(username,salt,password_hash,role) VALUES(?,?,?,?)',
+                           ('admin', salt, password_hash(password, salt), 'admin'))
         os.chmod(self.db, 0o600)
+
+    @staticmethod
+    def _migrate(db):
+        """Add role and indexed inspection columns to databases created by older versions."""
+        user_columns = {row[1] for row in db.execute('PRAGMA table_info(users)')}
+        if 'role' not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'inspector'")
+            db.execute("UPDATE users SET role='admin' WHERE username='admin'")
+        columns = {row[1] for row in db.execute('PRAGMA table_info(inspections)')}
+        added = False
+        for name in ('hold_id', 'face', 'created_at'):
+            if name not in columns:
+                db.execute(f'ALTER TABLE inspections ADD COLUMN {name} TEXT')
+                added = True
+        if added:
+            for identifier, record in db.execute('SELECT id, record FROM inspections').fetchall():
+                data = json.loads(record)
+                db.execute('UPDATE inspections SET hold_id=?, face=?, created_at=? WHERE id=?',
+                           (data.get('hold_id'), data.get('face'), data.get('created_at'), identifier))
+        db.execute('CREATE INDEX IF NOT EXISTS inspections_owner_hold ON inspections(username, hold_id)')
+        db.commit()
 
     def connect(self):
         return sqlite3.connect(self.db, timeout=15)
@@ -87,6 +111,27 @@ class AuthStore:
             row = db.execute('SELECT username FROM sessions WHERE token_hash=? AND expires>?', (self.digest(token), time.time())).fetchone()
             return row[0] if row else None
 
+    def role(self, username):
+        with self.connect() as db:
+            row = db.execute('SELECT role FROM users WHERE username=?', (username,)).fetchone()
+            return row[0] if row else ''
+
+    def add_user(self, username, role='inspector'):
+        """Create a user with a random password stored in a private 0600 file (never printed)."""
+        if role not in ROLES:
+            raise ValueError('role must be one of ' + ', '.join(ROLES))
+        if not username or len(username) > 100 or not all(c.isalnum() or c in '._-' for c in username):
+            raise ValueError('username: 1-100 letters, digits, dot, dash or underscore')
+        password = secrets.token_urlsafe(18)
+        salt = secrets.token_hex(16)
+        with self.connect() as db:
+            db.execute('INSERT INTO users(username,salt,password_hash,role) VALUES(?,?,?,?)',
+                       (username, salt, password_hash(password, salt), role))
+        credential = self.directory / f'LOGIN_{username}.txt'
+        with open(credential, 'w', opener=lambda path, flags: os.open(path, flags, 0o600)) as out:
+            out.write(f'username: {username}\npassword: {password}\nrole: {role}\n')
+        return credential
+
     def logout(self, token):
         with self.connect() as db:
             db.execute('DELETE FROM sessions WHERE token_hash=?', (self.digest(token or ''),))
@@ -105,11 +150,18 @@ class AuthStore:
             db.execute('DELETE FROM sessions WHERE username=?', (username,))
             token = secrets.token_urlsafe(32)
             db.execute('INSERT INTO sessions VALUES(?,?,?)', (self.digest(token), username, time.time() + SESSION_SECONDS))
-            return token
+        # The bootstrap password is no longer valid; remove its plain-text copy.
+        for name in ('ADMIN_LOGIN.txt', f'LOGIN_{username}.txt'):
+            path = self.directory / name
+            if path.exists() and (name != 'ADMIN_LOGIN.txt' or username == 'admin'):
+                path.unlink()
+        return token
 
     def save(self, username, record, image):
         with self.connect() as db:
-            db.execute('INSERT INTO inspections VALUES(?,?,?,?)', (record['id'], username, json.dumps(record, ensure_ascii=False), image))
+            db.execute('INSERT INTO inspections(id,username,record,image,hold_id,face,created_at) VALUES(?,?,?,?,?,?,?)',
+                       (record['id'], username, json.dumps(record, ensure_ascii=False), image,
+                        record.get('hold_id'), record.get('face'), record.get('created_at')))
 
     def history(self, username):
         with self.connect() as db:
@@ -123,8 +175,16 @@ class AuthStore:
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--init-admin', action='store_true', required=True)
-    parser.parse_args()
-    AuthStore()
-    print('Admin credentials stored privately in .cargo_private/ADMIN_LOGIN.txt (not printed).')
+    parser = argparse.ArgumentParser(description='Quản lý tài khoản')
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--init-admin', action='store_true', help='Tạo tài khoản admin lần đầu')
+    group.add_argument('--add-user', metavar='USERNAME', help='Tạo tài khoản mới')
+    parser.add_argument('--role', choices=ROLES, default='inspector')
+    args = parser.parse_args()
+    store = AuthStore()
+    if args.add_user:
+        path = store.add_user(args.add_user, args.role)
+        print(f'Created {args.role} {args.add_user}; password stored privately in {path.relative_to(path.parent.parent)} (not printed).')
+    else:
+        print('Admin credentials stored privately in .cargo_private/ADMIN_LOGIN.txt (not printed). '
+              'The file is deleted after the first password change.')

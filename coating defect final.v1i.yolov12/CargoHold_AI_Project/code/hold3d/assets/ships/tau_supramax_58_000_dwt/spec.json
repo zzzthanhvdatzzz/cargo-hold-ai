@@ -1,0 +1,114 @@
+{
+  "id": "tau_supramax_58_000_dwt",
+  "name": "Tàu Supramax 58.000 DWT",
+  "vessel_type": "Tàu hàng tổng hợp (Bulk Carrier)",
+  "dwt": 58000,
+  "loa_m": 190.0,
+  "beam_m": 32.2,
+  "depth_m": 18.5,
+  "draft_m": 16.0,
+  "coaming_height_m": 1.57,
+  "colors": {
+    "antifouling": [
+      0.54,
+      0.14,
+      0.1
+    ],
+    "hull_upper": [
+      0.09,
+      0.14,
+      0.22
+    ],
+    "deck": [
+      0.22,
+      0.42,
+      0.3
+    ],
+    "hatch": [
+      0.66,
+      0.2,
+      0.15
+    ],
+    "funnel": [
+      0.12,
+      0.32,
+      0.58
+    ]
+  },
+  "cranes": [
+    {
+      "x": -38.01
+    },
+    {
+      "x": -11.41
+    },
+    {
+      "x": 15.2
+    },
+    {
+      "x": 41.8
+    }
+  ],
+  "holds": [
+    {
+      "hold_id": 1,
+      "name": "Hầm số 1 (Mũi)",
+      "position": "Mũi (Hầm 1)",
+      "x_aft_m": 42.46,
+      "x_fore_m": 67.73,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 22.54,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 5038.3
+    },
+    {
+      "hold_id": 2,
+      "name": "Hầm số 2",
+      "position": "Hầm 2",
+      "x_aft_m": 15.86,
+      "x_fore_m": 41.13,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 27.05,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 6046.4
+    },
+    {
+      "hold_id": 3,
+      "name": "Hầm số 3",
+      "position": "Hầm 3",
+      "x_aft_m": -10.74,
+      "x_fore_m": 14.53,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 27.05,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 6046.4
+    },
+    {
+      "hold_id": 4,
+      "name": "Hầm số 4",
+      "position": "Hầm 4",
+      "x_aft_m": -37.34,
+      "x_fore_m": -12.07,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 27.05,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 6046.4
+    },
+    {
+      "hold_id": 5,
+      "name": "Hầm số 5 (Đuôi)",
+      "position": "Đuôi (Hầm 5)",
+      "x_aft_m": -63.94,
+      "x_fore_m": -38.67,
+      "tank_top_length_m": 22.74,
+      "tank_top_width_m": 24.47,
+      "hatch_length_m": 18.7,
+      "hatch_width_m": 18.03,
+      "volume_m3": 5469.7
+    }
+  ]
+}

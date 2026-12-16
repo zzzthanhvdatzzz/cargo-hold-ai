@@ -279,7 +279,7 @@ def test_zero_detection_rescan_never_auto_cleans_and_manual_event_uses_rescan_im
     locations = browser_json(page, '/api/locations?hold_id=' + h['id'])['locations']
     assert all(l['status'] != 'confirmed_clean' for l in locations), locations
     expect(page.locator('#findingsList')).to_contain_text('Không thấy lại chưa chứng minh sạch')
-    page.locator('#findingsList').get_by_role('button', name='Xem vị trí chưa quan sát lại').click()
+    page.locator(f'#findingsList button[data-location-id="{location_id}"]').click()
     expect(page.locator('#findingDialog')).to_be_visible()
     expect(page.locator('#locationHistory')).to_contain_text('Còn tồn tại')
     page.locator('#treatmentStatus').select_option('confirmed_clean')
@@ -303,7 +303,7 @@ def test_zero_detection_rescan_never_auto_cleans_and_manual_event_uses_rescan_im
     assert card.locator('img.thumbnail').evaluate('async im => {await im.decode(); return im.naturalWidth}') == 100
     # Reopen persisted location history to prove event evidence survives another GET.
     page.locator('[data-tab=home]').click()
-    page.locator('#locationsList .finding-item').first.click()
+    page.locator(f'#locationsList .finding-item[data-location-id="{location_id}"]').click()
     assert urlsplit(page.locator('#locationHistory img[alt="Ảnh xác nhận xử lý"]').get_attribute('src')).path == evidence_url
     assert page.locator('#locationHistory img[alt="Ảnh xác nhận xử lý"]').evaluate(
         'async im => {await im.decode(); return im.naturalHeight}') == 80

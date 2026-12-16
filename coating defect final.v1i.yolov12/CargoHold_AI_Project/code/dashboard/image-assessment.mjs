@@ -1,5 +1,20 @@
 // Per-image decision support, not a physical damage or safety measurement.
+// Records saved by the current server carry a cleanliness assessment computed from
+// segmentation masks (server-side, cleanliness.py). Older records fall back to box rules.
+const VERDICTS={pass:'Chưa thấy yếu tố không đạt',attention:'Cần xác nhận',fail:'Chưa đạt'};
+export function fromServer(a){
+  const groups=a.groups&&typeof a.groups==='object'?a.groups:{};
+  const counted=k=>Number(groups[k]?.counted)||0;
+  const cleaning=counted('contamination')+counted('moisture')+counted('loose_coating');
+  return {version:a.version,verdict:a.verdict,coveragePct:Number.isFinite(a.dirty_coverage_pct)?a.dirty_coverage_pct:null,
+    needsCleaning:a.verdict==='fail'?true:a.verdict==='pass'?false:null,needsSurfaceTreatment:counted('loose_coating')+counted('rust')+counted('coating_defect')>0,
+    cleaningCount:cleaning,treatmentCount:counted('rust')+counted('coating_defect'),unknownCount:counted('unknown'),
+    decision:a.verdict_label||VERDICTS[a.verdict]||'Chưa đánh giá',note:(a.actions||[]).join(' ')||'Không có việc cần làm theo phát hiện của AI.',
+    groups,target:a.target||'Grain clean',rustGrade:a.rust_grade_estimate,coatingCondition:a.coating_condition_estimate,
+    rustPct:a.rust_pct,breakdownPct:a.coating_breakdown_pct,areaM2:a.area_m2||null,basis:a.basis||''};
+}
 export function assessImage(record){
+  if(record?.assessment&&typeof record.assessment==='object'&&record.assessment.verdict)return fromServer(record.assessment);
   const ds=Array.isArray(record.detections)?record.detections:[];
   const cleaningTypes=new Set(['oil_marks','water_marks','wet_area_water','stain','dirt','oil','dust']);
   const treatmentTypes=new Set(['surface_rust','rust','paint_peeling','paint_flaking','paint_blistering','paint_crack','paint_sagging','paint_orange_peel','paint_scratches','paint_damage','paint_pinholes','paint_solvent_pop','paint_dust_nibs','paint_fisheye','orange_peel','wrinkle','bittiness','running','bubble','crack','peeling','blistering']);

@@ -151,3 +151,16 @@ body{background:white}
 .kpi,.history-card{break-inside:avoid}
 }
 
+.image-summary.verdict-fail{background:#fde8e6;border-color:#d9827a}
+.image-summary.verdict-attention{background:#fff4d6;border-color:#d6b04a}
+.image-summary.verdict-pass{background:#e6f4ea;border-color:#86bf98}
+.image-summary .group-list{margin:6px 0;padding-left:18px;font-size:12px}
+.image-summary .group-list li{margin:2px 0}
+.finding-item.minor{opacity:.7}
+.drop-zone{display:flex;flex-direction:column;gap:6px;padding:18px;border:2px dashed #7aa3b8;border-radius:8px;background:#f5fafc;text-align:center;cursor:pointer}
+.drop-zone.dragover{border-color:#163447;background:#e3f2f8}
+.drop-zone input[type=file]{margin:0 auto}
+.ai-box{background:#eef6fa;border:1px solid #b5d3e3;border-radius:8px;padding:12px;margin-bottom:10px}
+.ai-box .heading{margin-bottom:6px}
+#manualShipDetails{margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+#manualShipDetails summary{cursor:pointer;font-weight:600;margin-bottom:6px}

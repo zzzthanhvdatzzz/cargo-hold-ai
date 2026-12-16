@@ -12,4 +12,11 @@ a=assessImage(rec([d([0,0,50,50],'unknown')]));assert.equal(a.needsCleaning,null
 assert.equal(assessImage(rec([d(null)])).coveragePct,null);
 assert.equal(assessImage(rec([d([0,0,20,20])],{width:0})).coveragePct,null);
 assert.equal(assessImage(rec([d([0,0,20,20]),d([0,0,0,0])])).coveragePct,null);
+const server={verdict:'fail',verdict_label:'CHƯA ĐẠT',dirty_coverage_pct:2.5,actions:['Vệ sinh lại.'],rust_grade_estimate:'Ri 2',coating_condition_estimate:'GOOD',
+  groups:{contamination:{counted:2},moisture:{counted:0},loose_coating:{counted:0},rust:{counted:1},coating_defect:{counted:0},unknown:{counted:0}}};
+a=assessImage(rec([d([0,0,50,50])],{assessment:server}));
+assert.equal(a.coveragePct,2.5);assert.equal(a.needsCleaning,true);assert.equal(a.cleaningCount,2);assert.equal(a.verdict,'fail');assert.equal(a.rustGrade,'Ri 2');
+a=assessImage(rec([],{assessment:{...server,verdict:'pass',verdict_label:'',actions:[]}}));assert.equal(a.needsCleaning,false);assert.ok(a.decision.length>0);
+a=assessImage(rec([],{assessment:{...server,verdict:'attention'}}));assert.equal(a.needsCleaning,null);
+console.log('PASS: server cleanliness assessment preferred when present');
 console.log('PASS: overlap union, duplicates, bounds, clean image, treatment-only, unknown class, invalid geometry');

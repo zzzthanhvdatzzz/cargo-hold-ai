@@ -1,0 +1,112 @@
+{
+  "id": "coaster_bulk_carrier",
+  "name": "coaster bulk carrier",
+  "vessel_type": "Tàu hàng rời",
+  "model_file": "model.glb",
+  "x_range": [
+    -54.5,
+    54.5
+  ],
+  "cutaway_zone": {
+    "x_min": -36.75,
+    "x_max": 36.75,
+    "y_min": -4.5,
+    "z_cut": 0.2
+  },
+  "cameras": {
+    "overview": {
+      "pos": [
+        78.75,
+        55.88,
+        89.25
+      ],
+      "target": [
+        0.0,
+        8.62,
+        0.0
+      ]
+    },
+    "bow": {
+      "pos": [
+        94.5,
+        29.62,
+        36.75
+      ],
+      "target": [
+        26.25,
+        8.62,
+        0.0
+      ]
+    },
+    "top": {
+      "pos": [
+        0.0,
+        137.25,
+        15.75
+      ],
+      "target": [
+        0.0,
+        8.62,
+        0.0
+      ]
+    },
+    "port": {
+      "pos": [
+        78.75,
+        50.62,
+        -89.25
+      ],
+      "target": [
+        0.0,
+        8.62,
+        0.0
+      ]
+    }
+  },
+  "vessel": {
+    "name": "coaster bulk carrier",
+    "loa_m": 105.0,
+    "beam_m": 16.0,
+    "depth_m": 26.25,
+    "cutaway_meshes": [],
+    "hatch_cover_meshes": []
+  },
+  "holds": [
+    {
+      "hold_id": 1,
+      "node_name": "Cargo_Hold_1",
+      "name": "Hầm số 1",
+      "x_aft_m": 13.15,
+      "x_fore_m": 30.84,
+      "tank_top_length_m": 17.69,
+      "tank_top_width_m": 11.4,
+      "height_m": 2.1,
+      "volume_m3": 423.5,
+      "inspectable_surfaces": []
+    },
+    {
+      "hold_id": 2,
+      "node_name": "Cargo_Hold_2",
+      "name": "Hầm số 2",
+      "x_aft_m": -6.84,
+      "x_fore_m": 10.85,
+      "tank_top_length_m": 17.69,
+      "tank_top_width_m": 12.4,
+      "height_m": 2.1,
+      "volume_m3": 460.6,
+      "inspectable_surfaces": []
+    },
+    {
+      "hold_id": 3,
+      "node_name": "Cargo_Hold_3",
+      "name": "Hầm số 3",
+      "x_aft_m": -26.84,
+      "x_fore_m": -9.15,
+      "tank_top_length_m": 17.69,
+      "tank_top_width_m": 12.4,
+      "height_m": 2.1,
+      "volume_m3": 460.6,
+      "inspectable_surfaces": []
+    }
+  ]
+}

@@ -8,6 +8,7 @@ __pycache__/
 .cargo_private/
 .env
 .env.*
+!.env.example
 *.sqlite*
 *.db
 

@@ -35,12 +35,7 @@ class DashboardTests(unittest.TestCase):
             self.assertIn(message, viewer)
 
     def test_original_background_and_location_ui(self):
-        import base64
-        legacy = (CODE.parents[1] / 'index.html').read_text()
-        section = legacy[legacy.index('<div class="ocean-background"'):]
-        embedded = re.search(r'src="data:image/jpeg;base64,([^"]+)"', section)
-        self.assertIsNotNone(embedded)
-        self.assertEqual(base64.b64decode(embedded[1]), (CODE / 'dashboard/ocean-background.jpg').read_bytes())
+        # The legacy single-file index.html was removed; only the served dashboard is checked.
         html = (CODE / 'dashboard/index.html').read_text()
         self.assertNotIn('class="hero"', html)
         for name in ('openModel', 'modelDialog', 'modelError', 'detailViewer', 'locationMap', 'vesselSelect', 'holdSelect', 'calibrationCanvas', 'saveTreatment', 'filterStart', 'filterEnd'):

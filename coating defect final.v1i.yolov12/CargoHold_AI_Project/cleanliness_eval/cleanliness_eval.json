@@ -1,0 +1,4159 @@
+{
+  "created_at": "2026-12-16T01:45:38.752342+00:00",
+  "model": "/Users/apple/Documents/Computer Vision/NCKH/coating defect final.v1i.yolov12/CargoHold_AI_Project/best.pt",
+  "data": "/Users/apple/Documents/Computer Vision/NCKH/coating defect final.v1i.yolov12/data.yaml",
+  "split": "test",
+  "images": 149,
+  "target_recall": 0.8,
+  "min_area_pct": 0.02,
+  "map": {
+    "skipped": "Tên lớp của dữ liệu khác mô hình; chỉ đánh giá mức ảnh theo nhóm vệ sinh."
+  },
+  "chosen_thresholds": {
+    "contamination": {
+      "threshold": 0.05,
+      "reason": "không ngưỡng nào đạt recall 0.8; chọn F1 cao nhất",
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      }
+    },
+    "moisture": {
+      "threshold": null,
+      "reason": "không có ảnh chứa nhóm này trong tập đánh giá"
+    },
+    "loose_coating": {
+      "threshold": 0.15,
+      "reason": "không ngưỡng nào đạt recall 0.8; chọn F1 cao nhất",
+      "metrics": {
+        "tp": 8,
+        "fp": 16,
+        "fn": 7,
+        "tn": 118,
+        "support": 15,
+        "precision": 0.3333333333333333,
+        "recall": 0.5333333333333333,
+        "f1": 0.4102564102564102,
+        "specificity": 0.8805970149253731
+      }
+    },
+    "rust": {
+      "threshold": 0.1,
+      "reason": "ngưỡng cao nhất còn đạt recall ≥ 0.8",
+      "metrics": {
+        "tp": 32,
+        "fp": 39,
+        "fn": 4,
+        "tn": 74,
+        "support": 36,
+        "precision": 0.4507042253521127,
+        "recall": 0.8888888888888888,
+        "f1": 0.5981308411214953,
+        "specificity": 0.6548672566371682
+      }
+    },
+    "coating_defect": {
+      "threshold": 0.05,
+      "reason": "không ngưỡng nào đạt recall 0.8; chọn F1 cao nhất",
+      "metrics": {
+        "tp": 35,
+        "fp": 14,
+        "fn": 36,
+        "tn": 64,
+        "support": 71,
+        "precision": 0.7142857142857143,
+        "recall": 0.49295774647887325,
+        "f1": 0.5833333333333334,
+        "specificity": 0.8205128205128205
+      }
+    },
+    "verdict_fail": {
+      "threshold": 0.15,
+      "reason": "không ngưỡng nào đạt recall 0.8; chọn F1 cao nhất",
+      "metrics": {
+        "tp": 9,
+        "fp": 17,
+        "fn": 16,
+        "tn": 107,
+        "support": 25,
+        "precision": 0.34615384615384615,
+        "recall": 0.36,
+        "f1": 0.35294117647058826,
+        "specificity": 0.8629032258064516
+      }
+    }
+  },
+  "sweep": {
+    "contamination": {
+      "0.05": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.1": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.15": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.25": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.3": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.35": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.4": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.5": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.6": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.7": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "tn": 139,
+        "support": 10,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      }
+    },
+    "moisture": {
+      "0.05": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "tn": 147,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9865771812080537
+      },
+      "0.1": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "tn": 147,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9865771812080537
+      },
+      "0.15": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "tn": 147,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9865771812080537
+      },
+      "0.2": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 148,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9932885906040269
+      },
+      "0.25": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 148,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9932885906040269
+      },
+      "0.3": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 148,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9932885906040269
+      },
+      "0.35": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 148,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9932885906040269
+      },
+      "0.4": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 148,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9932885906040269
+      },
+      "0.5": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 148,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9932885906040269
+      },
+      "0.6": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 148,
+        "support": 0,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "specificity": 0.9932885906040269
+      },
+      "0.7": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 149,
+        "support": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "specificity": 1.0
+      }
+    },
+    "loose_coating": {
+      "0.05": {
+        "tp": 9,
+        "fp": 30,
+        "fn": 6,
+        "tn": 104,
+        "support": 15,
+        "precision": 0.23076923076923078,
+        "recall": 0.6,
+        "f1": 0.33333333333333337,
+        "specificity": 0.7761194029850746
+      },
+      "0.1": {
+        "tp": 8,
+        "fp": 23,
+        "fn": 7,
+        "tn": 111,
+        "support": 15,
+        "precision": 0.25806451612903225,
+        "recall": 0.5333333333333333,
+        "f1": 0.34782608695652173,
+        "specificity": 0.8283582089552238
+      },
+      "0.15": {
+        "tp": 8,
+        "fp": 16,
+        "fn": 7,
+        "tn": 118,
+        "support": 15,
+        "precision": 0.3333333333333333,
+        "recall": 0.5333333333333333,
+        "f1": 0.4102564102564102,
+        "specificity": 0.8805970149253731
+      },
+      "0.2": {
+        "tp": 6,
+        "fp": 12,
+        "fn": 9,
+        "tn": 122,
+        "support": 15,
+        "precision": 0.3333333333333333,
+        "recall": 0.4,
+        "f1": 0.3636363636363636,
+        "specificity": 0.9104477611940298
+      },
+      "0.25": {
+        "tp": 5,
+        "fp": 10,
+        "fn": 10,
+        "tn": 124,
+        "support": 15,
+        "precision": 0.3333333333333333,
+        "recall": 0.3333333333333333,
+        "f1": 0.3333333333333333,
+        "specificity": 0.9253731343283582
+      },
+      "0.3": {
+        "tp": 3,
+        "fp": 8,
+        "fn": 12,
+        "tn": 126,
+        "support": 15,
+        "precision": 0.2727272727272727,
+        "recall": 0.2,
+        "f1": 0.23076923076923075,
+        "specificity": 0.9402985074626866
+      },
+      "0.35": {
+        "tp": 2,
+        "fp": 5,
+        "fn": 13,
+        "tn": 129,
+        "support": 15,
+        "precision": 0.2857142857142857,
+        "recall": 0.13333333333333333,
+        "f1": 0.18181818181818182,
+        "specificity": 0.9626865671641791
+      },
+      "0.4": {
+        "tp": 2,
+        "fp": 3,
+        "fn": 13,
+        "tn": 131,
+        "support": 15,
+        "precision": 0.4,
+        "recall": 0.13333333333333333,
+        "f1": 0.2,
+        "specificity": 0.9776119402985075
+      },
+      "0.5": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 13,
+        "tn": 134,
+        "support": 15,
+        "precision": 1.0,
+        "recall": 0.13333333333333333,
+        "f1": 0.23529411764705882,
+        "specificity": 1.0
+      },
+      "0.6": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 15,
+        "tn": 134,
+        "support": 15,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      },
+      "0.7": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 15,
+        "tn": 134,
+        "support": 15,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      }
+    },
+    "rust": {
+      "0.05": {
+        "tp": 33,
+        "fp": 53,
+        "fn": 3,
+        "tn": 60,
+        "support": 36,
+        "precision": 0.38372093023255816,
+        "recall": 0.9166666666666666,
+        "f1": 0.540983606557377,
+        "specificity": 0.5309734513274337
+      },
+      "0.1": {
+        "tp": 32,
+        "fp": 39,
+        "fn": 4,
+        "tn": 74,
+        "support": 36,
+        "precision": 0.4507042253521127,
+        "recall": 0.8888888888888888,
+        "f1": 0.5981308411214953,
+        "specificity": 0.6548672566371682
+      },
+      "0.15": {
+        "tp": 28,
+        "fp": 30,
+        "fn": 8,
+        "tn": 83,
+        "support": 36,
+        "precision": 0.4827586206896552,
+        "recall": 0.7777777777777778,
+        "f1": 0.5957446808510638,
+        "specificity": 0.7345132743362832
+      },
+      "0.2": {
+        "tp": 24,
+        "fp": 25,
+        "fn": 12,
+        "tn": 88,
+        "support": 36,
+        "precision": 0.4897959183673469,
+        "recall": 0.6666666666666666,
+        "f1": 0.5647058823529412,
+        "specificity": 0.7787610619469026
+      },
+      "0.25": {
+        "tp": 20,
+        "fp": 25,
+        "fn": 16,
+        "tn": 88,
+        "support": 36,
+        "precision": 0.4444444444444444,
+        "recall": 0.5555555555555556,
+        "f1": 0.49382716049382713,
+        "specificity": 0.7787610619469026
+      },
+      "0.3": {
+        "tp": 18,
+        "fp": 17,
+        "fn": 18,
+        "tn": 96,
+        "support": 36,
+        "precision": 0.5142857142857142,
+        "recall": 0.5,
+        "f1": 0.5070422535211268,
+        "specificity": 0.8495575221238938
+      },
+      "0.35": {
+        "tp": 16,
+        "fp": 12,
+        "fn": 20,
+        "tn": 101,
+        "support": 36,
+        "precision": 0.5714285714285714,
+        "recall": 0.4444444444444444,
+        "f1": 0.5,
+        "specificity": 0.8938053097345132
+      },
+      "0.4": {
+        "tp": 16,
+        "fp": 10,
+        "fn": 20,
+        "tn": 103,
+        "support": 36,
+        "precision": 0.6153846153846154,
+        "recall": 0.4444444444444444,
+        "f1": 0.5161290322580646,
+        "specificity": 0.911504424778761
+      },
+      "0.5": {
+        "tp": 9,
+        "fp": 5,
+        "fn": 27,
+        "tn": 108,
+        "support": 36,
+        "precision": 0.6428571428571429,
+        "recall": 0.25,
+        "f1": 0.36,
+        "specificity": 0.9557522123893806
+      },
+      "0.6": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 30,
+        "tn": 110,
+        "support": 36,
+        "precision": 0.6666666666666666,
+        "recall": 0.16666666666666666,
+        "f1": 0.26666666666666666,
+        "specificity": 0.9734513274336283
+      },
+      "0.7": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 32,
+        "tn": 113,
+        "support": 36,
+        "precision": 1.0,
+        "recall": 0.1111111111111111,
+        "f1": 0.19999999999999998,
+        "specificity": 1.0
+      }
+    },
+    "coating_defect": {
+      "0.05": {
+        "tp": 35,
+        "fp": 14,
+        "fn": 36,
+        "tn": 64,
+        "support": 71,
+        "precision": 0.7142857142857143,
+        "recall": 0.49295774647887325,
+        "f1": 0.5833333333333334,
+        "specificity": 0.8205128205128205
+      },
+      "0.1": {
+        "tp": 24,
+        "fp": 10,
+        "fn": 47,
+        "tn": 68,
+        "support": 71,
+        "precision": 0.7058823529411765,
+        "recall": 0.3380281690140845,
+        "f1": 0.45714285714285713,
+        "specificity": 0.8717948717948718
+      },
+      "0.15": {
+        "tp": 18,
+        "fp": 7,
+        "fn": 53,
+        "tn": 71,
+        "support": 71,
+        "precision": 0.72,
+        "recall": 0.2535211267605634,
+        "f1": 0.375,
+        "specificity": 0.9102564102564102
+      },
+      "0.2": {
+        "tp": 14,
+        "fp": 6,
+        "fn": 57,
+        "tn": 72,
+        "support": 71,
+        "precision": 0.7,
+        "recall": 0.19718309859154928,
+        "f1": 0.3076923076923077,
+        "specificity": 0.9230769230769231
+      },
+      "0.25": {
+        "tp": 11,
+        "fp": 5,
+        "fn": 60,
+        "tn": 73,
+        "support": 71,
+        "precision": 0.6875,
+        "recall": 0.15492957746478872,
+        "f1": 0.2528735632183908,
+        "specificity": 0.9358974358974359
+      },
+      "0.3": {
+        "tp": 10,
+        "fp": 3,
+        "fn": 61,
+        "tn": 75,
+        "support": 71,
+        "precision": 0.7692307692307693,
+        "recall": 0.14084507042253522,
+        "f1": 0.2380952380952381,
+        "specificity": 0.9615384615384616
+      },
+      "0.35": {
+        "tp": 9,
+        "fp": 3,
+        "fn": 62,
+        "tn": 75,
+        "support": 71,
+        "precision": 0.75,
+        "recall": 0.1267605633802817,
+        "f1": 0.21686746987951805,
+        "specificity": 0.9615384615384616
+      },
+      "0.4": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 65,
+        "tn": 75,
+        "support": 71,
+        "precision": 0.6666666666666666,
+        "recall": 0.08450704225352113,
+        "f1": 0.15,
+        "specificity": 0.9615384615384616
+      },
+      "0.5": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 68,
+        "tn": 75,
+        "support": 71,
+        "precision": 0.5,
+        "recall": 0.04225352112676056,
+        "f1": 0.07792207792207793,
+        "specificity": 0.9615384615384616
+      },
+      "0.6": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 71,
+        "tn": 76,
+        "support": 71,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "specificity": 0.9743589743589743
+      },
+      "0.7": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 71,
+        "tn": 77,
+        "support": 71,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "specificity": 0.9871794871794872
+      }
+    },
+    "verdict_fail": {
+      "0.05": {
+        "tp": 10,
+        "fp": 31,
+        "fn": 15,
+        "tn": 93,
+        "support": 25,
+        "precision": 0.24390243902439024,
+        "recall": 0.4,
+        "f1": 0.30303030303030304,
+        "specificity": 0.75
+      },
+      "0.1": {
+        "tp": 9,
+        "fp": 24,
+        "fn": 16,
+        "tn": 100,
+        "support": 25,
+        "precision": 0.2727272727272727,
+        "recall": 0.36,
+        "f1": 0.3103448275862069,
+        "specificity": 0.8064516129032258
+      },
+      "0.15": {
+        "tp": 9,
+        "fp": 17,
+        "fn": 16,
+        "tn": 107,
+        "support": 25,
+        "precision": 0.34615384615384615,
+        "recall": 0.36,
+        "f1": 0.35294117647058826,
+        "specificity": 0.8629032258064516
+      },
+      "0.2": {
+        "tp": 6,
+        "fp": 13,
+        "fn": 19,
+        "tn": 111,
+        "support": 25,
+        "precision": 0.3157894736842105,
+        "recall": 0.24,
+        "f1": 0.2727272727272727,
+        "specificity": 0.8951612903225806
+      },
+      "0.25": {
+        "tp": 5,
+        "fp": 11,
+        "fn": 20,
+        "tn": 113,
+        "support": 25,
+        "precision": 0.3125,
+        "recall": 0.2,
+        "f1": 0.24390243902439027,
+        "specificity": 0.9112903225806451
+      },
+      "0.3": {
+        "tp": 3,
+        "fp": 9,
+        "fn": 22,
+        "tn": 115,
+        "support": 25,
+        "precision": 0.25,
+        "recall": 0.12,
+        "f1": 0.16216216216216217,
+        "specificity": 0.9274193548387096
+      },
+      "0.35": {
+        "tp": 2,
+        "fp": 6,
+        "fn": 23,
+        "tn": 118,
+        "support": 25,
+        "precision": 0.25,
+        "recall": 0.08,
+        "f1": 0.12121212121212122,
+        "specificity": 0.9516129032258065
+      },
+      "0.4": {
+        "tp": 2,
+        "fp": 4,
+        "fn": 23,
+        "tn": 120,
+        "support": 25,
+        "precision": 0.3333333333333333,
+        "recall": 0.08,
+        "f1": 0.12903225806451613,
+        "specificity": 0.967741935483871
+      },
+      "0.5": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 23,
+        "tn": 123,
+        "support": 25,
+        "precision": 0.6666666666666666,
+        "recall": 0.08,
+        "f1": 0.14285714285714285,
+        "specificity": 0.9919354838709677
+      },
+      "0.6": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 25,
+        "tn": 123,
+        "support": 25,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "specificity": 0.9919354838709677
+      },
+      "0.7": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 25,
+        "tn": 124,
+        "support": 25,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "specificity": 1.0
+      }
+    }
+  },
+  "per_image": [
+    {
+      "image": "Dirty_124_jpg.rf.a414ac19e2a08dd49bb52b57923be988.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.05353070795536041,
+          "area_pct": 23.479996615845145
+        }
+      ]
+    },
+    {
+      "image": "Dirty_141_jpg.rf.617e7c6b68bfa8ed0e222288cf72ae65.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.12777702510356903,
+          "area_pct": 20.993000709020507
+        },
+        {
+          "group": "rust",
+          "conf": 0.12450788170099258,
+          "area_pct": 90.95246702458539
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_101_jpg.rf.e6eaaed32b951904d94c9741d36f1307.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.05207538977265358,
+          "area_pct": 23.962032007911624
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_111_jpg.rf.c7ef920fe95082b138bc0fe8a6b25a68.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.3289628028869629,
+          "area_pct": 12.228515625
+        },
+        {
+          "group": "rust",
+          "conf": 0.07319112122058868,
+          "area_pct": 37.409993489583336
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_12_jpg.rf.f77b5ede65c4ae3f65165a4c54524cc4.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.26033806800842285,
+          "area_pct": 9.221186052412676
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.12492761015892029,
+          "area_pct": 1.7580558562419824
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.1182146742939949,
+          "area_pct": 4.872662075877895
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.07427022606134415,
+          "area_pct": 0.6366943466592823
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_14_jpg.rf.b722e0f99726b4f25d96788fdc5ea4ff.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.30367350578308105,
+          "area_pct": 98.58624609036254
+        },
+        {
+          "group": "rust",
+          "conf": 0.2585592567920685,
+          "area_pct": 2.3251565591740113
+        },
+        {
+          "group": "rust",
+          "conf": 0.11019986122846603,
+          "area_pct": 38.124997115568696
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_18_jpg.rf.44eb7add3ec62b7bffebb1ca944fb674.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.1932472437620163,
+          "area_pct": 10.367953039736284
+        },
+        {
+          "group": "rust",
+          "conf": 0.1632758527994156,
+          "area_pct": 97.6099281625803
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.09565272927284241,
+          "area_pct": 10.823329266785198
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_19_jpg.rf.204c08245fa9f899f11146affcadcd69.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.07560884952545166,
+          "area_pct": 17.767903645833332
+        },
+        {
+          "group": "rust",
+          "conf": 0.06213036924600601,
+          "area_pct": 58.18994140625
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_22_jpg.rf.fc700a805143ab1a6a42ba5203809e5f.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.6323625445365906,
+          "area_pct": 24.469757033398484
+        },
+        {
+          "group": "rust",
+          "conf": 0.13146835565567017,
+          "area_pct": 64.31921537872651
+        },
+        {
+          "group": "rust",
+          "conf": 0.09130030125379562,
+          "area_pct": 5.817783268008577
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_30_jpg.rf.b67aed108c2903e0972a728da9c7650a.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.4434080421924591,
+          "area_pct": 4.369140625
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.07762917876243591,
+          "area_pct": 12.611165364583334
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_37_jpg.rf.076a3fc09f452b8a2e258d7fb156b116.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.3069186210632324,
+          "area_pct": 22.72688695380739
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.28692418336868286,
+          "area_pct": 22.821938917254588
+        },
+        {
+          "group": "rust",
+          "conf": 0.05226077139377594,
+          "area_pct": 6.122233164747846
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_43_jpg.rf.5544269f84c8bdbd750a09000bcbf1d6.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.7561731338500977,
+          "area_pct": 20.950222435950398
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_46_jpg.rf.747b3241061d722c94166626c96cb5f3.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.48173806071281433,
+          "area_pct": 11.737630208333334
+        },
+        {
+          "group": "rust",
+          "conf": 0.3556440770626068,
+          "area_pct": 18.950032552083332
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.13254570960998535,
+          "area_pct": 24.11328125
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.07761666178703308,
+          "area_pct": 12.674153645833334
+        },
+        {
+          "group": "rust",
+          "conf": 0.07312308996915817,
+          "area_pct": 67.7392578125
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.06480129063129425,
+          "area_pct": 9.686686197916666
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_4_jpg.rf.c885bc04da353d45b6e8083025ffa2a0.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.5069057941436768,
+          "area_pct": 12.50649892073495
+        },
+        {
+          "group": "rust",
+          "conf": 0.09693527221679688,
+          "area_pct": 0.9813532930283698
+        },
+        {
+          "group": "rust",
+          "conf": 0.05753359943628311,
+          "area_pct": 0.38266654594707444
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_51_jpg.rf.70327d29ed122c6940672878d2b84b21.jpg",
+      "gt": [],
+      "pred": []
+    },
+    {
+      "image": "Peel-of-Coating_54_jpg.rf.9c40883d5d77b4da54f87bbfd7dd249a.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "moisture",
+          "conf": 0.6655570864677429,
+          "area_pct": 11.087740194747981
+        },
+        {
+          "group": "rust",
+          "conf": 0.1491459608078003,
+          "area_pct": 80.60897728188932
+        },
+        {
+          "group": "rust",
+          "conf": 0.07302780449390411,
+          "area_pct": 11.124465015485809
+        },
+        {
+          "group": "rust",
+          "conf": 0.05766098201274872,
+          "area_pct": 38.70659829986522
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_55_jpg.rf.d552ec5f4a37844b787ee76f5afa3287.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.25843536853790283,
+          "area_pct": 13.828776562270496
+        },
+        {
+          "group": "rust",
+          "conf": 0.1389336884021759,
+          "area_pct": 10.065591899526137
+        },
+        {
+          "group": "rust",
+          "conf": 0.08167977631092072,
+          "area_pct": 27.098794410366676
+        },
+        {
+          "group": "rust",
+          "conf": 0.05066811293363571,
+          "area_pct": 5.609863182575632
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_58_jpg.rf.d2bae764d4ac746ec4f53e01a542c616.jpg",
+      "gt": [],
+      "pred": []
+    },
+    {
+      "image": "Peel-of-Coating_63_jpg.rf.d9272967d2b58aa91145938782baf790.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.530433714389801,
+          "area_pct": 19.246094751965295
+        },
+        {
+          "group": "rust",
+          "conf": 0.1029285341501236,
+          "area_pct": 19.68066151593005
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.09744805097579956,
+          "area_pct": 7.078124940762997
+        },
+        {
+          "group": "rust",
+          "conf": 0.08076916635036469,
+          "area_pct": 15.148922818818491
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.07343314588069916,
+          "area_pct": 46.72704993629082
+        },
+        {
+          "group": "rust",
+          "conf": 0.05900764465332031,
+          "area_pct": 17.812987713423308
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_65_jpg.rf.485a7627583383ece81ba0ecdb3c6177.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.3944402039051056,
+          "area_pct": 37.65868958539494
+        },
+        {
+          "group": "rust",
+          "conf": 0.2898537516593933,
+          "area_pct": 33.40201858373766
+        },
+        {
+          "group": "rust",
+          "conf": 0.1824810653924942,
+          "area_pct": 12.086425022269863
+        },
+        {
+          "group": "rust",
+          "conf": 0.09587344527244568,
+          "area_pct": 15.453614723988068
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_67_jpg.rf.989b43df5570247d0e47f2a7c86db4d4.jpg",
+      "gt": [],
+      "pred": []
+    },
+    {
+      "image": "Peel-of-Coating_7_jpg.rf.5068b9950365ba52de2fa8d097886f6a.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.34461334347724915,
+          "area_pct": 5.512135864080651
+        },
+        {
+          "group": "rust",
+          "conf": 0.1965378075838089,
+          "area_pct": 5.548994170019967
+        },
+        {
+          "group": "rust",
+          "conf": 0.170561745762825,
+          "area_pct": 1.8671709248942387
+        },
+        {
+          "group": "rust",
+          "conf": 0.1275683492422104,
+          "area_pct": 3.2355817530879443
+        },
+        {
+          "group": "rust",
+          "conf": 0.09304392337799072,
+          "area_pct": 23.81556487221251
+        },
+        {
+          "group": "rust",
+          "conf": 0.08365244418382645,
+          "area_pct": 0.9257566058174713
+        },
+        {
+          "group": "rust",
+          "conf": 0.05278509482741356,
+          "area_pct": 3.9214171119571075
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_80_jpg.rf.e492fcad2c3bc498f23366b12ad9e547.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.3455136716365814,
+          "area_pct": 18.02880859375
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_95_jpg.rf.a1847ee38fbdeaf4a43b701f416171d6.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.4420580267906189,
+          "area_pct": 22.909912343779443
+        },
+        {
+          "group": "rust",
+          "conf": 0.31536009907722473,
+          "area_pct": 9.11696061518333
+        },
+        {
+          "group": "rust",
+          "conf": 0.18653863668441772,
+          "area_pct": 70.93782138317016
+        },
+        {
+          "group": "rust",
+          "conf": 0.11286061257123947,
+          "area_pct": 3.4274510445910797
+        },
+        {
+          "group": "rust",
+          "conf": 0.11245537549257278,
+          "area_pct": 31.07883681066803
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.06816416233778,
+          "area_pct": 1.279823873276529
+        },
+        {
+          "group": "rust",
+          "conf": 0.055076632648706436,
+          "area_pct": 3.5259989206438047
+        }
+      ]
+    },
+    {
+      "image": "Peel-of-Coating_9_jpg.rf.4284b9ff97bcb3acb30e51e090c32b41.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.17571650445461273,
+          "area_pct": 65.5322265625
+        },
+        {
+          "group": "rust",
+          "conf": 0.10508502274751663,
+          "area_pct": 3.70068359375
+        },
+        {
+          "group": "rust",
+          "conf": 0.09066274762153625,
+          "area_pct": 46.73193359375
+        },
+        {
+          "group": "rust",
+          "conf": 0.0694054514169693,
+          "area_pct": 1.75439453125
+        },
+        {
+          "group": "rust",
+          "conf": 0.06631769239902496,
+          "area_pct": 7.977864583333333
+        },
+        {
+          "group": "rust",
+          "conf": 0.052965495735406876,
+          "area_pct": 1.4205729166666667
+        }
+      ]
+    },
+    {
+      "image": "Rusty_104_jpg.rf.22e6bfaa31d40f72e68f6e17415d4bd6.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.1378765106201172,
+          "area_pct": 91.09375
+        }
+      ]
+    },
+    {
+      "image": "Rusty_10_jpg.rf.21249bb1bf1029cd158823181e3f63ce.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.45113658905029297,
+          "area_pct": 0.9608890111097863
+        },
+        {
+          "group": "rust",
+          "conf": 0.4485763907432556,
+          "area_pct": 13.339397850605254
+        },
+        {
+          "group": "rust",
+          "conf": 0.1995891034603119,
+          "area_pct": 39.400333745176376
+        },
+        {
+          "group": "rust",
+          "conf": 0.1470913290977478,
+          "area_pct": 6.610252491574416
+        },
+        {
+          "group": "rust",
+          "conf": 0.13309510052204132,
+          "area_pct": 10.362525705398417
+        },
+        {
+          "group": "rust",
+          "conf": 0.07631814479827881,
+          "area_pct": 1.1970507308454266
+        },
+        {
+          "group": "rust",
+          "conf": 0.06894811987876892,
+          "area_pct": 7.7027023111894115
+        },
+        {
+          "group": "rust",
+          "conf": 0.06483883410692215,
+          "area_pct": 9.579975654612102
+        }
+      ]
+    },
+    {
+      "image": "Rusty_110_jpg.rf.ea48b00cdef46c2bfc1637a723b2b78a.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.7248950004577637,
+          "area_pct": 6.820427047245044
+        },
+        {
+          "group": "rust",
+          "conf": 0.12401595711708069,
+          "area_pct": 2.937890765616692
+        },
+        {
+          "group": "rust",
+          "conf": 0.07737927883863449,
+          "area_pct": 2.6640462910894005
+        },
+        {
+          "group": "rust",
+          "conf": 0.06910444796085358,
+          "area_pct": 10.287160783024966
+        },
+        {
+          "group": "rust",
+          "conf": 0.059313517063856125,
+          "area_pct": 0.7633844155626447
+        },
+        {
+          "group": "rust",
+          "conf": 0.05782601237297058,
+          "area_pct": 0.4502335719741779
+        },
+        {
+          "group": "rust",
+          "conf": 0.05479378625750542,
+          "area_pct": 1.3594722747802734
+        }
+      ]
+    },
+    {
+      "image": "Rusty_111_jpg.rf.a1dd152f3ac668fbd52b4dc3b61edd97.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.14658769965171814,
+          "area_pct": 1.9552447221896687
+        },
+        {
+          "group": "rust",
+          "conf": 0.11308125406503677,
+          "area_pct": 1.2907758914626377
+        },
+        {
+          "group": "rust",
+          "conf": 0.11228002607822418,
+          "area_pct": 9.786011510085265
+        },
+        {
+          "group": "rust",
+          "conf": 0.10093912482261658,
+          "area_pct": 1.576200243888333
+        },
+        {
+          "group": "rust",
+          "conf": 0.07530511915683746,
+          "area_pct": 99.2184175262113
+        },
+        {
+          "group": "rust",
+          "conf": 0.06306066364049911,
+          "area_pct": 4.069023709853281
+        }
+      ]
+    },
+    {
+      "image": "Rusty_118_jpg.rf.0f23d6a82cecb1cf3b7f503577e5c995.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.4691821038722992,
+          "area_pct": 35.1065488583451
+        },
+        {
+          "group": "rust",
+          "conf": 0.30404528975486755,
+          "area_pct": 77.36811410259763
+        }
+      ]
+    },
+    {
+      "image": "Rusty_122_jpg.rf.d798ceccd8937c38b642fb88ec8dbbc3.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.16561684012413025,
+          "area_pct": 1.7355142271325383
+        },
+        {
+          "group": "rust",
+          "conf": 0.1447184681892395,
+          "area_pct": 77.27473486251532
+        }
+      ]
+    },
+    {
+      "image": "Rusty_12_jpg.rf.aad33b677e861c2b37b0266ba0211ed6.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.7026104927062988,
+          "area_pct": 10.276530324499467
+        },
+        {
+          "group": "rust",
+          "conf": 0.30455100536346436,
+          "area_pct": 3.024739578277715
+        },
+        {
+          "group": "rust",
+          "conf": 0.12293199449777603,
+          "area_pct": 12.424966449760236
+        },
+        {
+          "group": "rust",
+          "conf": 0.10327509790658951,
+          "area_pct": 23.488929265289734
+        },
+        {
+          "group": "rust",
+          "conf": 0.0785137414932251,
+          "area_pct": 3.626952504290877
+        }
+      ]
+    },
+    {
+      "image": "Rusty_131_jpg.rf.97115df2e48f0794f3139dfedc31a9a7.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.22286078333854675,
+          "area_pct": 1.5822353120119235
+        },
+        {
+          "group": "rust",
+          "conf": 0.22058719396591187,
+          "area_pct": 2.305257991446053
+        },
+        {
+          "group": "rust",
+          "conf": 0.20052194595336914,
+          "area_pct": 9.498629488945301
+        },
+        {
+          "group": "rust",
+          "conf": 0.15981659293174744,
+          "area_pct": 0.44232742758128246
+        },
+        {
+          "group": "rust",
+          "conf": 0.11742276698350906,
+          "area_pct": 0.6227165273710432
+        },
+        {
+          "group": "rust",
+          "conf": 0.11480097472667694,
+          "area_pct": 2.3399984814633137
+        },
+        {
+          "group": "rust",
+          "conf": 0.11316677927970886,
+          "area_pct": 1.886580354381331
+        },
+        {
+          "group": "rust",
+          "conf": 0.09341806918382645,
+          "area_pct": 0.409055492193235
+        },
+        {
+          "group": "rust",
+          "conf": 0.08986702561378479,
+          "area_pct": 0.536762969265266
+        },
+        {
+          "group": "rust",
+          "conf": 0.08649694174528122,
+          "area_pct": 20.64815766913961
+        },
+        {
+          "group": "rust",
+          "conf": 0.08106296509504318,
+          "area_pct": 1.6053949186743337
+        },
+        {
+          "group": "rust",
+          "conf": 0.07926324009895325,
+          "area_pct": 0.8195785323838611
+        },
+        {
+          "group": "rust",
+          "conf": 0.06731025129556656,
+          "area_pct": 2.115083538844252
+        },
+        {
+          "group": "rust",
+          "conf": 0.06251343339681625,
+          "area_pct": 0.3017350840793954
+        },
+        {
+          "group": "rust",
+          "conf": 0.061899248510599136,
+          "area_pct": 59.2425579356918
+        },
+        {
+          "group": "rust",
+          "conf": 0.05878465622663498,
+          "area_pct": 2.279814592165032
+        },
+        {
+          "group": "rust",
+          "conf": 0.055883828550577164,
+          "area_pct": 0.6300558920681368
+        }
+      ]
+    },
+    {
+      "image": "Rusty_132_jpg.rf.d10ca50068aa5fc899535a1a0a94cd85.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.7186449766159058,
+          "area_pct": 15.105143602181043
+        },
+        {
+          "group": "rust",
+          "conf": 0.41790586709976196,
+          "area_pct": 3.1718764670745396
+        },
+        {
+          "group": "rust",
+          "conf": 0.20166939496994019,
+          "area_pct": 7.580730206164046
+        },
+        {
+          "group": "rust",
+          "conf": 0.1422087550163269,
+          "area_pct": 16.68815110287444
+        },
+        {
+          "group": "rust",
+          "conf": 0.12716886401176453,
+          "area_pct": 8.32665969407354
+        },
+        {
+          "group": "rust",
+          "conf": 0.12257371842861176,
+          "area_pct": 13.017577299866545
+        },
+        {
+          "group": "rust",
+          "conf": 0.08531393110752106,
+          "area_pct": 0.8668619327093059
+        },
+        {
+          "group": "rust",
+          "conf": 0.07420887798070908,
+          "area_pct": 13.497885189040868
+        },
+        {
+          "group": "rust",
+          "conf": 0.07005716115236282,
+          "area_pct": 4.181640663753715
+        },
+        {
+          "group": "rust",
+          "conf": 0.06905504316091537,
+          "area_pct": 1.1824543574596078
+        },
+        {
+          "group": "rust",
+          "conf": 0.06629878282546997,
+          "area_pct": 0.571940181951201
+        },
+        {
+          "group": "rust",
+          "conf": 0.06011372059583664,
+          "area_pct": 0.5537109815714177
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.0580717995762825,
+          "area_pct": 3.6274411875996924
+        },
+        {
+          "group": "rust",
+          "conf": 0.0535147525370121,
+          "area_pct": 6.377605688019432
+        },
+        {
+          "group": "rust",
+          "conf": 0.05064908415079117,
+          "area_pct": 0.1782226015791061
+        }
+      ]
+    },
+    {
+      "image": "Rusty_139_jpg.rf.1339642c2c5a8c10e598e69bc9708342.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.48581746220588684,
+          "area_pct": 43.38671872249014
+        },
+        {
+          "group": "rust",
+          "conf": 0.4656554162502289,
+          "area_pct": 1.014323122990437
+        },
+        {
+          "group": "rust",
+          "conf": 0.1581849306821823,
+          "area_pct": 0.5485030810038248
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.14492447674274445,
+          "area_pct": 23.02474106580783
+        },
+        {
+          "group": "rust",
+          "conf": 0.11123043298721313,
+          "area_pct": 9.052571535110474
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.11043041199445724,
+          "area_pct": 23.596844301749957
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.07643989473581314,
+          "area_pct": 13.835938927454826
+        }
+      ]
+    },
+    {
+      "image": "Rusty_140_jpg.rf.4b8b140c0080b26a6c9aef0092bfc70d.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.48810967803001404,
+          "area_pct": 49.57120847067184
+        },
+        {
+          "group": "rust",
+          "conf": 0.2472846359014511,
+          "area_pct": 1.6865906278057212
+        },
+        {
+          "group": "rust",
+          "conf": 0.14836707711219788,
+          "area_pct": 2.854891937865308
+        },
+        {
+          "group": "rust",
+          "conf": 0.08164811134338379,
+          "area_pct": 8.928340454778727
+        }
+      ]
+    },
+    {
+      "image": "Rusty_143_jpg.rf.135fc6b080de5529ba52b168ea88905b.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.5809812545776367,
+          "area_pct": 13.139787628100832
+        }
+      ]
+    },
+    {
+      "image": "Rusty_15_jpg.rf.dc51a5cdbbd027a6b3d94fa49da2157e.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.4614797830581665,
+          "area_pct": 60.336267809595924
+        },
+        {
+          "group": "rust",
+          "conf": 0.17515237629413605,
+          "area_pct": 0.7102862703557791
+        },
+        {
+          "group": "rust",
+          "conf": 0.08352351933717728,
+          "area_pct": 0.7257490412007189
+        },
+        {
+          "group": "rust",
+          "conf": 0.08120187371969223,
+          "area_pct": 19.15950772950094
+        },
+        {
+          "group": "rust",
+          "conf": 0.08060063421726227,
+          "area_pct": 1.4088546438027187
+        },
+        {
+          "group": "rust",
+          "conf": 0.07033126801252365,
+          "area_pct": 0.4370116764740964
+        },
+        {
+          "group": "rust",
+          "conf": 0.06606332212686539,
+          "area_pct": 19.551271919311155
+        },
+        {
+          "group": "rust",
+          "conf": 0.05768449977040291,
+          "area_pct": 2.959472620921509
+        },
+        {
+          "group": "rust",
+          "conf": 0.05005105584859848,
+          "area_pct": 0.2657878355769099
+        }
+      ]
+    },
+    {
+      "image": "Rusty_21_jpg.rf.5724e33b6bda50e425c69e93487bb407.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.6773844361305237,
+          "area_pct": 4.998537842055499
+        },
+        {
+          "group": "rust",
+          "conf": 0.3021981716156006,
+          "area_pct": 4.691723287122752
+        },
+        {
+          "group": "rust",
+          "conf": 0.251188188791275,
+          "area_pct": 6.774622498840024
+        },
+        {
+          "group": "rust",
+          "conf": 0.208889439702034,
+          "area_pct": 5.4248959680481885
+        },
+        {
+          "group": "rust",
+          "conf": 0.10479068011045456,
+          "area_pct": 12.641631512618417
+        },
+        {
+          "group": "rust",
+          "conf": 0.08927840739488602,
+          "area_pct": 1.3896829950751
+        },
+        {
+          "group": "rust",
+          "conf": 0.07741862535476685,
+          "area_pct": 16.73856335909618
+        }
+      ]
+    },
+    {
+      "image": "Rusty_24_jpg.rf.ecea6a4dd830889f0f8bc80688c87656.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.5354704260826111,
+          "area_pct": 10.114007522393992
+        },
+        {
+          "group": "rust",
+          "conf": 0.45217642188072205,
+          "area_pct": 47.77678243989298
+        },
+        {
+          "group": "rust",
+          "conf": 0.28723710775375366,
+          "area_pct": 7.652335811753173
+        },
+        {
+          "group": "rust",
+          "conf": 0.2228291928768158,
+          "area_pct": 11.133546523145727
+        },
+        {
+          "group": "rust",
+          "conf": 0.06370005011558533,
+          "area_pct": 1.2286338612839982
+        },
+        {
+          "group": "rust",
+          "conf": 0.05887642875313759,
+          "area_pct": 9.732352989213961
+        }
+      ]
+    },
+    {
+      "image": "Rusty_26_jpg.rf.e8e2db357c9f78336d3bf217a96df1f0.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.8135176301002502,
+          "area_pct": 6.396972166507037
+        },
+        {
+          "group": "rust",
+          "conf": 0.27683278918266296,
+          "area_pct": 0.6668294771715518
+        },
+        {
+          "group": "rust",
+          "conf": 0.27216073870658875,
+          "area_pct": 0.5608721288499438
+        },
+        {
+          "group": "rust",
+          "conf": 0.1482277661561966,
+          "area_pct": 1.2810873726751968
+        },
+        {
+          "group": "rust",
+          "conf": 0.14122478663921356,
+          "area_pct": 0.6359045298205606
+        },
+        {
+          "group": "rust",
+          "conf": 0.113534115254879,
+          "area_pct": 0.16845702763756318
+        },
+        {
+          "group": "rust",
+          "conf": 0.09914063662290573,
+          "area_pct": 8.029622383108235
+        },
+        {
+          "group": "rust",
+          "conf": 0.08974134176969528,
+          "area_pct": 4.460449356328663
+        },
+        {
+          "group": "rust",
+          "conf": 0.056837454438209534,
+          "area_pct": 0.08805335982131593
+        }
+      ]
+    },
+    {
+      "image": "Rusty_31_jpg.rf.979e2b60984d38a849fa4301dd3da8b0.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.1299988180398941,
+          "area_pct": 14.31139145038934
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.07030924409627914,
+          "area_pct": 2.3727820431302686
+        }
+      ]
+    },
+    {
+      "image": "Rusty_47_jpg.rf.53db64a755261ec686738961691221c8.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.6966009736061096,
+          "area_pct": 25.234537244505365
+        },
+        {
+          "group": "rust",
+          "conf": 0.3153466582298279,
+          "area_pct": 6.758706557123228
+        },
+        {
+          "group": "rust",
+          "conf": 0.17651695013046265,
+          "area_pct": 10.94302176718451
+        },
+        {
+          "group": "rust",
+          "conf": 0.09320232272148132,
+          "area_pct": 3.9319131403936005
+        },
+        {
+          "group": "rust",
+          "conf": 0.06287755817174911,
+          "area_pct": 4.4620573109750925
+        },
+        {
+          "group": "rust",
+          "conf": 0.06232371926307678,
+          "area_pct": 6.1221751679472955
+        }
+      ]
+    },
+    {
+      "image": "Rusty_49_jpg.rf.e00fec46afb3bb390e1e767818b18609.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.15499989688396454,
+          "area_pct": 3.2150311639825384
+        },
+        {
+          "group": "rust",
+          "conf": 0.05296091362833977,
+          "area_pct": 24.165416329833803
+        },
+        {
+          "group": "rust",
+          "conf": 0.05136261507868767,
+          "area_pct": 63.7095530450521
+        }
+      ]
+    },
+    {
+      "image": "Rusty_55_jpg.rf.63a1de8c4211e06d32aae08d51ddd9ce.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.40768927335739136,
+          "area_pct": 2.338021796739962
+        },
+        {
+          "group": "rust",
+          "conf": 0.10255180299282074,
+          "area_pct": 98.24227321934853
+        },
+        {
+          "group": "rust",
+          "conf": 0.0722326785326004,
+          "area_pct": 3.161914224388044
+        }
+      ]
+    },
+    {
+      "image": "Rusty_5_jpg.rf.cd80d7d7e128a09bfcb8b11837ce4b08.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.24785152077674866,
+          "area_pct": 12.660482054979449
+        },
+        {
+          "group": "rust",
+          "conf": 0.15711861848831177,
+          "area_pct": 33.120119205487555
+        },
+        {
+          "group": "rust",
+          "conf": 0.14662721753120422,
+          "area_pct": 3.3961586298145736
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.08410711586475372,
+          "area_pct": 3.274739536370534
+        }
+      ]
+    },
+    {
+      "image": "Rusty_68_jpg.rf.67b142e26b0d8f51c4322c1601819e03.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.30089160799980164,
+          "area_pct": 5.4235713429340535
+        },
+        {
+          "group": "rust",
+          "conf": 0.15228819847106934,
+          "area_pct": 24.393917393292753
+        },
+        {
+          "group": "rust",
+          "conf": 0.06919973343610764,
+          "area_pct": 18.81018409684309
+        },
+        {
+          "group": "rust",
+          "conf": 0.05711204558610916,
+          "area_pct": 68.73515513398873
+        },
+        {
+          "group": "rust",
+          "conf": 0.0508769229054451,
+          "area_pct": 3.282229707181093
+        }
+      ]
+    },
+    {
+      "image": "Rusty_6_jpg.rf.5582d3c15e691d7d2b0e8b4208d95e9f.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.11489084362983704,
+          "area_pct": 35.48502519528362
+        },
+        {
+          "group": "rust",
+          "conf": 0.05224704369902611,
+          "area_pct": 96.62954947268464
+        }
+      ]
+    },
+    {
+      "image": "Rusty_79_jpg.rf.428be1ccc317fe1cd7a4d3ec5b92737a.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.16385406255722046,
+          "area_pct": 8.178170002457927
+        }
+      ]
+    },
+    {
+      "image": "Rusty_7_jpg.rf.5e5807c68064e53dba6bc56ef8600f12.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.6303631663322449,
+          "area_pct": 20.749676314930845
+        },
+        {
+          "group": "rust",
+          "conf": 0.15254433453083038,
+          "area_pct": 11.120768914299184
+        },
+        {
+          "group": "rust",
+          "conf": 0.08030907809734344,
+          "area_pct": 9.279297704549395
+        },
+        {
+          "group": "rust",
+          "conf": 0.05842607095837593,
+          "area_pct": 0.2709957765634508
+        },
+        {
+          "group": "rust",
+          "conf": 0.056427180767059326,
+          "area_pct": 0.2257485829002479
+        },
+        {
+          "group": "rust",
+          "conf": 0.05443061143159866,
+          "area_pct": 23.088868253034864
+        },
+        {
+          "group": "rust",
+          "conf": 0.05373562499880791,
+          "area_pct": 24.57894013304551
+        }
+      ]
+    },
+    {
+      "image": "Rusty_86_jpg.rf.fa665a1b8c171ec0efd9f4d1c33f7248.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.11894155293703079,
+          "area_pct": 0.5072510793718988
+        },
+        {
+          "group": "rust",
+          "conf": 0.09268098324537277,
+          "area_pct": 1.4553390141856464
+        },
+        {
+          "group": "rust",
+          "conf": 0.061076898127794266,
+          "area_pct": 0.5614733420355471
+        },
+        {
+          "group": "rust",
+          "conf": 0.05497603863477707,
+          "area_pct": 2.8927107215616745
+        }
+      ]
+    },
+    {
+      "image": "Rusty_87_jpg.rf.9d26635c6977a0089837649a4a8812f8.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "moisture",
+          "conf": 0.15495167672634125,
+          "area_pct": 1.6882147238804743
+        },
+        {
+          "group": "moisture",
+          "conf": 0.10777467489242554,
+          "area_pct": 17.147057387955794
+        }
+      ]
+    },
+    {
+      "image": "Rusty_93_jpg.rf.a0e2ebb395a3f6a352aff1a93a2da55d.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.08376634865999222,
+          "area_pct": 0.4853515368557055
+        },
+        {
+          "group": "rust",
+          "conf": 0.07449695467948914,
+          "area_pct": 1.1972657110953218
+        },
+        {
+          "group": "rust",
+          "conf": 0.0670781284570694,
+          "area_pct": 5.38801979747692
+        }
+      ]
+    },
+    {
+      "image": "Rusty_94_jpg.rf.b5ad2593ceb3189d499d2ca4c6aff507.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.4314715564250946,
+          "area_pct": 3.674450388382436
+        },
+        {
+          "group": "rust",
+          "conf": 0.2979162335395813,
+          "area_pct": 5.005150434503145
+        },
+        {
+          "group": "rust",
+          "conf": 0.27617111802101135,
+          "area_pct": 4.945055282803923
+        },
+        {
+          "group": "rust",
+          "conf": 0.24765485525131226,
+          "area_pct": 4.428572221735151
+        },
+        {
+          "group": "rust",
+          "conf": 0.20230188965797424,
+          "area_pct": 2.130494646472872
+        },
+        {
+          "group": "rust",
+          "conf": 0.17280621826648712,
+          "area_pct": 5.768543926133372
+        },
+        {
+          "group": "rust",
+          "conf": 0.12425052374601364,
+          "area_pct": 0.6799452156617802
+        },
+        {
+          "group": "rust",
+          "conf": 0.11938729882240295,
+          "area_pct": 82.04687013936903
+        },
+        {
+          "group": "rust",
+          "conf": 0.1046268567442894,
+          "area_pct": 2.6971153960899703
+        },
+        {
+          "group": "rust",
+          "conf": 0.08255062252283096,
+          "area_pct": 14.287430974855377
+        },
+        {
+          "group": "rust",
+          "conf": 0.05174992233514786,
+          "area_pct": 12.087912935959665
+        }
+      ]
+    },
+    {
+      "image": "Stain_10_jpg.rf.f2dd720a01950004fecf962533b1a30b.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.4074791967868805,
+          "area_pct": 76.26917182494054
+        },
+        {
+          "group": "rust",
+          "conf": 0.0996297299861908,
+          "area_pct": 0.2181328348154147
+        },
+        {
+          "group": "rust",
+          "conf": 0.06832264363765717,
+          "area_pct": 22.548402506932504
+        },
+        {
+          "group": "rust",
+          "conf": 0.06253676116466522,
+          "area_pct": 15.661707954293878
+        },
+        {
+          "group": "rust",
+          "conf": 0.054323095828294754,
+          "area_pct": 0.19133317929047805
+        }
+      ]
+    },
+    {
+      "image": "Stain_14_jpg.rf.a1a613da423ea38c1b94274b7ee85be8.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.486794650554657,
+          "area_pct": 31.76979999676988
+        },
+        {
+          "group": "rust",
+          "conf": 0.05272248387336731,
+          "area_pct": 13.810346954300424
+        }
+      ]
+    },
+    {
+      "image": "Stain_15_jpg.rf.3a6b8e7db5ebeaa73efefe2739f0cb6d.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.6657013297080994,
+          "area_pct": 58.3787051989482
+        },
+        {
+          "group": "rust",
+          "conf": 0.338517963886261,
+          "area_pct": 0.5121168794011223
+        },
+        {
+          "group": "rust",
+          "conf": 0.22098681330680847,
+          "area_pct": 0.6295479402034241
+        },
+        {
+          "group": "rust",
+          "conf": 0.21564456820487976,
+          "area_pct": 0.6828223883047612
+        },
+        {
+          "group": "rust",
+          "conf": 0.1714746654033661,
+          "area_pct": 3.101448293268328
+        },
+        {
+          "group": "rust",
+          "conf": 0.10048079490661621,
+          "area_pct": 1.1142156251083464
+        },
+        {
+          "group": "rust",
+          "conf": 0.0982709676027298,
+          "area_pct": 24.733629649912817
+        },
+        {
+          "group": "rust",
+          "conf": 0.08266638964414597,
+          "area_pct": 1.1570961094466892
+        },
+        {
+          "group": "rust",
+          "conf": 0.06649795174598694,
+          "area_pct": 6.0291044810819905
+        },
+        {
+          "group": "rust",
+          "conf": 0.0645579919219017,
+          "area_pct": 2.656899034624269
+        },
+        {
+          "group": "rust",
+          "conf": 0.05286891385912895,
+          "area_pct": 14.508023558283698
+        }
+      ]
+    },
+    {
+      "image": "Stain_18_jpg.rf.21a9264cc770d2459ce163255e456725.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.32920846343040466,
+          "area_pct": 57.847727009229416
+        },
+        {
+          "group": "rust",
+          "conf": 0.21035505831241608,
+          "area_pct": 28.227913422941683
+        },
+        {
+          "group": "rust",
+          "conf": 0.09795721620321274,
+          "area_pct": 89.68749768806227
+        },
+        {
+          "group": "rust",
+          "conf": 0.05182531103491783,
+          "area_pct": 42.65624867889272
+        }
+      ]
+    },
+    {
+      "image": "Stain_19_jpg.rf.c9b4e89724ab12033dcea6f43ffd6e36.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.5454807877540588,
+          "area_pct": 89.2755473924027
+        },
+        {
+          "group": "rust",
+          "conf": 0.2219589501619339,
+          "area_pct": 8.17415311642668
+        },
+        {
+          "group": "rust",
+          "conf": 0.056415144354104996,
+          "area_pct": 3.272298472849083
+        }
+      ]
+    },
+    {
+      "image": "Stain_20_jpg.rf.7abb33c121265d4c9dc4c1ac780e1fa2.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.4749492108821869,
+          "area_pct": 48.32030850967509
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.16095401346683502,
+          "area_pct": 3.98063086321877
+        },
+        {
+          "group": "rust",
+          "conf": 0.09121736139059067,
+          "area_pct": 5.699869150827562
+        },
+        {
+          "group": "rust",
+          "conf": 0.08521933108568192,
+          "area_pct": 6.612304240956867
+        },
+        {
+          "group": "rust",
+          "conf": 0.0809212401509285,
+          "area_pct": 3.765461993485703
+        }
+      ]
+    },
+    {
+      "image": "Stain_24_jpg.rf.fee1a32e0e54280976a68a34d5015dfe.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.26857882738113403,
+          "area_pct": 85.84976885081724
+        }
+      ]
+    },
+    {
+      "image": "Stain_28_jpg.rf.19273d7a3d43a9a5cd382c6a066b2b66.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.3932700753211975,
+          "area_pct": 94.23832022471669
+        }
+      ]
+    },
+    {
+      "image": "Stain_33_jpg.rf.dfc27f06fc5d74160bbdf549bf66740e.jpg",
+      "gt": [
+        "contamination"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.06324772536754608,
+          "area_pct": 0.5452476342519125
+        }
+      ]
+    },
+    {
+      "image": "boluo_00006__png.rf.17dbda95dd344882691144db0f16dbfc.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.326021671295166,
+          "area_pct": 4.705566686112439
+        },
+        {
+          "group": "rust",
+          "conf": 0.2692311704158783,
+          "area_pct": 13.963379220800462
+        },
+        {
+          "group": "rust",
+          "conf": 0.13435275852680206,
+          "area_pct": 10.956543630356434
+        },
+        {
+          "group": "rust",
+          "conf": 0.12326667457818985,
+          "area_pct": 4.8641356823500015
+        },
+        {
+          "group": "rust",
+          "conf": 0.11155007034540176,
+          "area_pct": 35.99096773903157
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.09755901247262955,
+          "area_pct": 34.93640251525702
+        },
+        {
+          "group": "rust",
+          "conf": 0.07402482628822327,
+          "area_pct": 87.21936483803077
+        }
+      ]
+    },
+    {
+      "image": "boluo_00121__png.rf.bca8fb839ad9d3c2be215a8541816cc2.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.2862945795059204,
+          "area_pct": 52.5214870711279
+        },
+        {
+          "group": "rust",
+          "conf": 0.22397801280021667,
+          "area_pct": 20.587768941450157
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.079077810049057,
+          "area_pct": 5.697631696239025
+        },
+        {
+          "group": "rust",
+          "conf": 0.06832399219274521,
+          "area_pct": 55.83154500582509
+        }
+      ]
+    },
+    {
+      "image": "boluo_00130__png.rf.d3d8a706ebe4d936e1a3498b402a1eb9.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.2651812434196472,
+          "area_pct": 21.317626932293926
+        },
+        {
+          "group": "rust",
+          "conf": 0.24062609672546387,
+          "area_pct": 21.66711745323876
+        },
+        {
+          "group": "rust",
+          "conf": 0.0868452712893486,
+          "area_pct": 3.9645996444560376
+        },
+        {
+          "group": "rust",
+          "conf": 0.06584565341472626,
+          "area_pct": 1.382812554016688
+        },
+        {
+          "group": "rust",
+          "conf": 0.05021538585424423,
+          "area_pct": 1.8905028998269624
+        }
+      ]
+    },
+    {
+      "image": "boluo_00307__png.rf.0e9d2c91b150ce3b8f9e09daed7ce79c.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.25965040922164917,
+          "area_pct": 24.30126865000785
+        },
+        {
+          "group": "rust",
+          "conf": 0.06342358887195587,
+          "area_pct": 6.0118409703027345
+        }
+      ]
+    },
+    {
+      "image": "boluo_00310__png.rf.58abc105149882e38338d9d1b8421184.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.27228453755378723,
+          "area_pct": 31.932619487909786
+        },
+        {
+          "group": "rust",
+          "conf": 0.2521415948867798,
+          "area_pct": 26.459228385836305
+        },
+        {
+          "group": "rust",
+          "conf": 0.07873482257127762,
+          "area_pct": 95.63159289024767
+        }
+      ]
+    },
+    {
+      "image": "boluo_00351__png.rf.84774a17d68e7693eda4f53a7291f58a.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.5305719971656799,
+          "area_pct": 4.5638430407271
+        },
+        {
+          "group": "rust",
+          "conf": 0.11277647316455841,
+          "area_pct": 44.57324460271399
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.10845121741294861,
+          "area_pct": 42.215455777721104
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.09675118327140808,
+          "area_pct": 17.38000503961663
+        },
+        {
+          "group": "rust",
+          "conf": 0.06931295245885849,
+          "area_pct": 18.066772545040266
+        }
+      ]
+    },
+    {
+      "image": "boluo_00369__png.rf.f97d467bcbc7b3394481a4c3ac9ce614.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.1768959015607834,
+          "area_pct": 35.23986999764015
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.17444393038749695,
+          "area_pct": 9.572632701136108
+        },
+        {
+          "group": "rust",
+          "conf": 0.16446301341056824,
+          "area_pct": 25.34362863689237
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.10477343201637268,
+          "area_pct": 35.126711204044184
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.08006856590509415,
+          "area_pct": 4.610839636065034
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.059611279517412186,
+          "area_pct": 4.050537268398329
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.05083068460226059,
+          "area_pct": 20.394532767881202
+        }
+      ]
+    },
+    {
+      "image": "boluo_00380__png.rf.e6d91de88ca65a34a6dc0bf3e76495ea.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.15169265866279602,
+          "area_pct": 13.403319753706455
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.11867424845695496,
+          "area_pct": 5.441162515897435
+        }
+      ]
+    },
+    {
+      "image": "boluo_00381__png.rf.7962418abf61f171c613d0d2184f541c.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.1797839105129242,
+          "area_pct": 27.264406075992188
+        },
+        {
+          "group": "rust",
+          "conf": 0.17373700439929962,
+          "area_pct": 7.96826170663916
+        },
+        {
+          "group": "rust",
+          "conf": 0.15069329738616943,
+          "area_pct": 3.563476360253827
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.0820595771074295,
+          "area_pct": 3.680664254119592
+        }
+      ]
+    },
+    {
+      "image": "boluo_00400__png.rf.d8dee56084c3a3a76722f9be6ca9d8ac.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.28336283564567566,
+          "area_pct": 5.936767552746303
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.24317748844623566,
+          "area_pct": 5.348144696094126
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.18926109373569489,
+          "area_pct": 18.3271477282978
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.1370367705821991,
+          "area_pct": 8.837036113633037
+        },
+        {
+          "group": "rust",
+          "conf": 0.08493143320083618,
+          "area_pct": 17.62499971719812
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.07804666459560394,
+          "area_pct": 10.695190653477788
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.0664873868227005,
+          "area_pct": 19.1436795280606
+        }
+      ]
+    },
+    {
+      "image": "boluo_00413__png.rf.1aad2b6bda2b870abb07577bc81c0d0b.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.5110797882080078,
+          "area_pct": 22.781616110672857
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.12399495393037796,
+          "area_pct": 1.9731443650089275
+        },
+        {
+          "group": "rust",
+          "conf": 0.06329905241727829,
+          "area_pct": 11.471680108708826
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.06326399743556976,
+          "area_pct": 63.08349760101919
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.05784587562084198,
+          "area_pct": 10.707031165515227
+        }
+      ]
+    },
+    {
+      "image": "boluo_00422__png.rf.f9c51c2dbfa5b10615de8fd27ae6ab24.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.27902770042419434,
+          "area_pct": 7.141601598821579
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.08918447047472,
+          "area_pct": 19.978026337921627
+        },
+        {
+          "group": "rust",
+          "conf": 0.08181661367416382,
+          "area_pct": 18.603515847644303
+        }
+      ]
+    },
+    {
+      "image": "boluo_00942__png.rf.29c0af222a1a2f186dee3ad501e47af3.jpg",
+      "gt": [
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.31723323464393616,
+          "area_pct": 52.52380787103924
+        },
+        {
+          "group": "rust",
+          "conf": 0.29624587297439575,
+          "area_pct": 20.44482489169979
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.21708232164382935,
+          "area_pct": 2.8160401906350607
+        }
+      ]
+    },
+    {
+      "image": "fenhua_110_png.rf.fcf924653ba7f5a87b041ad42863b301.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.06801377236843109,
+          "area_pct": 98.75390741150474
+        }
+      ]
+    },
+    {
+      "image": "fenhua_116_png.rf.366c6b901013cce877a8adf4dd3fc720.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.10927023738622665,
+          "area_pct": 99.37597774854655
+        }
+      ]
+    },
+    {
+      "image": "fenhua_119_png.rf.94333e7216ba5d69d6198eec5693b5d0.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "cosmetic",
+          "conf": 0.1773815006017685,
+          "area_pct": 12.66406505884179
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.10748614370822906,
+          "area_pct": 98.4426304838635
+        },
+        {
+          "group": "cosmetic",
+          "conf": 0.05599955469369888,
+          "area_pct": 4.782227826382879
+        }
+      ]
+    },
+    {
+      "image": "fenhua_123_png.rf.50aea2f106a450bb9d111736e7d40c19.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_124_png.rf.34229ac3b95554b97a9ec2212c904581.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.32868409156799316,
+          "area_pct": 15.231692079629633
+        }
+      ]
+    },
+    {
+      "image": "fenhua_14_png.rf.2933e6e64ff09479bce0882381e4c7e7.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_15_png.rf.80756f5ef4197ccc6885e23669056731.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_16_png.rf.2f0b74caa2da7c33422dce30281eeff1.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.11585087329149246,
+          "area_pct": 8.47839625083034
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.06732908636331558,
+          "area_pct": 98.5957042519585
+        }
+      ]
+    },
+    {
+      "image": "fenhua_18_png.rf.ddc9bddb29131fd477b79fdfb72ccb9f.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.10617370903491974,
+          "area_pct": 3.0707999812440434
+        }
+      ]
+    },
+    {
+      "image": "fenhua_21_png.rf.d1ce1b597e1d3edbc414d3742dc553be.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.13722968101501465,
+          "area_pct": 24.105225185667223
+        }
+      ]
+    },
+    {
+      "image": "fenhua_26_png.rf.4f8ca234a3cd0883fecba8c6ebe90eae.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "cosmetic",
+          "conf": 0.16245438158512115,
+          "area_pct": 45.168212777403845
+        },
+        {
+          "group": "cosmetic",
+          "conf": 0.06630684435367584,
+          "area_pct": 18.377685828600086
+        }
+      ]
+    },
+    {
+      "image": "fenhua_28_png.rf.abf2f7b06a6c295a72692b488b65370c.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_2_png.rf.0ed01d62cedf3784119cb288960105b0.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.05177205428481102,
+          "area_pct": 99.21972773690501
+        }
+      ]
+    },
+    {
+      "image": "fenhua_31_png.rf.f44c18a3333eb960587eb59c885aad8e.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.3537907004356384,
+          "area_pct": 12.654787662828127
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.11173895746469498,
+          "area_pct": 41.49291993351654
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.09436539560556412,
+          "area_pct": 97.8222655472927
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.06829792261123657,
+          "area_pct": 4.304078816902557
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.05630180239677429,
+          "area_pct": 4.708985592471526
+        }
+      ]
+    },
+    {
+      "image": "fenhua_39_png.rf.a165b6c098f3569e7d696c7b52b53a5e.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.06018752604722977,
+          "area_pct": 20.03027628359274
+        }
+      ]
+    },
+    {
+      "image": "fenhua_40_png.rf.0aeefade78771df3aedbf5b0a8df7b90.jpg",
+      "gt": [
+        "coating_defect",
+        "loose_coating"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.4050210118293762,
+          "area_pct": 16.692625697680352
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.18436744809150696,
+          "area_pct": 43.83764868421716
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.07838962227106094,
+          "area_pct": 41.43261728618379
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.06532725691795349,
+          "area_pct": 6.2496336253425095
+        }
+      ]
+    },
+    {
+      "image": "fenhua_44_png.rf.6534f407e333971a743e0e137a17c5e7.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_46_png.rf.e10829702d255b66e6fd9d955f17e3a6.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "cosmetic",
+          "conf": 0.0735836997628212,
+          "area_pct": 6.400268078315996
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.0642605796456337,
+          "area_pct": 3.3203124066858436
+        },
+        {
+          "group": "cosmetic",
+          "conf": 0.06376984715461731,
+          "area_pct": 4.159911747279693
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.059162430465221405,
+          "area_pct": 4.348633198067553
+        }
+      ]
+    },
+    {
+      "image": "fenhua_50_png.rf.5068601461ce1f7db4e3c3075e608c47.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_52_png.rf.dfcc3f1397f8d697cb76de05ccb18268.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.06179620325565338,
+          "area_pct": 5.366944123990791
+        }
+      ]
+    },
+    {
+      "image": "fenhua_53_png.rf.62f7de4a0757ef56d1ffcd3b2d05ab62.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.05438575893640518,
+          "area_pct": 99.22021958653573
+        }
+      ]
+    },
+    {
+      "image": "fenhua_59_png.rf.616f025910a06e3fb4ccf4c67a51f40f.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_61_png.rf.05fe565230002993778ca3ef977cb9d3.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_65_png.rf.a35bc5cb1384e469e1e875ea801f2ae8.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_77_png.rf.24c52bf5e546a306e7ca1c470b8deba2.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_79_png.rf.54b619f5b724f6707f76b56a315fd847.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_7_png.rf.19a2d5802f7125a06490916516590229.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_84_png.rf.8a5db0aa4b73a3c82714db254e46888b.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.05636215582489967,
+          "area_pct": 99.22021958653573
+        }
+      ]
+    },
+    {
+      "image": "fenhua_86_png.rf.771029c63f93b41b9966a072a1110975.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_88_png.rf.e02d80b9fa1f3e781b0e3a8438a1cf90.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "fenhua_98_png.rf.b2e694f209a2c14570b0686785816e35.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "liewen_00005__png.rf.e0bde99330fa72d67ba3934d6dbe974b.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.1455329805612564,
+          "area_pct": 0.39477549679576285
+        }
+      ]
+    },
+    {
+      "image": "liewen_00014__png.rf.9c3d3d4c5e73582f6786a0bc6c73da16.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.18792995810508728,
+          "area_pct": 0.49780263705176964
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.15320010483264923,
+          "area_pct": 0.5239255502820228
+        }
+      ]
+    },
+    {
+      "image": "liewen_00016__png.rf.e3ce772315519becc057ee60d38af537.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.26128941774368286,
+          "area_pct": 0.4102782676927319
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.08999192714691162,
+          "area_pct": 0.5417479146272441
+        }
+      ]
+    },
+    {
+      "image": "liewen_00027__png.rf.9b64ff4afde2f823b1c58ebde8c70301.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "liewen_00028__png.rf.1c53e28cfd563f787b0eadfa3db1d319.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.1186828762292862,
+          "area_pct": 0.302734412252903
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.05442159250378609,
+          "area_pct": 0.3203126061707806
+        }
+      ]
+    },
+    {
+      "image": "liewen_00030__png.rf.b2aa3e215ed3720be7a5da061ea808d4.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "liewen_00031__png.rf.aa50f59d2373b69faf373920b271fa82.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.21216902136802673,
+          "area_pct": 0.3294679797254396
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.08870714902877808,
+          "area_pct": 0.3596190949902045
+        }
+      ]
+    },
+    {
+      "image": "liewen_00035__png.rf.1a16109ee71130bad1edc97d963acc7d.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.22441688179969788,
+          "area_pct": 0.8555908473208973
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.08269207924604416,
+          "area_pct": 0.7844236777163616
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.06164067983627319,
+          "area_pct": 0.757324399426551
+        }
+      ]
+    },
+    {
+      "image": "liewen_00038__png.rf.fd53d25c065e163cdcb488d88cc41726.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.31018978357315063,
+          "area_pct": 0.4814455443993282
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.14097800850868225,
+          "area_pct": 0.6210940321907721
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.0649736225605011,
+          "area_pct": 0.07031248696147685
+        }
+      ]
+    },
+    {
+      "image": "liewen_00044__png.rf.3b0ef141095b94c3485375feaf578f8e.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.4031673073768616,
+          "area_pct": 0.883178501389903
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.15959003567695618,
+          "area_pct": 0.7729494441300666
+        }
+      ]
+    },
+    {
+      "image": "liewen_00046__png.rf.02282330da0039af235252110cd29032.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.14153578877449036,
+          "area_pct": 0.5156250782310856
+        }
+      ]
+    },
+    {
+      "image": "liewen_00049__png.rf.b740b5fcbc742e4710e1c085a0b6ca86.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.1359723061323166,
+          "area_pct": 0.48144538374619295
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.12870678305625916,
+          "area_pct": 0.5886229625903017
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.06589025259017944,
+          "area_pct": 1.2991939126513863
+        }
+      ]
+    },
+    {
+      "image": "liewen_00053__png.rf.e7510fb53cd4af090465caa07bf1a748.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.5247138738632202,
+          "area_pct": 0.6730960304849098
+        }
+      ]
+    },
+    {
+      "image": "liewen_00056__png.rf.c3f120de11b9fae47adda763edff673b.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.19322185218334198,
+          "area_pct": 0.401122791692643
+        },
+        {
+          "group": "cosmetic",
+          "conf": 0.07684443891048431,
+          "area_pct": 2.773681421298413
+        }
+      ]
+    },
+    {
+      "image": "liewen_00057__png.rf.dd6dee7f782e54fdae7f17785185404c.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.46202418208122253,
+          "area_pct": 0.47265651728958247
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.15162299573421478,
+          "area_pct": 0.5034179445356557
+        }
+      ]
+    },
+    {
+      "image": "liewen_00058__png.rf.50f40192c27eea9575c59f09ccc1c72f.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "cosmetic",
+          "conf": 0.22145432233810425,
+          "area_pct": 1.2269285279326247
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.16524702310562134,
+          "area_pct": 1.0756836468353903
+        }
+      ]
+    },
+    {
+      "image": "liewen_00065__png.rf.ae7588574a3f55f43ab36b0b25599f8a.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.29461008310317993,
+          "area_pct": 0.7360839634202421
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.22599273920059204,
+          "area_pct": 0.5808108104393028
+        }
+      ]
+    },
+    {
+      "image": "liewen_00066__png.rf.4d023cf5e1c7ecf73177a15a62c41e57.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.38145169615745544,
+          "area_pct": 0.6267089229076817
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.10886303335428238,
+          "area_pct": 0.5468752980232416
+        }
+      ]
+    },
+    {
+      "image": "liewen_00069__png.rf.72c36d3887f1eb5075c7291819249383.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.4486202299594879,
+          "area_pct": 0.33984356280409855
+        }
+      ]
+    },
+    {
+      "image": "liewen_00071__png.rf.676902d790f65cb9ae84f81d057ee230.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.1610085517168045,
+          "area_pct": 0.6356199723668077
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.08040624856948853,
+          "area_pct": 0.630615416914182
+        }
+      ]
+    },
+    {
+      "image": "liewen_00074__png.rf.69847ceb3383f0be65ae258e1e5bf695.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.1597888469696045,
+          "area_pct": 0.39843761548397083
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.06417190283536911,
+          "area_pct": 0.5898434817790843
+        }
+      ]
+    },
+    {
+      "image": "liewen_00078__png.rf.36cc9b61a1965ee1ab1bbcca4f9a7a5d.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.47459742426872253,
+          "area_pct": 1.9667970445007121
+        }
+      ]
+    },
+    {
+      "image": "liewen_00079__png.rf.71cde431cd6e5eef89ccee0e62ab480b.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.367691308259964,
+          "area_pct": 0.3359373202547644
+        }
+      ]
+    },
+    {
+      "image": "liewen_00082__png.rf.42ac5f072bffb04b303b18e0f2a30cee.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.1368401050567627,
+          "area_pct": 0.39636235777287254
+        }
+      ]
+    },
+    {
+      "image": "liewen_00085__png.rf.3be56e5bea9bb27c50745a10925fb2b7.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.0801149383187294,
+          "area_pct": 0.584472840651884
+        },
+        {
+          "group": "loose_coating",
+          "conf": 0.06283339112997055,
+          "area_pct": 0.49133283318951726
+        }
+      ]
+    },
+    {
+      "image": "liewen_00087__png.rf.f000aaaccf2fe33d3f7cd4dbe259da21.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.3600374758243561,
+          "area_pct": 0.4566650912165571
+        }
+      ]
+    },
+    {
+      "image": "liewen_00095__png.rf.b95653298d3071c154d9aa7c9fa9a67c.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": []
+    },
+    {
+      "image": "liewen_00096__png.rf.381fcc92093982e1b597f3d38e599660.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.21622540056705475,
+          "area_pct": 0.6501462315209317
+        }
+      ]
+    },
+    {
+      "image": "liewen_00098__png.rf.a0d0bc5a958292e0bc68a4eb5da73a35.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "loose_coating",
+          "conf": 0.2774396538734436,
+          "area_pct": 0.757568523287766
+        }
+      ]
+    },
+    {
+      "image": "qipao_100_png.rf.32683352337e2fa0235d6a8124827d74.jpg",
+      "gt": [
+        "coating_defect",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.20127320289611816,
+          "area_pct": 8.964843249414312
+        },
+        {
+          "group": "rust",
+          "conf": 0.1405745893716812,
+          "area_pct": 47.899415279738555
+        },
+        {
+          "group": "rust",
+          "conf": 0.07393252849578857,
+          "area_pct": 4.6821293950343374
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.06236922740936279,
+          "area_pct": 4.789062719850401
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.056319158524274826,
+          "area_pct": 10.761232557080803
+        }
+      ]
+    },
+    {
+      "image": "qipao_101_png.rf.e73e714ac7ccd2e51adcaec1212f5f4c.jpg",
+      "gt": [
+        "coating_defect",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.6524057388305664,
+          "area_pct": 92.21093940612626
+        }
+      ]
+    },
+    {
+      "image": "qipao_102_png.rf.f1a2bae2555f87e054b2e59fa61bbb1e.jpg",
+      "gt": [
+        "coating_defect",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.290927529335022,
+          "area_pct": 59.9375031983946
+        },
+        {
+          "group": "rust",
+          "conf": 0.18145452439785004,
+          "area_pct": 18.28894087020285
+        },
+        {
+          "group": "rust",
+          "conf": 0.05433880165219307,
+          "area_pct": 22.899778631526825
+        }
+      ]
+    },
+    {
+      "image": "qipao_12_png.rf.6c0cf2af6bc9c386a4051d2304501843.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.29805684089660645,
+          "area_pct": 92.94165161170528
+        },
+        {
+          "group": "rust",
+          "conf": 0.09514199197292328,
+          "area_pct": 15.569339145556887
+        },
+        {
+          "group": "rust",
+          "conf": 0.07710446417331696,
+          "area_pct": 6.24316441081465
+        },
+        {
+          "group": "rust",
+          "conf": 0.07640201598405838,
+          "area_pct": 2.778442989103347
+        }
+      ]
+    },
+    {
+      "image": "qipao_16_png.rf.9bad37ac6d5fc448928f38aaa3a2d55f.jpg",
+      "gt": [
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.5259748101234436,
+          "area_pct": 96.26074209217762
+        }
+      ]
+    },
+    {
+      "image": "qipao_18_png.rf.a398d5485db76089cc17aef5baba6df7.jpg",
+      "gt": [
+        "coating_defect",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.38534268736839294,
+          "area_pct": 12.687501612119512
+        },
+        {
+          "group": "rust",
+          "conf": 0.173635333776474,
+          "area_pct": 9.095581835601418
+        },
+        {
+          "group": "rust",
+          "conf": 0.06350506097078323,
+          "area_pct": 20.32434243569181
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.05438913777470589,
+          "area_pct": 5.5775140696204595
+        }
+      ]
+    },
+    {
+      "image": "qipao_20_png.rf.c42f99c1b110c92af961ceb871d0d455.jpg",
+      "gt": [
+        "coating_defect"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.22711500525474548,
+          "area_pct": 99.06372185985673
+        },
+        {
+          "group": "rust",
+          "conf": 0.090537428855896,
+          "area_pct": 98.59717150363943
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.05889085680246353,
+          "area_pct": 42.31884649808498
+        }
+      ]
+    },
+    {
+      "image": "qipao_40_png.rf.6e66dca251c1271008f3aaed923646d0.jpg",
+      "gt": [
+        "coating_defect",
+        "cosmetic",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.5829182267189026,
+          "area_pct": 90.239748196007
+        }
+      ]
+    },
+    {
+      "image": "qipao_50_png.rf.b64771d02cbb17e076dc8daecfd2de3d.jpg",
+      "gt": [
+        "coating_defect",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "coating_defect",
+          "conf": 0.5079621076583862,
+          "area_pct": 33.06445510312916
+        }
+      ]
+    },
+    {
+      "image": "qipao_52_png.rf.196d10c6cd574cffae24c7f2490e23db.jpg",
+      "gt": [
+        "coating_defect",
+        "cosmetic",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.3098203241825104,
+          "area_pct": 7.3840327654034255
+        },
+        {
+          "group": "rust",
+          "conf": 0.30297666788101196,
+          "area_pct": 98.4433558155579
+        },
+        {
+          "group": "rust",
+          "conf": 0.13500846922397614,
+          "area_pct": 3.3139643459580093
+        },
+        {
+          "group": "rust",
+          "conf": 0.1127343699336052,
+          "area_pct": 28.907223422080364
+        },
+        {
+          "group": "rust",
+          "conf": 0.05788310244679451,
+          "area_pct": 9.58960005920364
+        }
+      ]
+    },
+    {
+      "image": "qipao_61_png.rf.3250c375f2011dd2deb09ef8baadd3ff.jpg",
+      "gt": [
+        "coating_defect",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.2381168156862259,
+          "area_pct": 4.030762072652472
+        },
+        {
+          "group": "rust",
+          "conf": 0.16923750936985016,
+          "area_pct": 14.138427312485824
+        },
+        {
+          "group": "rust",
+          "conf": 0.10926098376512527,
+          "area_pct": 46.419433414936016
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.0808764174580574,
+          "area_pct": 42.50097979232672
+        }
+      ]
+    },
+    {
+      "image": "qipao_71_png.rf.dfb112b3f7d3726599ea1c9f4974fd18.jpg",
+      "gt": [],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.13918399810791016,
+          "area_pct": 15.303100975230322
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.1341831535100937,
+          "area_pct": 83.78320093441654
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.060460884124040604,
+          "area_pct": 4.546142691746269
+        }
+      ]
+    },
+    {
+      "image": "qipao_86_png.rf.2a0b17d5687ec7d0668f2753bf21a07b.jpg",
+      "gt": [
+        "coating_defect",
+        "rust"
+      ],
+      "pred": [
+        {
+          "group": "rust",
+          "conf": 0.28388628363609314,
+          "area_pct": 6.218751959502811
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.08327122777700424,
+          "area_pct": 10.070069745932454
+        },
+        {
+          "group": "rust",
+          "conf": 0.07377855479717255,
+          "area_pct": 40.905153719941026
+        },
+        {
+          "group": "coating_defect",
+          "conf": 0.05812531337141991,
+          "area_pct": 2.5610350258648884
+        },
+        {
+          "group": "rust",
+          "conf": 0.05646128207445145,
+          "area_pct": 12.75415201298884
+        }
+      ]
+    }
+  ]
+}

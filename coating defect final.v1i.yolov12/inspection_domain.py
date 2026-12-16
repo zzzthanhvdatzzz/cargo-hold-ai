@@ -11,11 +11,18 @@ from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
 
-from fastapi import HTTPException, Request
+from fastapi import File, Form, HTTPException, Request, UploadFile
 from starlette.concurrency import run_in_threadpool
+
+import cleanliness
+import ship_ai
+from ship_importer import MAX_SHIP_UPLOAD, import_ship_model, import_ship_spec
 
 FACES = ('floor', 'fore', 'aft', 'port', 'starboard')
 STATUSES = ('open', 'treated', 'confirmed_clean')
+# Findings of the same class closer than this are merged into one tracked location.
+TOLERANCE_M = 0.5
+# Fallback in normalised map units when the face has no declared size in metres.
 TOLERANCE = .03
 SLUG_RE = re.compile(r'^[a-zA-Z0-9_-]{1,80}$')
 SHIPS_DIR = Path(__file__).resolve().parent / 'CargoHold_AI_Project/code/hold3d/assets/ships'
@@ -162,6 +169,24 @@ def project(matrix, polygon, x, y):
     return {'u': u, 'v': v, 'source': 'calibration'}
 
 
+def project_shape(matrix, polygon, shape):
+    """Clip a normalised image polygon to the landmark quad and map it to face (u, v)."""
+    clipped = cleanliness.clip_convex(shape, polygon)
+    if len(clipped) < 3:
+        return None
+    a,b,c,d,e,f,g,h,_ = matrix
+    mapped = []
+    for x, y in clipped:
+        denominator = g*x+h*y+1
+        if abs(denominator) < 1e-8:
+            return None
+        u, v = (a*x+b*y+c)/denominator, (d*x+e*y+f)/denominator
+        if not (math.isfinite(u) and math.isfinite(v)):
+            return None
+        mapped.append([round(min(1.0, max(0.0, u)), 5), round(min(1.0, max(0.0, v)), 5)])
+    return mapped if cleanliness.polygon_area(mapped) > 0 else None
+
+
 class Domain:
     def __init__(self, store):
         self.store = store
@@ -298,11 +323,7 @@ class Domain:
                 if loc.get('hold_id') == hold_id:
                     db.execute('DELETE FROM domain_entities WHERE owner=? AND kind=? AND id=?', (owner, 'location', loc['id']))
                     deleted_locations += 1
-            deleted_inspections = 0
-            for rid, rjson in db.execute('SELECT id, record FROM inspections WHERE username=?', (owner,)).fetchall():
-                if json.loads(rjson).get('hold_id') == hold_id:
-                    db.execute('DELETE FROM inspections WHERE username=? AND id=?', (owner, rid))
-                    deleted_inspections += 1
+            deleted_inspections = db.execute('DELETE FROM inspections WHERE username=? AND hold_id=?', (owner, hold_id)).rowcount
             db.execute('DELETE FROM domain_entities WHERE owner=? AND kind=? AND id=?', (owner, 'hold', hold_id))
             return {'ok': True, 'deleted_hold_id': hold_id, 'vessel_id': item['vessel_id'],
                     'deleted_locations': deleted_locations, 'deleted_inspections': deleted_inspections}
@@ -321,11 +342,8 @@ class Domain:
                 for hid in hold_ids:
                     db.execute('DELETE FROM domain_entities WHERE owner=? AND kind=? AND id=?', (owner, 'hold', hid))
             deleted_inspections = 0
-            if hold_ids:
-                for rid, rjson in db.execute('SELECT id, record FROM inspections WHERE username=?', (owner,)).fetchall():
-                    if json.loads(rjson).get('hold_id') in hold_ids:
-                        db.execute('DELETE FROM inspections WHERE username=? AND id=?', (owner, rid))
-                        deleted_inspections += 1
+            for hid in hold_ids:
+                deleted_inspections += db.execute('DELETE FROM inspections WHERE username=? AND hold_id=?', (owner, hid)).rowcount
             db.execute('DELETE FROM domain_entities WHERE owner=? AND kind=? AND id=?', (owner, 'vessel', vessel_id))
             return {'ok': True, 'deleted_vessel_id': vessel_id, 'deleted_holds': len(hold_ids),
                     'deleted_locations': deleted_locations, 'deleted_inspections': deleted_inspections}
@@ -352,12 +370,7 @@ class Domain:
     def delete_legacy_inspections(self, owner):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            rows = db.execute('SELECT id, record FROM inspections WHERE username=?', (owner,)).fetchall()
-            deleted = 0
-            for rid, rjson in rows:
-                if not json.loads(rjson).get('hold_id'):
-                    db.execute('DELETE FROM inspections WHERE username=? AND id=?', (owner, rid))
-                    deleted += 1
+            deleted = db.execute("DELETE FROM inspections WHERE username=? AND (hold_id IS NULL OR hold_id='')", (owner,)).rowcount
             return {'ok': True, 'deleted_count': deleted}
 
     def validate_context(self, owner, hold_id, face, baseline_id):
@@ -370,10 +383,19 @@ class Domain:
             return hold
 
     def attach(self, db, owner, record, detection, location, used):
+        width, height = cleanliness.face_dimensions(record.get('hold_snapshot'), record['face'])
+        if width and height:
+            def distance(p):
+                return math.hypot((p['u']-location['u'])*width, (p['v']-location['v'])*height)
+            limit = TOLERANCE_M
+        else:
+            def distance(p):
+                return math.hypot(p['u']-location['u'], p['v']-location['v'])
+            limit = TOLERANCE
         candidates = [p for p in self.all(db,owner,'location') if p['hold_id']==record['hold_id'] and p['face']==record['face']
                       and p['findings'] and p['map_revision']==record['map_revision'] and p['cls']==detection['cls'] and p['id'] not in used
-                      and math.hypot(p['u']-location['u'],p['v']-location['v']) <= TOLERANCE]
-        candidates.sort(key=lambda p:(math.hypot(p['u']-location['u'],p['v']-location['v']),p['id']))
+                      and distance(p) <= limit]
+        candidates.sort(key=lambda p:(distance(p),p['id']))
         # Ambiguous neighborhoods deliberately create a new location, not a silent merge.
         point = candidates[0] if len(candidates)==1 else dict(id=secrets.token_hex(16),hold_id=record['hold_id'],face=record['face'],
             map_revision=record['map_revision'],u=location['u'],v=location['v'],cls=detection['cls'],status='open',created_at=now(),findings=[],events=[])
@@ -412,15 +434,28 @@ class Domain:
                           hold_snapshot=hold_snapshot,calibration=calibration,rescan={'baseline_id':baseline_id} if baseline_id else None)
             matrix, polygon = calibration_matrix(calibration,record['width'],record['height']) if calibration is not None else (None,None)
             used = set()
+            w, h = record['width'], record['height']
             for detection in record['detections']:
                 detection.update(location=None,location_id=None)
+                detection.pop('uv_polygon', None)
                 if matrix:
-                    x1,y1,x2,y2 = detection['box']
-                    location = project(matrix,polygon,(x1+x2)/2/record['width'],(y1+y2)/2/record['height'])
+                    shape = [[x/w, y/h] for x, y in cleanliness.detection_shape(detection)]
+                    uv_shape = project_shape(matrix, polygon, shape)
+                    if uv_shape:
+                        detection['uv_polygon'] = uv_shape
+                    cx, cy = cleanliness.shape_centroid(shape) if detection.get('polygon') else (
+                        (shape[0][0]+shape[2][0])/2, (shape[0][1]+shape[2][1])/2)
+                    location = project(matrix,polygon,cx,cy)
                     if location:
                         self.attach(db,owner,record,detection,location,used)
+            if matrix and isinstance(record.get('assessment'), dict):
+                face_w, face_h = cleanliness.face_dimensions(hold_snapshot, record['face'])
+                inspected = project_shape(matrix, polygon, polygon)
+                record['assessment']['area_m2'] = cleanliness.projected_areas(record['detections'], inspected, face_w, face_h)
             self.rescan(db,owner,record)
-            db.execute('INSERT INTO inspections VALUES(?,?,?,?)',(record['id'],owner,json.dumps(record,ensure_ascii=False,allow_nan=False),image))
+            db.execute('INSERT INTO inspections(id,username,record,image,hold_id,face,created_at) VALUES(?,?,?,?,?,?,?)',
+                       (record['id'],owner,json.dumps(record,ensure_ascii=False,allow_nan=False),image,
+                        hold_id,record.get('face'),record.get('created_at')))
         return record
 
     def locations(self, owner, hold_id=None, face=None):
@@ -495,18 +530,27 @@ class Domain:
         with self.store.connect() as db:
             if hold_id:
                 self.get(db,owner,'hold',hold_id)
-            records = [json.loads(r[0]) for r in db.execute('SELECT record FROM inspections WHERE username=?',(owner,))]
-            records = [r for r in records if (not hold_id or r.get('hold_id')==hold_id) and (not face or r['face']==face)
-                       and (not lower or timestamp(r['created_at'])>=lower) and (not upper or timestamp(r['created_at'])<=upper)]
+            sql, params = 'SELECT record FROM inspections WHERE username=?', [owner]
+            if hold_id:
+                sql += ' AND hold_id=?'; params.append(hold_id)
+            if face:
+                sql += ' AND face=?'; params.append(face)
+            records = [json.loads(r[0]) for r in db.execute(sql, params)]
+            records = [r for r in records if (not lower or timestamp(r['created_at'])>=lower) and (not upper or timestamp(r['created_at'])<=upper)]
             ids = {r['id'] for r in records}
             points = [p for p in self.all(db,owner,'location') if p['findings'] and (not hold_id or p['hold_id']==hold_id) and (not face or p['face']==face)
                       and (not (lower or upper) or any(f['inspection_id'] in ids for f in p['findings']))]
             by_face = {f:0 for f in FACES}; inspections_by_face = {f:0 for f in FACES}; by_class = {}
+            by_group = {g:0 for g in cleanliness.GROUPS}; verdicts = {'pass':0,'attention':0,'fail':0,'unassessed':0}
             for r in records:
                 by_face[r['face']] += r['count']
                 inspections_by_face[r['face']] += 1
+                verdict = (r.get('assessment') or {}).get('verdict', 'unassessed')
+                verdicts[verdict if verdict in verdicts else 'unassessed'] += 1
                 for d in r['detections']:
                     by_class[d['cls']] = by_class.get(d['cls'],0)+1
+                    group = d.get('group') or cleanliness.class_info(d['cls'])['group']
+                    by_group[group] = by_group.get(group,0)+1
             recurring = []
             for point in points:
                 count = len({f['inspection_id'] for f in point['findings'] if f['inspection_id'] in ids})
@@ -515,7 +559,7 @@ class Domain:
             recurring.sort(key=lambda p:(-p['occurrence_count'],p['id']))
             return dict(inspection_count=len(records),detection_count=sum(r['count'] for r in records),location_count=len(points),
                         status_counts={s:sum(p['status']==s for p in points) for s in STATUSES},by_face=by_face,inspections_by_face=inspections_by_face,by_class=by_class,
-                        recurring_locations=recurring)
+                        by_group=by_group,verdicts=verdicts,recurring_locations=recurring)
 
 
 async def body(request):
@@ -537,6 +581,71 @@ def install_routes(app, get_store):
     @app.get('/api/ship-models')
     def ship_models(request: Request):
         return discover_ship_models()
+
+    @app.get('/api/ship-models/ai-status')
+    async def ship_model_ai_status(request: Request):
+        return await run_in_threadpool(ship_ai.ai_status)
+
+    @app.post('/api/ship-models/ai-spec')
+    async def ship_model_ai_spec(request: Request):
+        if getattr(request.state, 'role', '') != 'admin':
+            raise HTTPException(403, 'Chỉ quản trị viên được dùng AI tạo mô hình tàu 3D')
+        data = await body(request)
+        fields(data, ('prompt', 'build', 'provider'), ('prompt',))
+        prompt = text(data['prompt'], limit=1000)
+        build_now = bool(data.get('build', False))
+        provider = data.get('provider')
+        if provider is not None and not isinstance(provider, str):
+            fail('provider không hợp lệ')
+        ai_res = await run_in_threadpool(ship_ai.generate_ship_spec, prompt, SHIPS_DIR, provider)
+        if not build_now:
+            return {
+                'ok': True,
+                'provider': ai_res['provider'],
+                'label': ai_res['label'],
+                'model': ai_res['model'],
+                'spec': ai_res['spec'],
+            }
+        built = await run_in_threadpool(import_ship_spec, ai_res['normalized'], '', '', SHIPS_DIR)
+        return {
+            'ok': True,
+            'provider': ai_res['provider'],
+            'label': ai_res['label'],
+            'ai_model': ai_res['model'],
+            'spec': ai_res['spec'],
+            'model': built,
+            'models': discover_ship_models()['models'],
+        }
+
+    @app.post('/api/ship-models')
+    async def upload_ship_model(
+        request: Request,
+        file: UploadFile | None = File(None),
+        spec_json: str = Form(''),
+        name: str = Form(''),
+        vessel_type: str = Form(''),
+    ):
+        if getattr(request.state, 'role', '') != 'admin':
+            raise HTTPException(403, 'Chỉ quản trị viên được thêm mô hình tàu 3D')
+        if spec_json.strip():
+            if len(spec_json) > 100_000:
+                raise HTTPException(413, 'JSON thông số tàu quá lớn')
+            try:
+                parsed = json.loads(spec_json)
+            except ValueError:
+                raise HTTPException(422, 'Nội dung JSON thông số tàu không hợp lệ')
+            model = await run_in_threadpool(import_ship_spec, parsed, name, vessel_type, SHIPS_DIR)
+            return {'ok': True, 'model': model, 'models': discover_ship_models()['models']}
+        if file is None:
+            raise HTTPException(422, 'Chọn tệp (.json, .blend, .glb) hoặc dán nội dung JSON thông số tàu')
+        try:
+            raw = await file.read(MAX_SHIP_UPLOAD + 1)
+        finally:
+            await file.close()
+        if len(raw) > MAX_SHIP_UPLOAD:
+            raise HTTPException(413, 'Tệp mô hình vượt quá giới hạn 150 MB')
+        model = await run_in_threadpool(import_ship_model, raw, file.filename or 'ship.blend', name, vessel_type, SHIPS_DIR)
+        return {'ok': True, 'model': model, 'models': discover_ship_models()['models']}
 
     @app.get('/api/vessels')
     def vessels(request: Request):

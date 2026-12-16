@@ -472,11 +472,13 @@ def build_ship(spec: dict, out_dir: Path, save_blend: bool = False):
     build_deck_obj("Deck_CrossStrips", "cross")
 
     # 2. CARGO HOLDS (UV [0,1]x[0,1] per inspectable surface) + ARTICULATED 4-PANEL HATCH COVERS
+    hopper_inset = round(min(3.6, half_b * 0.28), 2)
+
     def w_side_at(x, z=z_hopper):
-        return min(half_b - 0.38, max(3.5, eval_half_beam(x, z) - 0.35))
+        return min(half_b - 0.38, max(2.2, eval_half_beam(x, z) - 0.35))
 
     def w_floor_at(x, nom_hw):
-        return min(nom_hw, max(2.5, eval_half_beam(x, z_floor) - 3.6))
+        return min(nom_hw, max(1.8, eval_half_beam(x, z_floor) - hopper_inset))
 
     cutaway_meshes = ["Hull_Starboard_CargoZone_Cutaway", "Deck_Main_Starboard"]
     manifest_holds = []
@@ -491,7 +493,7 @@ def build_ship(spec: dict, out_dir: Path, save_blend: bool = False):
         x_aft, x_fore = float(h["x_aft_m"]), float(h["x_fore_m"])
         xc = 0.5 * (x_aft + x_fore)
         hlen, hwid = float(h["hatch_length_m"]), float(h["hatch_width_m"])
-        nom_floor_hw = min(half_b - 3.6, float(h["tank_top_width_m"]) * 0.5)
+        nom_floor_hw = min(half_b - hopper_inset, float(h["tank_top_width_m"]) * 0.5)
         hhw = hwid * 0.5
 
         h_empty = bpy.data.objects.new(tag, None)
@@ -631,8 +633,9 @@ def build_ship(spec: dict, out_dir: Path, save_blend: bool = False):
         fore_p1 = make_panel(f"Hatch_{hid:02d}_Fore_P1", hc_root, (xc + hlen * 0.5, 0.0, z_hinge), -1)
         fore_p2 = make_panel(f"Hatch_{hid:02d}_Fore_P2", fore_p1, (-pL, 0.0, 0.0), -1)
 
-        stagger = (hid - 1) * 4
-        key_profile = [(1, 0.0), (20, 0.0), (24 + stagger, 0.0), (52 + stagger, 1.0), (90, 1.0), (120, 0.0)]
+        step_fr = min(4, max(1, 32 // max(1, len(holds_in))))
+        stagger = (hid - 1) * step_fr
+        key_profile = [(1, 0.0), (20, 0.0), (24 + stagger, 0.0), (min(88, 52 + stagger), 1.0), (90, 1.0), (120, 0.0)]
         for pobj, mult in ((aft_p1, -1.0), (aft_p2, 2.0), (fore_p1, 1.0), (fore_p2, -2.0)):
             pobj.rotation_mode = "QUATERNION"
             for fr, t in key_profile:
@@ -702,16 +705,18 @@ def build_ship(spec: dict, out_dir: Path, save_blend: bool = False):
     colls["04_Cranes_And_Superstructure"].objects.link(o_sup)
     o_sup.parent = ship_root
 
-    # Optional deck cranes (e.g., 0 for gearless Panamax/Capesize, 3-4 for geared Handysize/Supramax)
+    # Optional deck cranes (e.g., 0 for gearless Panamax/Capesize, 2-4 for geared Coaster/Handysize/Supramax)
+    boom_len = min(20.0, max(10.0, loa * 0.14))
+    cr_scale = min(1.0, max(0.65, beam / 26.0))
     for idx, cr in enumerate(spec.get("cranes", []), start=1):
         bm_cr = bmesh.new()
         cx = float(cr["x"])
-        add_cyl(bm_cr, (cx, 0.0, z_deck), (cx, 0.0, z_deck + 8.8), 1.45, 1.30, 16, 0)
-        add_box(bm_cr, (cx, 0.0, z_deck + 11.8), (3.2, 2.8, 5.2), 0, bevel_w=0.12)
-        p_base = Vector((cx - 0.8, 0.0, z_deck + 10.2))
-        p_tip = p_base + Vector((-20.0, 0.0, 7.6))
-        add_beam(bm_cr, p_base, p_tip, 1.1, 0.92, 0, bevel_w=0.08)
-        add_cyl(bm_cr, (cx, 0.0, z_deck + 14.4), tuple(p_tip), 0.06, 0.06, 6, 1)
+        add_cyl(bm_cr, (cx, 0.0, z_deck), (cx, 0.0, z_deck + 8.8 * cr_scale), 1.45 * cr_scale, 1.30 * cr_scale, 16, 0)
+        add_box(bm_cr, (cx, 0.0, z_deck + 11.8 * cr_scale), (3.2 * cr_scale, 2.8 * cr_scale, 5.2 * cr_scale), 0, bevel_w=0.10)
+        p_base = Vector((cx - 0.8 * cr_scale, 0.0, z_deck + 10.2 * cr_scale))
+        p_tip = p_base + Vector((-boom_len, 0.0, 7.6 * cr_scale))
+        add_beam(bm_cr, p_base, p_tip, 1.1 * cr_scale, 0.92 * cr_scale, 0, bevel_w=0.06)
+        add_cyl(bm_cr, (cx, 0.0, z_deck + 14.4 * cr_scale), tuple(p_tip), 0.06, 0.06, 6, 1)
         bmesh.ops.recalc_face_normals(bm_cr, faces=bm_cr.faces)
         m_cr = bpy.data.meshes.new(f"Crane_{idx:02d}")
         bm_cr.to_mesh(m_cr)
