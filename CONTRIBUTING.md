@@ -1,25 +1,20 @@
-# Hướng dẫn đóng góp code (Fork & Pull Request)
+# Hướng dẫn đóng góp code (Pull Request)
 
-Kho mã nguồn áp dụng quy trình **chỉ chủ dự án (`@zzzthanhvdatzzz`) được duyệt và merge vào `main`**. Thành viên không đẩy code trực tiếp lên nhánh `main` của kho chính.
+Nhánh `main` đã được bảo vệ: thành viên không đẩy code hoặc chỉnh sửa trực tiếp lên `main`. Mọi thay đổi phải gửi qua **Pull Request** và cần **Code Owner (`@zzzthanhvdatzzz`)** duyệt trước khi merge.
 
-## Các bước gửi thay đổi
+## Quy trình cho thành viên trong nhóm (`write`)
 
-1. Mở trang kho chính trên GitHub và bấm **Fork** (tạo bản sao về tài khoản GitHub cá nhân của bạn).
-2. Clone bản fork về máy:
+1. Lấy bản mới nhất từ `main` và tạo nhánh riêng:
    ```bash
-   git clone https://github.com/<tai-khoan-cua-ban>/cargo-hold-ai.git
-   cd cargo-hold-ai
-   git remote add upstream <URL-kho-chinh>
+   git fetch origin
+   git checkout -b ten-tinh-nang origin/main
    ```
-3. Trước khi làm việc mới, đồng bộ với kho chính và tạo nhánh riêng:
-   ```bash
-   git fetch upstream
-   git checkout -b ten-tinh-nang upstream/main
-   ```
-4. Sửa code, chạy kiểm thử rồi commit và đẩy lên bản fork của bạn:
+2. Sửa code, chạy kiểm thử, commit và đẩy lên nhánh riêng của bạn:
    ```bash
    git add -A
    git commit -m "Mô tả ngắn gọn thay đổi"
    git push -u origin ten-tinh-nang
    ```
-5. Vào GitHub bấm **Compare & pull request** để gửi Pull Request về nhánh `main` của kho chính. `@zzzthanhvdatzzz` sẽ xem và duyệt merge.
+3. Mở GitHub bấm **Compare & pull request** vào nhánh `main`. Chờ `@zzzthanhvdatzzz` xem xét và duyệt merge.
+
+*(Nếu đẩy thêm commit mới sau khi đã duyệt, phê duyệt cũ sẽ tự động hủy để duyệt lại. Nếu bạn là người ngoài không có quyền `write`, hãy Fork kho về tài khoản cá nhân rồi gửi Pull Request.)*
