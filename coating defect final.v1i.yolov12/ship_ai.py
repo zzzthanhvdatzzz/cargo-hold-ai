@@ -215,43 +215,58 @@ def ai_status() -> dict:
     }
 
 
-def _call_ollama(prompt: str, model: str) -> dict:
+def _call_ollama_text(
+    system_prompt: str,
+    user_prompt: str,
+    model: str,
+    json_schema: dict | None = None,
+    timeout: int = 120,
+) -> str:
     url = _ollama_url()
-    payload = {
+    payload: dict = {
         'model': model,
         'stream': False,
         'think': False,
-        'format': SHIP_SPEC_SCHEMA,
         'messages': [
-            {'role': 'system', 'content': SYSTEM_PROMPT},
-            {'role': 'user', 'content': f'Tạo thông số JSON cho tàu: {prompt}'},
+            {'role': 'system', 'content': system_prompt},
+            {'role': 'user', 'content': user_prompt},
         ],
         'options': {'temperature': 0.2},
     }
+    if json_schema is not None:
+        payload['format'] = json_schema
     try:
-        resp = requests.post(f'{url}/api/chat', json=payload, timeout=120)
+        resp = requests.post(f'{url}/api/chat', json=payload, timeout=timeout)
         if resp.status_code == 400:
             payload.pop('think', None)
-            resp = requests.post(f'{url}/api/chat', json=payload, timeout=120)
+            resp = requests.post(f'{url}/api/chat', json=payload, timeout=timeout)
     except requests.Timeout:
-        raise HTTPException(504, 'Ollama xử lý quá thời gian (120 giây); hãy thử lại')
+        raise HTTPException(504, f'Ollama xử lý quá thời gian ({timeout} giây); hãy thử lại')
     except requests.RequestException:
         raise HTTPException(503, 'Không kết nối được Ollama tại 127.0.0.1:11434')
     if resp.status_code != 200:
         raise HTTPException(502, f'Ollama trả về lỗi HTTP {resp.status_code}')
     try:
-        content = resp.json().get('message', {}).get('content', '')
+        return (resp.json().get('message', {}).get('content', '') or '').strip()
     except ValueError:
         raise HTTPException(502, 'Phản hồi từ Ollama không hợp lệ')
-    return _extract_json_object(content)
 
 
-def _call_anthropic(prompt: str, model: str) -> dict:
+def _call_anthropic_text(
+    system_prompt: str,
+    user_prompt: str,
+    model: str,
+    json_schema: dict | None = None,
+    timeout: int = 60,
+) -> str:
     try:
         import anthropic
     except ImportError:
         raise HTTPException(503, 'Chưa cài gói anthropic (chạy: pip install anthropic)')
-    client = anthropic.Anthropic(timeout=60.0)
+    client = anthropic.Anthropic(timeout=float(timeout))
+    output_config: dict = {'effort': 'low'}
+    if json_schema is not None:
+        output_config['format'] = {'type': 'json_schema', 'schema': json_schema}
     try:
         response = client.beta.messages.create(
             model=model,
@@ -259,12 +274,9 @@ def _call_anthropic(prompt: str, model: str) -> dict:
             thinking={'type': 'adaptive'},
             betas=['server-side-fallback-2026-07-01'],
             fallbacks='default',
-            system=SYSTEM_PROMPT,
-            messages=[{'role': 'user', 'content': f'Tạo thông số JSON cho tàu: {prompt}'}],
-            output_config={
-                'effort': 'low',
-                'format': {'type': 'json_schema', 'schema': SHIP_SPEC_SCHEMA},
-            },
+            system=system_prompt,
+            messages=[{'role': 'user', 'content': user_prompt}],
+            output_config=output_config,
         )
     except anthropic.AuthenticationError:
         raise HTTPException(502, 'ANTHROPIC_API_KEY không hợp lệ')
@@ -276,12 +288,16 @@ def _call_anthropic(prompt: str, model: str) -> dict:
         raise HTTPException(502, 'Lỗi kết nối Claude API')
 
     if response.stop_reason == 'refusal':
-        raise HTTPException(422, 'Claude từ chối yêu cầu này; hãy mô tả rõ thông số tàu cần dựng')
-    text = next((b.text for b in response.content if b.type == 'text'), '')
-    return _extract_json_object(text)
+        raise HTTPException(422, 'Claude từ chối yêu cầu này; hãy mô tả rõ nội dung cần xử lý')
+    return next((b.text for b in response.content if b.type == 'text'), '').strip()
 
 
-def _call_gemini(prompt: str, model: str) -> dict:
+def _call_gemini_text(
+    system_prompt: str,
+    user_prompt: str,
+    model: str,
+    json_schema: dict | None = None,
+) -> str:
     try:
         from google import genai
         from google.genai import types
@@ -291,30 +307,41 @@ def _call_gemini(prompt: str, model: str) -> dict:
     if not api_key:
         raise HTTPException(503, 'Chưa cấu hình GEMINI_API_KEY')
     client = genai.Client(api_key=api_key)
+    cfg_kwargs: dict = {'temperature': 0.2}
+    if json_schema is not None:
+        cfg_kwargs['response_mime_type'] = 'application/json'
     try:
         response = client.models.generate_content(
             model=model,
-            contents=f'{SYSTEM_PROMPT}\n\nYêu cầu tàu: {prompt}',
-            config=types.GenerateContentConfig(
-                response_mime_type='application/json',
-                temperature=0.2,
-            ),
+            contents=f'{system_prompt}\n\n{user_prompt}',
+            config=types.GenerateContentConfig(**cfg_kwargs),
         )
     except Exception:
         raise HTTPException(502, 'Lỗi gọi Gemini API; kiểm tra GEMINI_API_KEY và kết nối mạng')
-    return _extract_json_object(getattr(response, 'text', '') or '')
+    return (getattr(response, 'text', '') or '').strip()
 
 
-def generate_ship_spec(prompt: str, ships_dir: Path, provider: str | None = None) -> dict:
-    clean_prompt = (prompt or '').strip()
-    if not clean_prompt:
-        raise HTTPException(422, 'Hãy nhập tên hoặc mô tả tàu cần tạo')
-    if len(clean_prompt) > 1000:
-        raise HTTPException(422, 'Mô tả tàu tối đa 1000 ký tự')
+def _call_anthropic(prompt: str, model: str) -> dict:
+    return _extract_json_object(
+        _call_anthropic_text(SYSTEM_PROMPT, f'Tạo thông số JSON cho tàu: {prompt}', model, SHIP_SPEC_SCHEMA)
+    )
 
+
+def call_text_llm(
+    system_prompt: str,
+    user_prompt: str,
+    provider: str | None = None,
+    model: str | None = None,
+    json_schema: dict | None = None,
+    timeout: int = 120,
+) -> dict:
+    """Shared LLM entry point for all AI features (3D ship generator, report writer, etc.).
+
+    Returns {'provider': str, 'label': str, 'model': str, 'text': str}.
+    """
     status = ai_status()
     chosen = None
-    if provider and provider.strip().lower() in {'ollama', 'anthropic', 'gemini'}:
+    if provider and provider.strip():
         wanted = provider.strip().lower()
         chosen = next((a for a in status['available'] if a['provider'] == wanted), None)
         if not chosen:
@@ -325,16 +352,35 @@ def generate_ship_spec(prompt: str, ships_dir: Path, provider: str | None = None
         raise HTTPException(503, status['detail'])
 
     prov = chosen['provider']
-    model = chosen['model']
+    target_model = (model or '').strip() or chosen['model']
     if prov == 'ollama':
-        raw = _call_ollama(clean_prompt, model)
+        text = _call_ollama_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
     elif prov == 'anthropic':
-        raw = _call_anthropic(clean_prompt, model)
+        text = _call_anthropic_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
     elif prov == 'gemini':
-        raw = _call_gemini(clean_prompt, model)
+        text = _call_gemini_text(system_prompt, user_prompt, target_model, json_schema=json_schema)
     else:
         raise HTTPException(503, 'Nguồn AI không được hỗ trợ')
 
+    if not text:
+        raise HTTPException(502, 'AI trả về phản hồi rỗng')
+    return {'provider': prov, 'label': chosen['label'], 'model': target_model, 'text': text}
+
+
+def generate_ship_spec(prompt: str, ships_dir: Path, provider: str | None = None) -> dict:
+    clean_prompt = (prompt or '').strip()
+    if not clean_prompt:
+        raise HTTPException(422, 'Hãy nhập tên hoặc mô tả tàu cần tạo')
+    if len(clean_prompt) > 1000:
+        raise HTTPException(422, 'Mô tả tàu tối đa 1000 ký tự')
+
+    res = call_text_llm(
+        SYSTEM_PROMPT,
+        f'Tạo thông số JSON cho tàu: {clean_prompt}',
+        provider=provider,
+        json_schema=SHIP_SPEC_SCHEMA,
+    )
+    raw = _extract_json_object(res['text'])
     clamped = _clamp_llm_spec(raw)
     # Run through strict normalizer to guarantee valid dimensions and non-overlapping holds
     normalized = ship_importer.normalize_ship_spec(clamped, '', '', ships_dir)
@@ -352,9 +398,9 @@ def generate_ship_spec(prompt: str, ships_dir: Path, provider: str | None = None
         'colors': normalized['colors'],
     }
     return {
-        'provider': prov,
-        'label': chosen['label'],
-        'model': model,
+        'provider': res['provider'],
+        'label': res['label'],
+        'model': res['model'],
         'spec': preview_spec,
         'normalized': normalized,
     }

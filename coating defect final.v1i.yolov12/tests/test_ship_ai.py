@@ -141,3 +141,12 @@ def test_anthropic_refusal_and_structured_output(monkeypatch, tmp_path):
     with pytest.raises(ship_ai.HTTPException) as exc:
         ship_ai._call_anthropic('test ship', 'claude-opus-5-5')
     assert exc.value.status_code == 422
+
+
+def test_call_text_llm_plain_text_for_reports(monkeypatch):
+    _mock_ollama(monkeypatch, 'Báo cáo kiểm tra hầm số 1: phát hiện 2 vết dầu.')
+    res = ship_ai.call_text_llm('Bạn là trợ lý tổng hợp báo cáo.', 'Tổng hợp số liệu kiểm tra.')
+    assert res['provider'] == 'ollama'
+    assert res['model'] == 'gemma4:12b'
+    assert 'Báo cáo kiểm tra hầm số 1' in res['text']
+
