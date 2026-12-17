@@ -1,29 +1,32 @@
 """LLM integration for generating parametric 3D ship specifications.
 
 Supports local Ollama (default when running, zero API key required) plus optional
-Cloud APIs configured via environment variables or a private `.env` file:
-  - SHIP_AI_PROVIDER: auto | ollama | anthropic | gemini
+Cloud APIs configured via `.cargo_private/ai_config.json`, environment variables, or `.env`:
+  - SHIP_AI_PROVIDER: auto | ollama | anthropic | gemini | openai
   - OLLAMA_HOST: loopback URL only (default http://127.0.0.1:11434)
   - OLLAMA_MODEL: preferred Ollama chat model (default gemma4:12b)
   - ANTHROPIC_API_KEY / CLAUDE_SHIP_MODEL (default claude-opus-5-5)
   - GEMINI_API_KEY / GEMINI_SHIP_MODEL (default gemini-2.5-flash)
+  - OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_SHIP_MODEL (default gpt-4o-mini)
 """
 from __future__ import annotations
 
+import importlib.util
+import inspect
 import json
 import os
 import re
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import requests
 from fastapi import HTTPException
 
+import ai_config
 import ship_importer
 
 APP_DIR = Path(__file__).resolve().parent
-EMBEDDING_HINTS = ('embed', 'bge-', 'nomic-embed', 'mxbai-embed', 'minilm', 'rerank')
-LOOPBACK_HOSTS = {'127.0.0.1', 'localhost', '::1'}
+EMBEDDING_HINTS = ai_config.EMBEDDING_HINTS
+LOOPBACK_HOSTS = ai_config.LOOPBACK_HOSTS
 
 SYSTEM_PROMPT = (
     'Bạn là kỹ sư thiết kế tàu thủy chuyên nghiệp. Nhiệm vụ: dựa vào tên hoặc mô tả tàu '
@@ -75,23 +78,12 @@ SHIP_SPEC_SCHEMA = {
 
 
 def _load_env() -> None:
-    try:
-        from dotenv import load_dotenv
-        env_path = APP_DIR / '.env'
-        if env_path.is_file():
-            load_dotenv(env_path, override=False)
-    except ImportError:
-        pass
+    ai_config.load_dotenv_if_present()
 
 
 def _ollama_url() -> str:
-    raw = (os.getenv('OLLAMA_HOST') or 'http://127.0.0.1:11434').strip().rstrip('/')
-    if '://' not in raw:
-        raw = 'http://' + raw
-    parsed = urlsplit(raw)
-    if parsed.scheme not in {'http', 'https'} or (parsed.hostname or '').lower() not in LOOPBACK_HOSTS:
-        raise HTTPException(400, 'OLLAMA_HOST chỉ được phép trỏ tới địa chỉ cục bộ (127.0.0.1 / localhost)')
-    return f'{parsed.scheme}://{parsed.netloc}'
+    host = ai_config.resolve_runtime_config()['providers']['ollama']['host']
+    return ai_config.validate_ollama_host(host)
 
 
 def _ollama_models() -> list[str]:
@@ -107,7 +99,7 @@ def _ollama_models() -> list[str]:
 
 
 def _pick_ollama_model(models: list[str]) -> str:
-    preferred = (os.getenv('OLLAMA_MODEL') or '').strip()
+    preferred = (ai_config.resolve_runtime_config()['providers']['ollama'].get('configured_model') or '').strip()
     if preferred and preferred in models:
         return preferred
     for hint in ('gemma4', 'qwen', 'llama3', 'gemma', 'mistral'):
@@ -118,8 +110,7 @@ def _pick_ollama_model(models: list[str]) -> str:
 
 
 def _has_package(name: str) -> bool:
-    import importlib.util
-    return importlib.util.find_spec(name) is not None
+    return ai_config._has_package(name)
 
 
 def _extract_json_object(text: str) -> dict:
@@ -165,22 +156,29 @@ def _clamp_llm_spec(raw: dict) -> dict:
     return out
 
 
-def ai_status() -> dict:
-    _load_env()
-    mode = (os.getenv('SHIP_AI_PROVIDER') or 'auto').strip().lower()
+def ai_status(config_path: Path | None = None) -> dict:
+    runtime = ai_config.resolve_runtime_config(config_path)
+    mode = runtime['provider']
+    cfg = runtime['providers']
     available: list[dict] = []
 
-    if os.getenv('ANTHROPIC_API_KEY') and _has_package('anthropic'):
+    if cfg['anthropic']['api_key'] and _has_package('anthropic'):
         available.append({
             'provider': 'anthropic',
-            'model': os.getenv('CLAUDE_SHIP_MODEL') or 'claude-opus-5-5',
+            'model': cfg['anthropic']['model'],
             'label': 'Claude API',
         })
-    if os.getenv('GEMINI_API_KEY') and _has_package('google.genai'):
+    if cfg['gemini']['api_key'] and _has_package('google.genai'):
         available.append({
             'provider': 'gemini',
-            'model': os.getenv('GEMINI_SHIP_MODEL') or 'gemini-2.5-flash',
+            'model': cfg['gemini']['model'],
             'label': 'Gemini API',
+        })
+    if cfg['openai']['api_key']:
+        available.append({
+            'provider': 'openai',
+            'model': cfg['openai']['model'],
+            'label': 'OpenAI / Tương thích OpenAI',
         })
     ollama_models = _ollama_models()
     if ollama_models:
@@ -191,7 +189,7 @@ def ai_status() -> dict:
         })
 
     selected = None
-    if mode in {'anthropic', 'gemini', 'ollama'}:
+    if mode in {'anthropic', 'gemini', 'openai', 'ollama'}:
         selected = next((a for a in available if a['provider'] == mode), None)
     else:
         selected = available[0] if available else None
@@ -205,13 +203,31 @@ def ai_status() -> dict:
             'available': available,
             'detail': f"{selected['label']} ({selected['model']})",
         }
+
+    if mode == 'anthropic':
+        if not _has_package('anthropic'):
+            detail = 'Chưa cài gói anthropic (chạy: pip install anthropic)'
+        else:
+            detail = 'Chưa cấu hình ANTHROPIC_API_KEY trong Cấu hình AI hoặc .env'
+    elif mode == 'gemini':
+        if not _has_package('google.genai'):
+            detail = 'Chưa cài gói google-genai (chạy: pip install google-genai)'
+        else:
+            detail = 'Chưa cấu hình GEMINI_API_KEY trong Cấu hình AI hoặc .env'
+    elif mode == 'openai':
+        detail = 'Chưa cấu hình API key OpenAI / tương thích trong Cấu hình AI hoặc .env'
+    elif mode == 'ollama':
+        detail = 'Chưa kết nối được Ollama cục bộ hoặc chưa có model phù hợp tại địa chỉ đã cấu hình'
+    else:
+        detail = 'Chưa kết nối AI (bật Ollama cục bộ hoặc cấu hình API key trong Cấu hình AI / .env)'
+
     return {
         'ready': False,
         'provider': mode,
         'model': '',
         'label': '',
-        'available': [],
-        'detail': 'Chưa kết nối AI (bật Ollama cục bộ hoặc cấu hình ANTHROPIC_API_KEY / GEMINI_API_KEY trong .env)',
+        'available': available,
+        'detail': detail,
     }
 
 
@@ -258,12 +274,21 @@ def _call_anthropic_text(
     model: str,
     json_schema: dict | None = None,
     timeout: int = 60,
+    api_key: str | None = None,
 ) -> str:
     try:
         import anthropic
     except ImportError:
         raise HTTPException(503, 'Chưa cài gói anthropic (chạy: pip install anthropic)')
-    client = anthropic.Anthropic(timeout=float(timeout))
+    client_kwargs: dict = {'timeout': float(timeout)}
+    explicit_key = (api_key or '').strip()
+    if explicit_key:
+        client_kwargs['api_key'] = explicit_key
+    else:
+        rt = ai_config.resolve_runtime_config()['providers']['anthropic']
+        if rt['key_source'] == 'saved' and rt['api_key']:
+            client_kwargs['api_key'] = rt['api_key']
+    client = anthropic.Anthropic(**client_kwargs)
     output_config: dict = {'effort': 'low'}
     if json_schema is not None:
         output_config['format'] = {'type': 'json_schema', 'schema': json_schema}
@@ -286,6 +311,10 @@ def _call_anthropic_text(
         raise HTTPException(504, 'Claude API phản hồi quá thời gian')
     except anthropic.APIError:
         raise HTTPException(502, 'Lỗi kết nối Claude API')
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(502, 'Lỗi kết nối Claude API')
 
     if response.stop_reason == 'refusal':
         raise HTTPException(422, 'Claude từ chối yêu cầu này; hãy mô tả rõ nội dung cần xử lý')
@@ -297,28 +326,134 @@ def _call_gemini_text(
     user_prompt: str,
     model: str,
     json_schema: dict | None = None,
+    timeout: int = 60,
+    api_key: str | None = None,
 ) -> str:
     try:
         from google import genai
         from google.genai import types
     except ImportError:
         raise HTTPException(503, 'Chưa cài gói google-genai (chạy: pip install google-genai)')
-    api_key = os.getenv('GEMINI_API_KEY')
-    if not api_key:
+    key = (
+        (api_key or '').strip()
+        or ai_config.resolve_runtime_config()['providers']['gemini']['api_key']
+        or (os.getenv('GEMINI_API_KEY') or '').strip()
+    )
+    if not key:
         raise HTTPException(503, 'Chưa cấu hình GEMINI_API_KEY')
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=key)
     cfg_kwargs: dict = {'temperature': 0.2}
     if json_schema is not None:
         cfg_kwargs['response_mime_type'] = 'application/json'
+    if hasattr(types, 'HttpOptions'):
+        cfg_kwargs['http_options'] = types.HttpOptions(timeout=int(timeout * 1000))
     try:
         response = client.models.generate_content(
             model=model,
             contents=f'{system_prompt}\n\n{user_prompt}',
             config=types.GenerateContentConfig(**cfg_kwargs),
         )
-    except Exception:
+    except Exception as exc:
+        code = getattr(exc, 'code', None) or getattr(exc, 'status_code', None)
+        name = type(exc).__name__.lower()
+        msg = str(exc).lower()
+        if isinstance(exc, TimeoutError) or 'timeout' in name or 'timed out' in msg or code in {408, 504}:
+            raise HTTPException(504, 'Gemini API phản hồi quá thời gian')
+        if code in {401, 403}:
+            raise HTTPException(502, 'GEMINI_API_KEY không hợp lệ hoặc không đủ quyền')
+        if code == 404:
+            raise HTTPException(502, f'Không tìm thấy model Gemini "{model}"')
+        if code == 429:
+            raise HTTPException(429, 'Gemini API đang bị giới hạn hạn mức; thử lại sau')
         raise HTTPException(502, 'Lỗi gọi Gemini API; kiểm tra GEMINI_API_KEY và kết nối mạng')
     return (getattr(response, 'text', '') or '').strip()
+
+
+def _call_openai_text(
+    system_prompt: str,
+    user_prompt: str,
+    model: str,
+    json_schema: dict | None = None,
+    timeout: int = 60,
+    api_key: str | None = None,
+    base_url: str | None = None,
+) -> str:
+    runtime = ai_config.resolve_runtime_config()['providers']['openai']
+    key = (api_key or '').strip() or runtime['api_key'] or (os.getenv('OPENAI_API_KEY') or '').strip()
+    if not key:
+        raise HTTPException(503, 'Chưa cấu hình API key OpenAI / dịch vụ tương thích')
+    raw_base = (base_url or '').strip() or runtime['base_url'] or ai_config.PROVIDER_DEFAULTS['openai']['default_base_url']
+    clean_base = ai_config.validate_openai_base_url(raw_base) or ai_config.PROVIDER_DEFAULTS['openai']['default_base_url']
+    payload: dict = {
+        'model': model,
+        'temperature': 0.2,
+        'messages': [
+            {'role': 'system', 'content': system_prompt},
+            {'role': 'user', 'content': user_prompt},
+        ],
+    }
+    if json_schema is not None:
+        payload['response_format'] = {'type': 'json_object'}
+    headers = {
+        'Authorization': f'Bearer {key}',
+        'Content-Type': 'application/json',
+    }
+    def _post_no_redirects(req_payload: dict):
+        try:
+            params = inspect.signature(requests.post).parameters.values()
+            accepts_redirects = any(
+                p.name == 'allow_redirects' or p.kind == inspect.Parameter.VAR_KEYWORD
+                for p in params
+            )
+        except (TypeError, ValueError):
+            accepts_redirects = True
+        if accepts_redirects:
+            return requests.post(
+                f'{clean_base}/chat/completions',
+                headers=headers,
+                json=req_payload,
+                timeout=timeout,
+                allow_redirects=False,
+            )
+        return requests.post(
+            f'{clean_base}/chat/completions',
+            headers=headers,
+            json=req_payload,
+            timeout=timeout,
+        )
+
+    try:
+        resp = _post_no_redirects(payload)
+        if resp.status_code == 400 and 'response_format' in payload:
+            payload.pop('response_format', None)
+            resp = _post_no_redirects(payload)
+    except requests.Timeout:
+        raise HTTPException(504, f'OpenAI / dịch vụ tương thích xử lý quá thời gian ({timeout} giây)')
+    except requests.RequestException:
+        raise HTTPException(502, 'Không kết nối được tới dịch vụ OpenAI / tương thích OpenAI')
+
+    if 300 <= resp.status_code < 400:
+        raise HTTPException(502, 'Dịch vụ OpenAI / tương thích trả về chuyển hướng không hợp lệ')
+    if resp.status_code in {401, 403}:
+        raise HTTPException(502, 'API key OpenAI / dịch vụ tương thích không hợp lệ')
+    if resp.status_code == 404:
+        raise HTTPException(502, f'Không tìm thấy endpoint hoặc model OpenAI "{model}"')
+    if resp.status_code == 429:
+        raise HTTPException(429, 'OpenAI / dịch vụ tương thích đang bị giới hạn tần suất hoặc hết hạn mức')
+    if resp.status_code != 200:
+        raise HTTPException(502, f'OpenAI / dịch vụ tương thích trả về lỗi HTTP {resp.status_code}')
+
+    try:
+        data = resp.json()
+        choices = data.get('choices') or []
+        content = choices[0]['message']['content']
+        if isinstance(content, list):
+            return ''.join(part.get('text', '') for part in content if isinstance(part, dict)).strip()
+        if isinstance(content, str):
+            return content.strip()
+        return ''
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise HTTPException(502, 'Phản hồi từ OpenAI / dịch vụ tương thích không hợp lệ')
 
 
 def _call_anthropic(prompt: str, model: str) -> dict:
@@ -358,13 +493,130 @@ def call_text_llm(
     elif prov == 'anthropic':
         text = _call_anthropic_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
     elif prov == 'gemini':
-        text = _call_gemini_text(system_prompt, user_prompt, target_model, json_schema=json_schema)
+        text = _call_gemini_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
+    elif prov == 'openai':
+        text = _call_openai_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
     else:
         raise HTTPException(503, 'Nguồn AI không được hỗ trợ')
 
     if not text:
         raise HTTPException(502, 'AI trả về phản hồi rỗng')
     return {'provider': prov, 'label': chosen['label'], 'model': target_model, 'text': text}
+
+
+def test_ai_connection(payload: dict | None = None, config_path: Path | None = None) -> dict:
+    data = payload if isinstance(payload, dict) else {}
+    runtime = ai_config.resolve_runtime_config(config_path)
+
+    raw_prov = data.get('provider')
+    if raw_prov is not None and not isinstance(raw_prov, str):
+        raise HTTPException(422, 'Nhà cung cấp AI không hợp lệ')
+    prov = (raw_prov.strip().lower() if isinstance(raw_prov, str) and raw_prov.strip() else runtime['provider'])
+    if prov not in ai_config.VALID_PROVIDERS:
+        raise HTTPException(422, 'Nhà cung cấp AI không hợp lệ')
+
+    auto_model = ''
+    if prov == 'auto':
+        status = ai_status(config_path=config_path)
+        if not status['ready']:
+            raise HTTPException(503, status['detail'])
+        prov = status['provider']
+        auto_model = status['model']
+
+    if prov == 'ollama':
+        raw_host = data.get('host')
+        if raw_host is not None and not isinstance(raw_host, str):
+            raise HTTPException(422, 'host không hợp lệ')
+        host_input = raw_host.strip() if isinstance(raw_host, str) and raw_host.strip() else runtime['providers']['ollama']['host']
+        url = ai_config.validate_ollama_host(host_input)
+        try:
+            tags_resp = requests.get(f'{url}/api/tags', timeout=3.0)
+        except requests.Timeout:
+            raise HTTPException(504, 'Ollama phản hồi quá thời gian khi kiểm tra danh sách model')
+        except requests.RequestException:
+            raise HTTPException(503, f'Không kết nối được Ollama tại {url}')
+        if tags_resp.status_code != 200:
+            raise HTTPException(502, f'Ollama trả về lỗi HTTP {tags_resp.status_code}')
+        try:
+            raw_models = [m.get('name', '') for m in tags_resp.json().get('models', []) if m.get('name')]
+        except ValueError:
+            raise HTTPException(502, 'Phản hồi /api/tags từ Ollama không hợp lệ')
+        models = [m for m in raw_models if not any(h in m.lower() for h in EMBEDDING_HINTS)]
+        if not models:
+            raise HTTPException(503, 'Ollama đang chạy nhưng chưa có model hội thoại; hãy tải model trước')
+        raw_model = data.get('model')
+        target_model = ai_config._validate_model(raw_model) if raw_model is not None else ''
+        if not target_model:
+            target_model = auto_model or _pick_ollama_model(models)
+        if target_model not in models:
+            raise HTTPException(502, f'Ollama chưa có model "{target_model}"')
+        try:
+            chat_resp = requests.post(
+                f'{url}/api/chat',
+                json={
+                    'model': target_model,
+                    'stream': False,
+                    'think': False,
+                    'messages': [{'role': 'user', 'content': 'Trả lời đúng 1 từ: OK'}],
+                    'options': {'temperature': 0.0},
+                },
+                timeout=20,
+            )
+            if chat_resp.status_code == 400:
+                chat_resp = requests.post(
+                    f'{url}/api/chat',
+                    json={
+                        'model': target_model,
+                        'stream': False,
+                        'messages': [{'role': 'user', 'content': 'Trả lời đúng 1 từ: OK'}],
+                        'options': {'temperature': 0.0},
+                    },
+                    timeout=20,
+                )
+        except requests.Timeout:
+            raise HTTPException(504, f'Ollama phản hồi quá thời gian với model "{target_model}"')
+        except requests.RequestException:
+            raise HTTPException(503, f'Không kết nối được Ollama tại {url}')
+        if chat_resp.status_code != 200:
+            raise HTTPException(502, f'Ollama trả về lỗi HTTP {chat_resp.status_code}')
+        return {
+            'ok': True,
+            'provider': 'ollama',
+            'model': target_model,
+            'detail': f'Kết nối Ollama thành công ({target_model})',
+        }
+
+    rt_prov = runtime['providers'][prov]
+    meta = ai_config.PROVIDER_DEFAULTS[prov]
+    raw_model = data.get('model')
+    target_model = (ai_config._validate_model(raw_model) if raw_model is not None else '') or auto_model or rt_prov['model']
+    raw_key = data.get('api_key')
+    key = (ai_config._validate_api_key(raw_key) if raw_key is not None else '') or rt_prov['api_key']
+    if not key:
+        raise HTTPException(422, f'Chưa có API key cho {meta["label"]}')
+
+    sys_ping = 'Bạn là trợ lý kiểm tra kết nối.'
+    usr_ping = 'Trả lời đúng 1 từ: OK'
+    if prov == 'anthropic':
+        reply = _call_anthropic_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key)
+    elif prov == 'gemini':
+        reply = _call_gemini_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key)
+    else:
+        raw_base = data.get('base_url')
+        if raw_base is not None and not isinstance(raw_base, str):
+            raise HTTPException(422, 'base_url không hợp lệ')
+        base_input = raw_base.strip() if isinstance(raw_base, str) and raw_base.strip() else rt_prov['base_url']
+        clean_base = ai_config.validate_openai_base_url(base_input) or meta['default_base_url']
+        reply = _call_openai_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key, base_url=clean_base)
+
+    if not reply:
+        raise HTTPException(502, f'{meta["label"]} trả về phản hồi rỗng')
+    return {
+        'ok': True,
+        'provider': prov,
+        'model': target_model,
+        'detail': f'Kết nối {meta["label"]} thành công ({target_model})',
+    }
 
 
 def generate_ship_spec(prompt: str, ships_dir: Path, provider: str | None = None) -> dict:

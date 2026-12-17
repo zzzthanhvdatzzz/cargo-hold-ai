@@ -7,9 +7,18 @@ import pytest
 import requests
 
 from test_inspection_api import api, login
+import ai_config
 import inspection_domain
 import ship_ai
 import ship_importer
+
+
+@pytest.fixture(autouse=True)
+def _isolate_ai_config(tmp_path, monkeypatch):
+    monkeypatch.setattr(ai_config, 'CONFIG_PATH', tmp_path / 'ai_config.json')
+    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+    monkeypatch.delenv('OPENAI_BASE_URL', raising=False)
+    monkeypatch.delenv('OPENAI_SHIP_MODEL', raising=False)
 
 
 SAMPLE_LLM_JSON = {
@@ -149,4 +158,149 @@ def test_call_text_llm_plain_text_for_reports(monkeypatch):
     assert res['provider'] == 'ollama'
     assert res['model'] == 'gemma4:12b'
     assert 'Báo cáo kiểm tra hầm số 1' in res['text']
+
+
+def test_ai_config_priority_overrides_env_for_ollama_and_cloud(monkeypatch):
+    monkeypatch.setenv('SHIP_AI_PROVIDER', 'ollama')
+    monkeypatch.setenv('OLLAMA_MODEL', 'llama3.2:latest')
+    monkeypatch.setattr(ship_ai, '_ollama_models', lambda: ['gemma4:12b', 'llama3.2:latest'])
+
+    assert ship_ai.ai_status()['model'] == 'llama3.2:latest'
+
+    ai_config.update_config({'provider': 'ollama', 'model': 'gemma4:12b'})
+    st = ship_ai.ai_status()
+    assert st['ready'] is True
+    assert st['provider'] == 'ollama'
+    assert st['model'] == 'gemma4:12b'
+
+    ai_config.update_config({
+        'provider': 'openai',
+        'model': 'deepseek-chat',
+        'base_url': 'https://api.deepseek.com/v1/',
+        'api_key': 'sk-saved-secret-9999',
+    })
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-env-secret-1111')
+    monkeypatch.setenv('OPENAI_SHIP_MODEL', 'gpt-4o-mini')
+    st_cloud = ship_ai.ai_status()
+    assert st_cloud['ready'] is True
+    assert st_cloud['provider'] == 'openai'
+    assert st_cloud['model'] == 'deepseek-chat'
+    rt = ai_config.resolve_runtime_config()['providers']['openai']
+    assert rt['api_key'] == 'sk-saved-secret-9999'
+    assert rt['key_source'] == 'saved'
+    assert rt['base_url'] == 'https://api.deepseek.com/v1'
+
+
+def test_openai_compatible_call_text_llm_and_ssrf_guard(monkeypatch):
+    ai_config.update_config({
+        'provider': 'openai',
+        'model': 'openai/gpt-4o-mini',
+        'base_url': 'https://openrouter.ai/api/v1',
+        'api_key': 'sk-or-v1-supersecret1234',
+    })
+    monkeypatch.setattr(ship_ai, '_ollama_models', lambda: [])
+
+    calls = []
+
+    def fake_post(url, headers=None, json=None, timeout=None, allow_redirects=None):
+        assert allow_redirects is False
+        calls.append((url, headers, dict(json), timeout))
+        if len(calls) == 1:
+            return SimpleNamespace(status_code=400, json=lambda: {'error': 'response_format unsupported'})
+        return SimpleNamespace(
+            status_code=200,
+            json=lambda: {'choices': [{'message': {'content': '{"ok": true}'}}]},
+        )
+
+    monkeypatch.setattr(requests, 'post', fake_post)
+
+    res = ship_ai.call_text_llm(
+        'system',
+        'user',
+        json_schema={'type': 'object'},
+        timeout=45,
+    )
+    assert res['provider'] == 'openai'
+    assert res['model'] == 'openai/gpt-4o-mini'
+    assert res['text'] == '{"ok": true}'
+    assert len(calls) == 2
+    assert calls[0][0] == 'https://openrouter.ai/api/v1/chat/completions'
+    assert calls[0][1]['Authorization'] == 'Bearer sk-or-v1-supersecret1234'
+    assert calls[0][2]['response_format'] == {'type': 'json_object'}
+    assert 'response_format' not in calls[1][2]
+    assert calls[1][3] == 45
+
+    def fake_redirect(url, headers=None, json=None, timeout=None, allow_redirects=None):
+        assert allow_redirects is False
+        return SimpleNamespace(status_code=302, json=lambda: {})
+
+    monkeypatch.setattr(requests, 'post', fake_redirect)
+    with pytest.raises(ship_ai.HTTPException) as redir_exc:
+        ship_ai.call_text_llm('system', 'user')
+    assert redir_exc.value.status_code == 502
+
+    def fake_401(url, headers=None, json=None, timeout=None, allow_redirects=None):
+        assert allow_redirects is False
+        return SimpleNamespace(status_code=401, json=lambda: {})
+
+    monkeypatch.setattr(requests, 'post', fake_401)
+    with pytest.raises(ship_ai.HTTPException) as exc:
+        ship_ai.call_text_llm('system', 'user')
+    assert exc.value.status_code == 502
+    assert 'sk-or-v1-supersecret1234' not in exc.value.detail
+
+    for bad_url in (
+        'http://api.openai.com/v1',
+        'https://169.254.169.254/latest/meta-data',
+        'https://127.1/v1',
+        'https://0x7f000001/v1',
+        'https://2130706433/v1',
+        'https://0177.0.0.1/v1',
+        'https://0/v1',
+        'https://intranet/v1',
+    ):
+        with pytest.raises(ship_ai.HTTPException) as ssrf_exc:
+            ai_config.validate_openai_base_url(bad_url)
+        assert ssrf_exc.value.status_code == 422
+
+
+def test_anthropic_unexpected_exception_sanitized_and_config_replace_retry(monkeypatch):
+    class FakeUnexpectedClient:
+        def __init__(self, timeout=None, api_key=None):
+            self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+
+        def _create(self, **kwargs):
+            raise RuntimeError('unexpected socket error sk-ant-leak-9999')
+
+    class FakeError(Exception):
+        pass
+
+    fake_mod = SimpleNamespace(
+        Anthropic=FakeUnexpectedClient,
+        AuthenticationError=FakeError,
+        RateLimitError=FakeError,
+        APITimeoutError=FakeError,
+        APIError=FakeError,
+    )
+    monkeypatch.setitem(sys.modules, 'anthropic', fake_mod)
+    with pytest.raises(ship_ai.HTTPException) as exc:
+        ship_ai._call_anthropic_text('sys', 'usr', 'claude-opus-5-5', api_key='sk-ant-leak-9999')
+    assert exc.value.status_code == 502
+    assert 'sk-ant-leak-9999' not in exc.value.detail
+
+    # Windows os.replace retry on transient PermissionError
+    import os
+    real_replace = os.replace
+    attempts = {'n': 0}
+
+    def flaky_replace(src, dst):
+        attempts['n'] += 1
+        if attempts['n'] < 3:
+            raise PermissionError('transient lock')
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(os, 'replace', flaky_replace)
+    pub = ai_config.update_config({'provider': 'ollama', 'model': 'gemma4:12b'})
+    assert pub['provider'] == 'ollama'
+    assert attempts['n'] == 3
 
