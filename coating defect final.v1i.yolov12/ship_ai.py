@@ -81,14 +81,14 @@ def _load_env() -> None:
     ai_config.load_dotenv_if_present()
 
 
-def _ollama_url() -> str:
-    host = ai_config.resolve_runtime_config()['providers']['ollama']['host']
+def _ollama_url(config_path: Path | None = None) -> str:
+    host = ai_config.resolve_runtime_config(config_path)['providers']['ollama']['host']
     return ai_config.validate_ollama_host(host)
 
 
-def _ollama_models() -> list[str]:
+def _ollama_models(config_path: Path | None = None) -> list[str]:
     try:
-        url = _ollama_url()
+        url = _ollama_url(config_path=config_path)
         resp = requests.get(f'{url}/api/tags', timeout=2.0)
         if resp.status_code != 200:
             return []
@@ -98,8 +98,27 @@ def _ollama_models() -> list[str]:
         return []
 
 
-def _pick_ollama_model(models: list[str]) -> str:
-    preferred = (ai_config.resolve_runtime_config()['providers']['ollama'].get('configured_model') or '').strip()
+def _call_ollama_models(config_path: Path | None = None) -> list[str]:
+    try:
+        params = list(inspect.signature(_ollama_models).parameters.values())
+    except (TypeError, ValueError):
+        return _ollama_models()
+    if not params:
+        return _ollama_models()
+    if any(
+        p.kind in (
+            inspect.Parameter.POSITIONAL_ONLY,
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            inspect.Parameter.VAR_POSITIONAL,
+        )
+        for p in params
+    ):
+        return _ollama_models(config_path)
+    return _ollama_models(config_path=config_path)
+
+
+def _pick_ollama_model(models: list[str], config_path: Path | None = None) -> str:
+    preferred = (ai_config.resolve_runtime_config(config_path)['providers']['ollama'].get('configured_model') or '').strip()
     if preferred and preferred in models:
         return preferred
     for hint in ('gemma4', 'qwen', 'llama3', 'gemma', 'mistral'):
@@ -180,11 +199,11 @@ def ai_status(config_path: Path | None = None) -> dict:
             'model': cfg['openai']['model'],
             'label': 'OpenAI / Tương thích OpenAI',
         })
-    ollama_models = _ollama_models()
+    ollama_models = _call_ollama_models(config_path)
     if ollama_models:
         available.append({
             'provider': 'ollama',
-            'model': _pick_ollama_model(ollama_models),
+            'model': _pick_ollama_model(ollama_models, config_path=config_path),
             'label': 'Ollama cục bộ',
         })
 
@@ -237,8 +256,9 @@ def _call_ollama_text(
     model: str,
     json_schema: dict | None = None,
     timeout: int = 120,
+    config_path: Path | None = None,
 ) -> str:
-    url = _ollama_url()
+    url = _ollama_url(config_path=config_path)
     payload: dict = {
         'model': model,
         'stream': False,
@@ -275,6 +295,7 @@ def _call_anthropic_text(
     json_schema: dict | None = None,
     timeout: int = 60,
     api_key: str | None = None,
+    config_path: Path | None = None,
 ) -> str:
     try:
         import anthropic
@@ -285,7 +306,7 @@ def _call_anthropic_text(
     if explicit_key:
         client_kwargs['api_key'] = explicit_key
     else:
-        rt = ai_config.resolve_runtime_config()['providers']['anthropic']
+        rt = ai_config.resolve_runtime_config(config_path)['providers']['anthropic']
         if rt['key_source'] == 'saved' and rt['api_key']:
             client_kwargs['api_key'] = rt['api_key']
     client = anthropic.Anthropic(**client_kwargs)
@@ -328,6 +349,7 @@ def _call_gemini_text(
     json_schema: dict | None = None,
     timeout: int = 60,
     api_key: str | None = None,
+    config_path: Path | None = None,
 ) -> str:
     try:
         from google import genai
@@ -336,7 +358,7 @@ def _call_gemini_text(
         raise HTTPException(503, 'Chưa cài gói google-genai (chạy: pip install google-genai)')
     key = (
         (api_key or '').strip()
-        or ai_config.resolve_runtime_config()['providers']['gemini']['api_key']
+        or ai_config.resolve_runtime_config(config_path)['providers']['gemini']['api_key']
         or (os.getenv('GEMINI_API_KEY') or '').strip()
     )
     if not key:
@@ -377,8 +399,9 @@ def _call_openai_text(
     timeout: int = 60,
     api_key: str | None = None,
     base_url: str | None = None,
+    config_path: Path | None = None,
 ) -> str:
-    runtime = ai_config.resolve_runtime_config()['providers']['openai']
+    runtime = ai_config.resolve_runtime_config(config_path)['providers']['openai']
     key = (api_key or '').strip() or runtime['api_key'] or (os.getenv('OPENAI_API_KEY') or '').strip()
     if not key:
         raise HTTPException(503, 'Chưa cấu hình API key OpenAI / dịch vụ tương thích')
@@ -476,8 +499,8 @@ def call_text_llm(
     """
     status = ai_status()
     chosen = None
-    if provider and provider.strip():
-        wanted = provider.strip().lower()
+    wanted = (provider or '').strip().lower()
+    if wanted and wanted != 'auto':
         chosen = next((a for a in status['available'] if a['provider'] == wanted), None)
         if not chosen:
             raise HTTPException(503, f'Nguồn AI "{wanted}" chưa sẵn sàng trên máy chủ')
@@ -547,7 +570,7 @@ def test_ai_connection(payload: dict | None = None, config_path: Path | None = N
         raw_model = data.get('model')
         target_model = ai_config._validate_model(raw_model) if raw_model is not None else ''
         if not target_model:
-            target_model = auto_model or _pick_ollama_model(models)
+            target_model = auto_model or _pick_ollama_model(models, config_path=config_path)
         if target_model not in models:
             raise HTTPException(502, f'Ollama chưa có model "{target_model}"')
         try:
@@ -598,16 +621,16 @@ def test_ai_connection(payload: dict | None = None, config_path: Path | None = N
     sys_ping = 'Bạn là trợ lý kiểm tra kết nối.'
     usr_ping = 'Trả lời đúng 1 từ: OK'
     if prov == 'anthropic':
-        reply = _call_anthropic_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key)
+        reply = _call_anthropic_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key, config_path=config_path)
     elif prov == 'gemini':
-        reply = _call_gemini_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key)
+        reply = _call_gemini_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key, config_path=config_path)
     else:
         raw_base = data.get('base_url')
         if raw_base is not None and not isinstance(raw_base, str):
             raise HTTPException(422, 'base_url không hợp lệ')
         base_input = raw_base.strip() if isinstance(raw_base, str) and raw_base.strip() else rt_prov['base_url']
         clean_base = ai_config.validate_openai_base_url(base_input) or meta['default_base_url']
-        reply = _call_openai_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key, base_url=clean_base)
+        reply = _call_openai_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key, base_url=clean_base, config_path=config_path)
 
     if not reply:
         raise HTTPException(502, f'{meta["label"]} trả về phản hồi rỗng')

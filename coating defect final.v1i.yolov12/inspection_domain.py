@@ -582,7 +582,7 @@ def install_routes(app, get_store):
     @app.get('/api/ai-config')
     async def get_ai_config(request: Request):
         config_path = Path(get_store().directory) / 'ai_config.json'
-        ollama_models = await run_in_threadpool(ship_ai._ollama_models)
+        ollama_models = await run_in_threadpool(ship_ai._call_ollama_models, config_path)
         cfg = await run_in_threadpool(ai_config.get_public_config, ollama_models, config_path)
         active = await run_in_threadpool(ship_ai.ai_status, config_path)
         return {**cfg, 'active': active}
@@ -595,7 +595,7 @@ def install_routes(app, get_store):
         fields(data, ('provider', 'model', 'api_key', 'base_url', 'host', 'clear_key'))
         config_path = Path(get_store().directory) / 'ai_config.json'
         await run_in_threadpool(ai_config.update_config, data, config_path)
-        ollama_models = await run_in_threadpool(ship_ai._ollama_models)
+        ollama_models = await run_in_threadpool(ship_ai._call_ollama_models, config_path)
         cfg = await run_in_threadpool(ai_config.get_public_config, ollama_models, config_path)
         active = await run_in_threadpool(ship_ai.ai_status, config_path)
         return {'ok': True, **cfg, 'active': active}
@@ -606,7 +606,7 @@ def install_routes(app, get_store):
             raise HTTPException(403, 'Chỉ quản trị viên được thay đổi cấu hình AI dùng chung')
         config_path = Path(get_store().directory) / 'ai_config.json'
         await run_in_threadpool(ai_config.delete_provider_key, provider, config_path)
-        ollama_models = await run_in_threadpool(ship_ai._ollama_models)
+        ollama_models = await run_in_threadpool(ship_ai._call_ollama_models, config_path)
         cfg = await run_in_threadpool(ai_config.get_public_config, ollama_models, config_path)
         active = await run_in_threadpool(ship_ai.ai_status, config_path)
         return {'ok': True, **cfg, 'active': active}

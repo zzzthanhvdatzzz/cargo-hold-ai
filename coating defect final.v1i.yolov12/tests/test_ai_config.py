@@ -865,3 +865,140 @@ def test_ai_config_admin_crud_test_and_validation(api, monkeypatch):
     assert del_json['providers']['openai']['has_key'] is False
     assert del_json['providers']['openai']['key_source'] == 'none'
     assert ai_config.resolve_runtime_config()['providers']['openai']['api_key'] == ''
+
+
+# ---------------------------------------------------------------------------
+# 6. Regression tests for Fixes #2 & #3
+# ---------------------------------------------------------------------------
+
+
+def test_ollama_helpers_and_routes_forward_custom_config_path(api, tmp_path, monkeypatch):
+    client, store, _ = api
+    login(api)
+
+    # Keep global ai_config.CONFIG_PATH pointing elsewhere with different host/model
+    elsewhere = tmp_path / 'elsewhere' / 'ai_config.json'
+    monkeypatch.setattr(ai_config, 'CONFIG_PATH', elsewhere)
+    ai_config.update_config({'provider': 'ollama', 'host': 'http://127.0.0.1:11434', 'model': 'gemma4:12b'}, elsewhere)
+
+    custom_path = tmp_path / 'custom' / 'ai_config.json'
+    ai_config.update_config({'provider': 'ollama', 'host': 'http://127.0.0.1:11435', 'model': 'qwen2.5:7b'}, custom_path)
+
+    assert ship_ai._ollama_url(custom_path) == 'http://127.0.0.1:11435'
+
+    get_urls = []
+    post_calls = []
+
+    def fake_get(url, timeout=None):
+        get_urls.append(url)
+        return SimpleNamespace(
+            status_code=200,
+            json=lambda: {'models': [{'name': 'llama3.2:latest'}, {'name': 'qwen2.5:7b'}]},
+        )
+
+    def fake_post(url, json=None, timeout=None):
+        post_calls.append((url, dict(json or {})))
+        return SimpleNamespace(status_code=200, json=lambda: {'message': {'content': 'OK'}})
+
+    monkeypatch.setattr(requests, 'get', fake_get)
+    monkeypatch.setattr(requests, 'post', fake_post)
+
+    assert ship_ai._ollama_models(custom_path) == ['llama3.2:latest', 'qwen2.5:7b']
+    assert get_urls[-1] == 'http://127.0.0.1:11435/api/tags'
+    assert ship_ai._pick_ollama_model(['llama3.2:latest', 'qwen2.5:7b'], custom_path) == 'qwen2.5:7b'
+
+    st = ship_ai.ai_status(custom_path)
+    assert st['ready'] is True
+    assert st['provider'] == 'ollama'
+    assert st['model'] == 'qwen2.5:7b'
+    assert get_urls[-1] == 'http://127.0.0.1:11435/api/tags'
+
+    conn = ship_ai.test_ai_connection({'provider': 'ollama'}, custom_path)
+    assert conn['ok'] is True
+    assert conn['provider'] == 'ollama'
+    assert conn['model'] == 'qwen2.5:7b'
+    assert get_urls[-1] == 'http://127.0.0.1:11435/api/tags'
+    assert post_calls[-1][0] == 'http://127.0.0.1:11435/api/chat'
+    assert post_calls[-1][1]['model'] == 'qwen2.5:7b'
+
+    # Route forwarding: store.directory differs from ai_config.CONFIG_PATH (`elsewhere`)
+    expected_store_cfg = Path(store.directory) / 'ai_config.json'
+    seen_paths = []
+
+    def spy_ollama_models(config_path=None):
+        seen_paths.append(config_path)
+        return ['qwen2.5:7b']
+
+    monkeypatch.setattr(ship_ai, '_ollama_models', spy_ollama_models)
+
+    put_res = client.put('/api/ai-config', json={
+        'provider': 'ollama',
+        'host': 'http://127.0.0.1:11435',
+        'model': 'qwen2.5:7b',
+    })
+    assert put_res.status_code == 200, put_res.text
+    assert seen_paths[-1] == expected_store_cfg
+    assert put_res.json()['providers']['ollama']['host'] == 'http://127.0.0.1:11435'
+    assert put_res.json()['providers']['ollama']['model'] == 'qwen2.5:7b'
+    assert put_res.json()['active']['model'] == 'qwen2.5:7b'
+
+    get_res = client.get('/api/ai-config')
+    assert get_res.status_code == 200, get_res.text
+    assert seen_paths[-1] == expected_store_cfg
+    assert get_res.json()['providers']['ollama']['host'] == 'http://127.0.0.1:11435'
+    assert get_res.json()['providers']['ollama']['model'] == 'qwen2.5:7b'
+
+    del_res = client.delete('/api/ai-config/keys/openai')
+    assert del_res.status_code == 200, del_res.text
+    assert seen_paths[-1] == expected_store_cfg
+
+    # Verify global `elsewhere` config was not overwritten by store routes
+    assert ai_config.load_raw_config(elsewhere)['providers']['ollama']['model'] == 'gemma4:12b'
+
+    # Zero-arg _ollama_models monkeypatch backward compatibility across ai_status and routes
+    monkeypatch.setattr(ship_ai, '_ollama_models', lambda: ['qwen2.5:7b'])
+    assert ship_ai.ai_status(custom_path)['model'] == 'qwen2.5:7b'
+    assert client.get('/api/ai-config').status_code == 200
+    assert client.put('/api/ai-config', json={'provider': 'ollama', 'model': 'qwen2.5:7b'}).status_code == 200
+    assert client.delete('/api/ai-config/keys/openai').status_code == 200
+
+
+def test_public_config_ollama_detected_models_and_unset_model(monkeypatch):
+    pub_empty = ai_config.get_public_config(ollama_models=[])
+    assert pub_empty['providers']['ollama']['detected_models'] == []
+    assert pub_empty['providers']['ollama']['model'] == ''
+    assert 'gemma4:12b' in pub_empty['providers']['ollama']['suggested_models']
+
+    pub_live = ai_config.get_public_config(
+        ollama_models=['nomic-embed-text:latest', ' qwen2.5:7b ', 'qwen2.5:7b'],
+    )
+    assert pub_live['providers']['ollama']['detected_models'] == ['qwen2.5:7b']
+    assert pub_live['providers']['ollama']['model'] == ''
+
+    ai_config.update_config({'provider': 'ollama', 'model': 'qwen2.5:7b'})
+    pub_set = ai_config.get_public_config(ollama_models=['qwen2.5:7b'])
+    assert pub_set['providers']['ollama']['detected_models'] == ['qwen2.5:7b']
+    assert pub_set['providers']['ollama']['model'] == 'qwen2.5:7b'
+
+    # Reset to unset model and verify test_ai_connection auto-picks from live /api/tags
+    ai_config.update_config({'provider': 'ollama', 'model': ''})
+    posted_models = []
+    monkeypatch.setattr(
+        requests,
+        'get',
+        lambda url, timeout=None: SimpleNamespace(
+            status_code=200,
+            json=lambda: {'models': [{'name': 'nomic-embed-text:latest'}, {'name': 'qwen2.5:7b'}]},
+        ),
+    )
+
+    def fake_post(url, json=None, timeout=None):
+        posted_models.append(json['model'])
+        return SimpleNamespace(status_code=200, json=lambda: {'message': {'content': 'OK'}})
+
+    monkeypatch.setattr(requests, 'post', fake_post)
+    res = ship_ai.test_ai_connection({'provider': 'ollama', 'model': ''})
+    assert res['ok'] is True
+    assert res['provider'] == 'ollama'
+    assert res['model'] == 'qwen2.5:7b'
+    assert posted_models == ['qwen2.5:7b']

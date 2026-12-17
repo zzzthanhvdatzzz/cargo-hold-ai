@@ -386,20 +386,31 @@ def get_public_config(ollama_models: list[str] | None = None, config_path: Path 
     runtime = resolve_runtime_config(config_path)
     providers_out: dict[str, dict] = {}
 
-    clean_ollama = [
-        m for m in (ollama_models or [])
-        if isinstance(m, str) and m.strip() and not any(h in m.lower() for h in EMBEDDING_HINTS)
-    ]
+    clean_ollama: list[str] = []
+    for raw_name in ollama_models or []:
+        if not isinstance(raw_name, str):
+            continue
+        cleaned = raw_name.strip()
+        if not cleaned or any(h in cleaned.lower() for h in EMBEDDING_HINTS):
+            continue
+        if cleaned not in clean_ollama:
+            clean_ollama.append(cleaned)
+
+    ollama_rt = runtime['providers']['ollama']
+    ollama_configured = ollama_rt['configured_model']
     ollama_suggested: list[str] = []
-    for candidate in [*clean_ollama, *PROVIDER_DEFAULTS['ollama']['suggested_models']]:
+    candidates = [*clean_ollama, *PROVIDER_DEFAULTS['ollama']['suggested_models']]
+    if ollama_configured:
+        candidates.append(ollama_configured)
+    for candidate in candidates:
         if candidate not in ollama_suggested:
             ollama_suggested.append(candidate)
 
-    ollama_rt = runtime['providers']['ollama']
     providers_out['ollama'] = {
         'label': PROVIDER_DEFAULTS['ollama']['label'],
-        'model': ollama_rt['model'],
+        'model': ollama_configured,
         'default_model': PROVIDER_DEFAULTS['ollama']['default_model'],
+        'detected_models': clean_ollama,
         'suggested_models': ollama_suggested,
         'host': ollama_rt['host'],
         'has_key': False,

@@ -304,3 +304,37 @@ def test_anthropic_unexpected_exception_sanitized_and_config_replace_retry(monke
     assert pub['provider'] == 'ollama'
     assert attempts['n'] == 3
 
+
+def test_call_text_llm_auto_provider_matches_none(monkeypatch):
+    # 1) Configured/ready: 'auto' and ' AUTO ' route identically to provider=None
+    _mock_ollama(monkeypatch, 'Auto provider OK')
+    res_none = ship_ai.call_text_llm('sys', 'usr', provider=None)
+    res_auto = ship_ai.call_text_llm('sys', 'usr', provider='auto')
+    res_upper = ship_ai.call_text_llm('sys', 'usr', provider=' AUTO ')
+    assert res_auto == res_none
+    assert res_upper == res_none
+    assert res_auto['provider'] == 'ollama'
+    assert res_auto['text'] == 'Auto provider OK'
+
+    # 2) Unconfigured/unready: 'auto' and ' AUTO ' raise 503 with status['detail'], not missing-'auto'
+    monkeypatch.setattr(ai_config, 'load_dotenv_if_present', lambda: None)
+    for env_key in ('ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'OLLAMA_HOST', 'OLLAMA_MODEL'):
+        monkeypatch.delenv(env_key, raising=False)
+    monkeypatch.setenv('SHIP_AI_PROVIDER', 'auto')
+    monkeypatch.setattr(ship_ai, '_ollama_models', lambda: [])
+    st = ship_ai.ai_status()
+    assert st['ready'] is False
+
+    for prov in (None, 'auto', ' AUTO '):
+        with pytest.raises(ship_ai.HTTPException) as exc:
+            ship_ai.call_text_llm('sys', 'usr', provider=prov)
+        assert exc.value.status_code == 503
+        assert exc.value.detail == st['detail']
+        assert 'Nguồn AI "auto"' not in exc.value.detail
+
+    # Explicit unknown provider still reports unavailable provider name
+    with pytest.raises(ship_ai.HTTPException) as exc_bad:
+        ship_ai.call_text_llm('sys', 'usr', provider='nonexistent')
+    assert exc_bad.value.status_code == 503
+    assert 'nonexistent' in exc_bad.value.detail
+
