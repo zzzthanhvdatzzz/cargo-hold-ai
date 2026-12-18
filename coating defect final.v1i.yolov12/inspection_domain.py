@@ -15,6 +15,7 @@ from fastapi import File, Form, HTTPException, Request, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 import cleanliness
+import report_ai
 import ship_ai
 from ship_importer import MAX_SHIP_UPLOAD, import_ship_model, import_ship_spec
 
@@ -706,3 +707,23 @@ def install_routes(app, get_store):
     @app.get('/api/statistics')
     def statistics(request: Request, hold_id: str | None=None, face: str | None=None, start: str | None=None, end: str | None=None):
         return domain().statistics(request.state.username,hold_id,face,start,end)
+
+    @app.post('/api/statistics/ai-report')
+    async def statistics_ai_report(request: Request):
+        data = await body(request)
+        fields(data, ('hold_id', 'face', 'start', 'end', 'style', 'inspection_id'), ())
+        for key in ('hold_id', 'face', 'start', 'end', 'style', 'inspection_id'):
+            val = data.get(key)
+            if val is not None and not isinstance(val, str):
+                fail('Trường dữ liệu không hợp lệ')
+        return await run_in_threadpool(
+            report_ai.generate_statistics_report,
+            domain(),
+            request.state.username,
+            hold_id=data.get('hold_id'),
+            face=data.get('face'),
+            start=data.get('start'),
+            end=data.get('end'),
+            style=data.get('style') or 'detailed',
+            inspection_id=data.get('inspection_id'),
+        )
