@@ -2,7 +2,17 @@
 
 ## 1. Executive Summary & Selection Decision
 
-All three V3 checkpoints (`best_v3.pt`, `best_model_a_v3.pt`, `best_model_b_v3.pt`; 17 classes including `16: cargo_residue`) were evaluated alongside the V1 baseline `best.pt` (16 classes) on the held-out, leakage-free `test` split (**1,289 images**, **4,267 instances**) of `cargo_hold_unified_seg.yaml` (`D:\Opencode_Project\cargo_hold_hybrid\extra_datasets\_merged_cargo_hold_v3\cargo_hold_unified_seg.yaml`).
+All three V3 checkpoints (`best_v3.pt`, `best_model_a_v3.pt`, `best_model_b_v3.pt`; 17 classes including `16: cargo_residue`) were evaluated alongside the V1 baseline `best.pt` (16 classes) on the held-out, leakage-free `test` split (**1,289 images**, **4,267 instances**) of the unified 17-class CargoHold V3 segmentation dataset (`cargo_hold_unified_seg.yaml`).
+
+### Dataset Provenance & Pseudo-Labeling Summary
+
+- **Dataset composition (`11,699` deduplicated images, `54,790` polygon instances across 29 public/curated sources; `train=9,158`, `valid=1,252`, `test=1,289`, 0 cross-split duplicates verified by dHash audit):**
+  - **Tier 1 — Marine & Ship Steel (`2,577` images, `22.0%`; `train=1,803`, `valid=315`, `test=459`)**: marine cargo-hold & ship cabin imagery (`1,153` images / `9.9%`: clean hold/painted-steel backgrounds + ship cabin corrosion) and ship hull/marine epoxy coating datasets (`1,424` images / `12.2%`: SINTEF LIACI ship hull, CSSC marine epoxy steel panels, MaveconDD hull corrosion).
+  - **Tier 2 — Industrial Painted Steel, Coating & Bulk Residue (`7,290` images, `62.3%`; `train=5,888`, `valid=751`, `test=651`)**: industrial painted steel defects (`4,865` images / `41.6%`, incl. SAFE-NET coating defects, oil/water spots, scratches/peeling), coated-metal laboratory masks (`1,496` images / `12.8%`), and bulk cargo residue polygons (`929` images / `7.9%` for class `16: cargo_residue`).
+  - **Tier 3 — Capped External Supplements (`1,832` images, `15.7%`; `train=1,467`, `valid=186`, `test=179`)**: 6 capped supplementary datasets for moisture/puddles, water stains, and paint damage.
+- **Pseudo-labeling protocol (`cargo_hold_unified_seg_pseudo.yaml` recorded in `best_v3.pt` training metadata):**
+  - Generated via **two-architecture ensemble consensus** between `best_model_a_v3.pt` (`YOLO11l-seg`) and `best_model_b_v3.pt` (`YOLO26l-seg`) with strict filtering (`cls_a == cls_b`, `min(conf_a, conf_b) >= 0.55`, inter-model `IoU >= 0.50`, and `IoU` with existing ground truth `< 0.30` so 100% of original GT labels remain intact).
+  - **Leakage invariants:** Applied strictly to non-empty `train` images only; clean background images (`background_*`), `valid/` (`1,252` images), and `test/` (`1,289` images) were never modified or pseudo-labeled.
 
 ### Selection Decision
 

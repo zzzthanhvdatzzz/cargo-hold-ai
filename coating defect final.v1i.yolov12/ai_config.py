@@ -65,10 +65,11 @@ PROVIDER_DEFAULTS: dict[str, dict] = {
 def default_config_path() -> Path:
     if CONFIG_PATH is not None:
         return Path(CONFIG_PATH)
-    server_mod = sys.modules.get('server')
-    store = getattr(server_mod, '_store', None) if server_mod is not None else None
-    if store is not None and getattr(store, 'directory', None):
-        return Path(store.directory) / 'ai_config.json'
+    for mod_name in ('server', '__main__'):
+        mod = sys.modules.get(mod_name)
+        store = getattr(mod, '_store', None) if mod is not None else None
+        if store is not None and getattr(store, 'directory', None):
+            return Path(store.directory) / 'ai_config.json'
     return APP_DIR / '.cargo_private' / 'ai_config.json'
 
 

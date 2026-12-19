@@ -175,7 +175,7 @@ def _clamp_llm_spec(raw: dict) -> dict:
     return out
 
 
-def ai_status(config_path: Path | None = None) -> dict:
+def ai_status(config_path: Path | None = None, ollama_models: list[str] | None = None) -> dict:
     runtime = ai_config.resolve_runtime_config(config_path)
     mode = runtime['provider']
     cfg = runtime['providers']
@@ -199,7 +199,8 @@ def ai_status(config_path: Path | None = None) -> dict:
             'model': cfg['openai']['model'],
             'label': 'OpenAI / Tương thích OpenAI',
         })
-    ollama_models = _call_ollama_models(config_path)
+    if ollama_models is None:
+        ollama_models = _call_ollama_models(config_path)
     if ollama_models:
         available.append({
             'provider': 'ollama',
@@ -313,19 +314,30 @@ def _call_anthropic_text(
     output_config: dict = {'effort': 'low'}
     if json_schema is not None:
         output_config['format'] = {'type': 'json_schema', 'schema': json_schema}
+    req_kwargs: dict = {
+        'model': model,
+        'max_tokens': 4096,
+        'thinking': {'type': 'adaptive'},
+        'system': system_prompt,
+        'messages': [{'role': 'user', 'content': user_prompt}],
+        'output_config': output_config,
+    }
+    if model.strip().lower() != 'claude-haiku-5-5':
+        req_kwargs['betas'] = ['server-side-fallback-2026-07-01']
+        req_kwargs['fallbacks'] = 'default'
+    not_found_err = getattr(anthropic, 'NotFoundError', ())
+    bad_request_err = getattr(anthropic, 'BadRequestError', ())
+    perm_denied_err = getattr(anthropic, 'PermissionDeniedError', ())
     try:
-        response = client.beta.messages.create(
-            model=model,
-            max_tokens=4096,
-            thinking={'type': 'adaptive'},
-            betas=['server-side-fallback-2026-07-01'],
-            fallbacks='default',
-            system=system_prompt,
-            messages=[{'role': 'user', 'content': user_prompt}],
-            output_config=output_config,
-        )
+        response = client.beta.messages.create(**req_kwargs)
     except anthropic.AuthenticationError:
         raise HTTPException(502, 'ANTHROPIC_API_KEY không hợp lệ')
+    except perm_denied_err:
+        raise HTTPException(502, 'ANTHROPIC_API_KEY không đủ quyền truy cập Claude API')
+    except not_found_err:
+        raise HTTPException(502, f'Không tìm thấy model Claude "{model}"')
+    except bad_request_err:
+        raise HTTPException(422, f'Yêu cầu Claude API không hợp lệ (kiểm tra tên model "{model}" hoặc tham số)')
     except anthropic.RateLimitError:
         raise HTTPException(429, 'Claude API đang bị giới hạn tần suất; thử lại sau')
     except anthropic.APITimeoutError:
@@ -485,19 +497,16 @@ def _call_anthropic(prompt: str, model: str) -> dict:
     )
 
 
-def call_text_llm(
+def _call_text_llm_with_config(
     system_prompt: str,
     user_prompt: str,
     provider: str | None = None,
     model: str | None = None,
     json_schema: dict | None = None,
     timeout: int = 120,
+    config_path: Path | None = None,
 ) -> dict:
-    """Shared LLM entry point for all AI features (3D ship generator, report writer, etc.).
-
-    Returns {'provider': str, 'label': str, 'model': str, 'text': str}.
-    """
-    status = ai_status()
+    status = ai_status(config_path=config_path)
     chosen = None
     wanted = (provider or '').strip().lower()
     if wanted and wanted != 'auto':
@@ -512,19 +521,41 @@ def call_text_llm(
     prov = chosen['provider']
     target_model = (model or '').strip() or chosen['model']
     if prov == 'ollama':
-        text = _call_ollama_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
+        text = _call_ollama_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout, config_path=config_path)
     elif prov == 'anthropic':
-        text = _call_anthropic_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
+        text = _call_anthropic_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout, config_path=config_path)
     elif prov == 'gemini':
-        text = _call_gemini_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
+        text = _call_gemini_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout, config_path=config_path)
     elif prov == 'openai':
-        text = _call_openai_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout)
+        text = _call_openai_text(system_prompt, user_prompt, target_model, json_schema=json_schema, timeout=timeout, config_path=config_path)
     else:
         raise HTTPException(503, 'Nguồn AI không được hỗ trợ')
 
     if not text:
         raise HTTPException(502, 'AI trả về phản hồi rỗng')
     return {'provider': prov, 'label': chosen['label'], 'model': target_model, 'text': text}
+
+
+def call_text_llm(
+    system_prompt: str,
+    user_prompt: str,
+    provider: str | None = None,
+    model: str | None = None,
+    json_schema: dict | None = None,
+    timeout: int = 120,
+) -> dict:
+    """Shared LLM entry point for all AI features (3D ship generator, report writer, etc.).
+
+    Returns {'provider': str, 'label': str, 'model': str, 'text': str}.
+    """
+    return _call_text_llm_with_config(
+        system_prompt,
+        user_prompt,
+        provider=provider,
+        model=model,
+        json_schema=json_schema,
+        timeout=timeout,
+    )
 
 
 def test_ai_connection(payload: dict | None = None, config_path: Path | None = None) -> dict:
@@ -547,10 +578,13 @@ def test_ai_connection(payload: dict | None = None, config_path: Path | None = N
         auto_model = status['model']
 
     if prov == 'ollama':
-        raw_host = data.get('host')
-        if raw_host is not None and not isinstance(raw_host, str):
-            raise HTTPException(422, 'host không hợp lệ')
-        host_input = raw_host.strip() if isinstance(raw_host, str) and raw_host.strip() else runtime['providers']['ollama']['host']
+        if 'host' in data and data['host'] is not None:
+            raw_host = data['host']
+            if not isinstance(raw_host, str):
+                raise HTTPException(422, 'host không hợp lệ')
+            host_input = raw_host.strip() or ai_config.PROVIDER_DEFAULTS['ollama']['default_host']
+        else:
+            host_input = runtime['providers']['ollama']['host']
         url = ai_config.validate_ollama_host(host_input)
         try:
             tags_resp = requests.get(f'{url}/api/tags', timeout=3.0)
@@ -625,10 +659,13 @@ def test_ai_connection(payload: dict | None = None, config_path: Path | None = N
     elif prov == 'gemini':
         reply = _call_gemini_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key, config_path=config_path)
     else:
-        raw_base = data.get('base_url')
-        if raw_base is not None and not isinstance(raw_base, str):
-            raise HTTPException(422, 'base_url không hợp lệ')
-        base_input = raw_base.strip() if isinstance(raw_base, str) and raw_base.strip() else rt_prov['base_url']
+        if 'base_url' in data and data['base_url'] is not None:
+            raw_base = data['base_url']
+            if not isinstance(raw_base, str):
+                raise HTTPException(422, 'base_url không hợp lệ')
+            base_input = raw_base.strip() or meta['default_base_url']
+        else:
+            base_input = rt_prov['base_url']
         clean_base = ai_config.validate_openai_base_url(base_input) or meta['default_base_url']
         reply = _call_openai_text(sys_ping, usr_ping, target_model, timeout=20, api_key=key, base_url=clean_base, config_path=config_path)
 
@@ -642,19 +679,33 @@ def test_ai_connection(payload: dict | None = None, config_path: Path | None = N
     }
 
 
-def generate_ship_spec(prompt: str, ships_dir: Path, provider: str | None = None) -> dict:
+def generate_ship_spec(
+    prompt: str,
+    ships_dir: Path,
+    provider: str | None = None,
+    config_path: Path | None = None,
+) -> dict:
     clean_prompt = (prompt or '').strip()
     if not clean_prompt:
         raise HTTPException(422, 'Hãy nhập tên hoặc mô tả tàu cần tạo')
     if len(clean_prompt) > 1000:
         raise HTTPException(422, 'Mô tả tàu tối đa 1000 ký tự')
 
-    res = call_text_llm(
-        SYSTEM_PROMPT,
-        f'Tạo thông số JSON cho tàu: {clean_prompt}',
-        provider=provider,
-        json_schema=SHIP_SPEC_SCHEMA,
-    )
+    if config_path is None:
+        res = call_text_llm(
+            SYSTEM_PROMPT,
+            f'Tạo thông số JSON cho tàu: {clean_prompt}',
+            provider=provider,
+            json_schema=SHIP_SPEC_SCHEMA,
+        )
+    else:
+        res = _call_text_llm_with_config(
+            SYSTEM_PROMPT,
+            f'Tạo thông số JSON cho tàu: {clean_prompt}',
+            provider=provider,
+            json_schema=SHIP_SPEC_SCHEMA,
+            config_path=config_path,
+        )
     raw = _extract_json_object(res['text'])
     clamped = _clamp_llm_spec(raw)
     # Run through strict normalizer to guarantee valid dimensions and non-overlapping holds

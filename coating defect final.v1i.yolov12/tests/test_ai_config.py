@@ -216,6 +216,7 @@ def test_storage_permissions_and_default_path(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize('raw_content', ['{corrupt json', '["not-a-dict"]', ''])
 def test_corrupt_json_falls_back_safely(tmp_path, monkeypatch, raw_content):
+    monkeypatch.setattr(ship_ai, '_ollama_models', lambda *a, **kw: [])
     target = tmp_path / 'ai_config.json'
     target.write_text(raw_content, encoding='utf-8')
     monkeypatch.setattr(ai_config, 'CONFIG_PATH', target)
@@ -549,6 +550,7 @@ def test_call_text_llm_signature_and_priority_over_env(monkeypatch, caplog):
 
 
 def test_call_text_llm_never_leaks_key_on_error(monkeypatch, caplog):
+    monkeypatch.setattr(ship_ai, '_ollama_models', lambda *a, **kw: [])
     secret = 'sk-super-secret-leak-check-9999'
     ai_config.update_config({'provider': 'openai', 'model': 'gpt-4o-mini', 'api_key': secret})
 
@@ -1002,3 +1004,197 @@ def test_public_config_ollama_detected_models_and_unset_model(monkeypatch):
     assert res['provider'] == 'ollama'
     assert res['model'] == 'qwen2.5:7b'
     assert posted_models == ['qwen2.5:7b']
+
+
+def test_ai_config_routes_query_ollama_once_and_ship_routes_forward_config_path(api, tmp_path, monkeypatch):
+    client, store, _ = api
+    login(api)
+
+    elsewhere = tmp_path / 'elsewhere' / 'ai_config.json'
+    monkeypatch.setattr(ai_config, 'CONFIG_PATH', elsewhere)
+    ai_config.update_config({'provider': 'ollama', 'host': 'http://127.0.0.1:11434', 'model': 'gemma4:12b'}, elsewhere)
+
+    expected_store_cfg = Path(store.directory) / 'ai_config.json'
+    ai_config.update_config({'provider': 'openai', 'model': 'deepseek-chat', 'api_key': 'sk-store-only-4321'}, expected_store_cfg)
+
+    seen_paths = []
+
+    def spy_ollama_models(config_path=None):
+        seen_paths.append(config_path)
+        return ['qwen2.5:7b']
+
+    monkeypatch.setattr(ship_ai, '_ollama_models', spy_ollama_models)
+
+    # Each /api/ai-config* route must call /api/tags exactly once (not twice via ai_status)
+    for call_fn in (
+        lambda: client.get('/api/ai-config'),
+        lambda: client.put('/api/ai-config', json={'provider': 'openai', 'model': 'deepseek-chat'}),
+        lambda: client.delete('/api/ai-config/keys/gemini'),
+    ):
+        seen_paths.clear()
+        res = call_fn()
+        assert res.status_code == 200, res.text
+        assert seen_paths == [expected_store_cfg]
+
+    # /api/ship-models/ai-status must read from store's ai_config.json (not `elsewhere`)
+    seen_paths.clear()
+    st_res = client.get('/api/ship-models/ai-status')
+    assert st_res.status_code == 200, st_res.text
+    assert seen_paths == [expected_store_cfg]
+    assert st_res.json()['provider'] == 'openai'
+    assert st_res.json()['model'] == 'deepseek-chat'
+
+    # /api/ship-models/ai-spec must also read from store's ai_config.json
+    posted_headers = []
+
+    def fake_openai_post(url, headers=None, json=None, timeout=None, allow_redirects=None):
+        posted_headers.append(headers['Authorization'])
+        spec = {
+            'name': 'Tàu Test 3D',
+            'vessel_type': 'Supramax',
+            'dwt': 58000,
+            'loa_m': 190.0,
+            'beam_m': 32.2,
+            'depth_m': 18.5,
+            'draft_m': 12.8,
+            'hold_count': 5,
+            'crane_count': 4,
+            'colors': {
+                'antifouling': [0.54, 0.14, 0.10],
+                'hull_upper': [0.09, 0.14, 0.22],
+                'deck': [0.22, 0.42, 0.30],
+                'hatch': [0.66, 0.20, 0.15],
+                'funnel': [0.12, 0.32, 0.58],
+            },
+        }
+        return SimpleNamespace(
+            status_code=200,
+            json=lambda: {'choices': [{'message': {'content': json_mod.dumps(spec)}}]},
+        )
+
+    json_mod = json
+    monkeypatch.setattr(requests, 'post', fake_openai_post)
+    spec_res = client.post('/api/ship-models/ai-spec', json={'prompt': 'Supramax 58000 DWT', 'build': False})
+    assert spec_res.status_code == 200, spec_res.text
+    assert spec_res.json()['provider'] == 'openai'
+    assert spec_res.json()['model'] == 'deepseek-chat'
+    assert posted_headers == ['Bearer sk-store-only-4321']
+
+
+def test_anthropic_error_classification_and_haiku_no_fallbacks(monkeypatch):
+    seen_kwargs = []
+
+    class FakeAuthError(Exception):
+        pass
+
+    class FakePermError(Exception):
+        pass
+
+    class FakeNotFoundError(Exception):
+        pass
+
+    class FakeBadRequestError(Exception):
+        pass
+
+    class FakeRateError(Exception):
+        pass
+
+    class FakeTimeoutError(Exception):
+        pass
+
+    class FakeAPIError(Exception):
+        pass
+
+    behavior = {'exc': None}
+
+    class FakeAnthropicClient:
+        def __init__(self, timeout=None, api_key=None):
+            self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+
+        def _create(self, **kwargs):
+            seen_kwargs.append(kwargs)
+            if behavior['exc'] is not None:
+                raise behavior['exc']
+            return SimpleNamespace(stop_reason='end_turn', content=[SimpleNamespace(type='text', text='OK')])
+
+    fake_mod = SimpleNamespace(
+        Anthropic=FakeAnthropicClient,
+        AuthenticationError=FakeAuthError,
+        PermissionDeniedError=FakePermError,
+        NotFoundError=FakeNotFoundError,
+        BadRequestError=FakeBadRequestError,
+        RateLimitError=FakeRateError,
+        APITimeoutError=FakeTimeoutError,
+        APIError=FakeAPIError,
+    )
+    monkeypatch.setitem(sys.modules, 'anthropic', fake_mod)
+
+    # Haiku must omit fallbacks='default' and server-side-fallback beta
+    assert ship_ai._call_anthropic_text('sys', 'usr', 'claude-haiku-5-5', api_key='sk-ant-test-1234') == 'OK'
+    assert 'fallbacks' not in seen_kwargs[-1]
+    assert 'betas' not in seen_kwargs[-1]
+
+    # Opus keeps fallbacks='default'
+    assert ship_ai._call_anthropic_text('sys', 'usr', 'claude-opus-5-5', api_key='sk-ant-test-1234') == 'OK'
+    assert seen_kwargs[-1]['fallbacks'] == 'default'
+
+    # Distinct error classifications without leaking key
+    for exc_obj, expected_status, expected_phrase in (
+        (FakeNotFoundError('model not found sk-ant-test-1234'), 502, 'Không tìm thấy model Claude'),
+        (FakeBadRequestError('bad param sk-ant-test-1234'), 422, 'không hợp lệ'),
+        (FakePermError('forbidden sk-ant-test-1234'), 502, 'không đủ quyền'),
+    ):
+        behavior['exc'] = exc_obj
+        with pytest.raises(ship_ai.HTTPException) as raised:
+            ship_ai._call_anthropic_text('sys', 'usr', 'claude-haiku-5-5', api_key='sk-ant-test-1234')
+        assert raised.value.status_code == expected_status
+        assert expected_phrase in raised.value.detail
+        assert 'sk-ant-test-1234' not in raised.value.detail
+
+
+def test_ai_connection_empty_host_or_base_url_uses_defaults_not_saved(monkeypatch):
+    # Save custom non-default host and base_url
+    ai_config.update_config({'provider': 'ollama', 'host': 'http://127.0.0.1:11435', 'model': 'qwen2.5:7b'})
+    ai_config.update_config({
+        'provider': 'openai',
+        'base_url': 'https://openrouter.ai/api/v1',
+        'model': 'gpt-4o-mini',
+        'api_key': 'sk-test-default-1234',
+    })
+
+    seen_get_urls = []
+    seen_post_urls = []
+
+    def fake_get(url, timeout=None):
+        seen_get_urls.append(url)
+        return SimpleNamespace(status_code=200, json=lambda: {'models': [{'name': 'qwen2.5:7b'}]})
+
+    def fake_post(url, headers=None, json=None, timeout=None, allow_redirects=None):
+        seen_post_urls.append(url)
+        if url.endswith('/api/chat'):
+            return SimpleNamespace(status_code=200, json=lambda: {'message': {'content': 'OK'}})
+        return SimpleNamespace(status_code=200, json=lambda: {'choices': [{'message': {'content': 'OK'}}]})
+
+    monkeypatch.setattr(requests, 'get', fake_get)
+    monkeypatch.setattr(requests, 'post', fake_post)
+
+    # Clearing host to '' must test default http://127.0.0.1:11434 (not saved 11435)
+    res_ollama = ship_ai.test_ai_connection({'provider': 'ollama', 'host': '', 'model': 'qwen2.5:7b'})
+    assert res_ollama['ok'] is True
+    assert seen_get_urls[-1] == 'http://127.0.0.1:11434/api/tags'
+    assert seen_post_urls[-1] == 'http://127.0.0.1:11434/api/chat'
+
+    # Omitting host still uses saved 11435
+    res_ollama_saved = ship_ai.test_ai_connection({'provider': 'ollama', 'model': 'qwen2.5:7b'})
+    assert res_ollama_saved['ok'] is True
+    assert seen_get_urls[-1] == 'http://127.0.0.1:11435/api/tags'
+
+    # Clearing base_url to '' must test default https://api.openai.com/v1 (not saved openrouter)
+    res_openai = ship_ai.test_ai_connection({'provider': 'openai', 'base_url': '', 'model': 'gpt-4o-mini'})
+    assert res_openai['ok'] is True
+    assert seen_post_urls[-1] == 'https://api.openai.com/v1/chat/completions'
+
+    # Omitting base_url still uses saved openrouter
+    res_openai_saved = ship_ai.test_ai_connection({'provider': 'openai', 'model': 'gpt-4o-mini'})
+    assert res_openai_saved['ok'] is True
+    assert seen_post_urls[-1] == 'https://openrouter.ai/api/v1/chat/completions'
