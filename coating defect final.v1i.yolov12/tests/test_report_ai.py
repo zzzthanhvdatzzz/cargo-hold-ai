@@ -189,3 +189,40 @@ def test_ai_report_llm_error_and_validation(api, monkeypatch):
     err_resp = client.post('/api/statistics/ai-report', json={'hold_id': hold['id'], 'style': 'detailed'})
     assert err_resp.status_code == 504
     assert 'quá thời gian' in err_resp.json()['detail']
+
+
+def test_ai_report_inspection_id_syncs_hold_id_and_rejects_mismatch(api, monkeypatch):
+    client, _, _ = api
+    login(api)
+    vessel, hold1 = _setup_vessel_and_hold(client)
+    hold2 = _ok(client.post(
+        f"/api/vessels/{vessel['id']}/holds",
+        json={'name': 'Hầm 2', 'position': 'Giữa', 'length': 24, 'width': 18, 'height': 14},
+    ))
+    rec1 = _scan(client, hold1['id'], face='floor')
+    _scan(client, hold2['id'], face='aft')
+
+    captured = {}
+
+    def fake_llm(system_prompt, user_prompt, **kwargs):
+        captured['system'] = system_prompt
+        captured['payload'] = _extract_prompt_payload(user_prompt)
+        return {'provider': 'ollama', 'label': 'Ollama', 'model': 'gemma4:12b', 'text': 'Báo cáo hầm 1.'}
+
+    monkeypatch.setattr(ship_ai, 'call_text_llm', fake_llm)
+
+    # Passing only inspection_id must scope stats_snapshot to hold1 (1 inspection, not 2 across holds)
+    resp = _ok(client.post('/api/statistics/ai-report', json={'inspection_id': rec1['id'], 'style': 'detailed'}))
+    assert resp['stats_snapshot']['inspection_count'] == 1
+    assert resp['stats_snapshot']['inspections_by_face']['floor'] == 1
+    assert resp['stats_snapshot']['inspections_by_face']['aft'] == 0
+    assert captured['payload']['scope']['hold_id'] == hold1['id']
+    assert 'chưa có ảnh kiểm tra' in captured['system']
+
+    # Passing mismatched hold_id and inspection_id must fail with 422
+    mismatch = client.post('/api/statistics/ai-report', json={
+        'hold_id': hold2['id'],
+        'inspection_id': rec1['id'],
+        'style': 'detailed',
+    })
+    assert mismatch.status_code == 422

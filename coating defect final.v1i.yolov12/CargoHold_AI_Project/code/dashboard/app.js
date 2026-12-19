@@ -149,14 +149,14 @@ const CLASS_GROUP={oil_marks:'contamination',water_marks:'contamination',cargo_r
 const REPORT_DISCLAIMER='Báo cáo được AI tổng hợp từ kết quả nhận diện ảnh nhằm hỗ trợ công tác giám định; người kiểm tra phải xác minh trực tiếp tại hiện trường. Tài liệu này không phải chứng nhận vệ sinh hầm hàng.';
 function slugVi(s,fallback='KhongRo'){const clean=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'');return clean.slice(0,40)||fallback;}
 function stampNow(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());}
-function statsVerdictSummary(d){
+function statsVerdictSummary(d,activeFace=$('#filterFace')?.value||''){
   if(!d||!d.inspection_count)return {code:'CHUA-CO-DL',tone:'empty',title:'CHƯA CÓ DỮ LIỆU KIỂM TRA TRONG BỘ LỌC HIỆN TẠI',detail:'Hãy chụp/quét ảnh bề mặt hầm hoặc mở rộng bộ lọc ngày và mặt hầm.'};
   const blocking=(d.by_group?.contamination||0)+(d.by_group?.moisture||0)+(d.by_group?.loose_coating||0);
   const failImgs=d.verdicts?.fail||0,attImgs=d.verdicts?.attention||0,openLoc=d.status_counts?.open||0,treatedLoc=d.status_counts?.treated||0;
-  const unscanned=Object.keys(faces).filter(f=>!(d.inspections_by_face?.[f]>0));
-  if(failImgs>0||blocking>0)return {code:'CHUA-DAT',tone:'fail',title:'CẢNH BÁO: CHƯA ĐẠT CHUẨN GRAIN CLEAN',detail:'Phát hiện '+failImgs+' ảnh chưa đạt · '+blocking+' vùng lỗi chặn vệ sinh (bẩn/dầu, ẩm ướt, sơn/gỉ bong rời) · '+openLoc+' vị trí còn tồn tại.'};
+  const unscanned=activeFace?[]:Object.keys(faces).filter(f=>!(d.inspections_by_face?.[f]>0));
+  if(failImgs>0)return {code:'CHUA-DAT',tone:'fail',title:'CẢNH BÁO: CHƯA ĐẠT CHUẨN GRAIN CLEAN',detail:'Phát hiện '+failImgs+' ảnh chưa đạt · '+blocking+' vùng thuộc nhóm chặn vệ sinh · '+openLoc+' vị trí còn tồn tại.'};
   if(attImgs>0||openLoc>0||treatedLoc>0||unscanned.length>0)return {code:'CAN-XAC-NHAN',tone:'warn',title:'CẦN XÁC NHẬN HIỆN TRƯỜNG / KIỂM TRA BỔ SUNG',detail:'Có '+attImgs+' ảnh cần giám định viên xác nhận · '+openLoc+' vị trí mở · '+treatedLoc+' vị trí chờ quét lại'+(unscanned.length?' · Chưa quét đủ 5 mặt hầm.':'.')};
-  return {code:'SO-BO-DAT',tone:'pass',title:'ĐÃ QUÉT ĐỦ 5 MẶT — CHƯA THẤY YẾU TỐ CHẶN GRAIN CLEAN',detail:'Tất cả ảnh đã quét chưa phát hiện yếu tố chặn vệ sinh. Vẫn cần giám định viên xác minh mùi, khe khuất và độ khô thực tế.'};
+  return {code:'SO-BO-DAT',tone:'pass',title:activeFace?('ĐÃ QUÉT '+(faces[activeFace]||activeFace).toUpperCase()+' — CHƯA THẤY YẾU TỐ CHẶN GRAIN CLEAN'):'ĐÃ QUÉT ĐỦ 5 MẶT — CHƯA THẤY YẾU TỐ CHẶN GRAIN CLEAN',detail:'Tất cả ảnh đã quét chưa phát hiện yếu tố chặn vệ sinh. Vẫn cần giám định viên xác minh mùi, khe khuất và độ khô thực tế.'};
 }
 function smartFileName(prefix,ext,verdictCode='',faceOverride=''){
   const vName=slugVi(vessel()?.name,'TatCaTau'),hName=slugVi(hold()?.name,'TatCaHam');
@@ -212,16 +212,16 @@ function buildHoldMapCard(d){
   card.append(head);
   const grid=node('div',null,'hold-cross');
   for(const f of ['fore','port','floor','starboard','aft']){
-    const scans=d.inspections_by_face?.[f]||0,defs=d.by_face?.[f]||0;
-    const cls=scans===0?'face-unscanned':defs===0?'face-clean':defs>=3?'face-danger':'face-warn';
+    const scans=d.inspections_by_face?.[f]||0,defs=d.by_face?.[f]||0,outside=Boolean(curFilter&&curFilter!==f);
+    const cls=outside?'face-outside':scans===0?'face-unscanned':defs===0?'face-clean':defs>=3?'face-danger':'face-warn';
     const btn=node('button',null,'face-tile pos-'+f+' '+cls+(curFilter===f?' active-filter':''));
     btn.type='button';
-    btn.append(node('strong',faces[f]),node('small',scans===0?'Chưa quét':defs+' lỗi · '+scans+' ảnh'));
+    btn.append(node('strong',faces[f]),node('small',outside?'Ngoài bộ lọc':scans===0?'Chưa quét':defs+' lỗi · '+scans+' ảnh'));
     btn.onclick=()=>{$('#filterFace').value=$('#filterFace').value===f?'':f;guarded(loadStats)();};
     grid.append(btn);
   }
-  const unscanned=Object.keys(faces).filter(f=>!(d.inspections_by_face?.[f]>0));
-  card.append(grid,node('p',unscanned.length?'Điểm mù chưa có ảnh quét: '+unscanned.map(f=>faces[f]).join(', ')+'.':'Đã có ảnh kiểm tra trên cả 5 mặt hầm.','small'));
+  const unscanned=curFilter?[]:Object.keys(faces).filter(f=>!(d.inspections_by_face?.[f]>0));
+  card.append(grid,node('p',curFilter?'Đang lọc riêng bề mặt: '+faces[curFilter]+' (bấm "Xem cả 5 mặt" để kiểm tra độ phủ toàn hầm).':unscanned.length?'Điểm mù chưa có ảnh quét: '+unscanned.map(f=>faces[f]).join(', ')+'.':'Đã có ảnh kiểm tra trên cả 5 mặt hầm.','small'));
   return card;
 }
 function buildProgressAndActionsCard(d){
@@ -259,7 +259,8 @@ async function loadStats(){
   const d=await api('/api/statistics?'+q);
   if(epoch!==S.epoch||ctx!==S.context||queryToken!==S.statsToken)return;
   S.lastStats=d;
-  const root=$('#statsBody'),verdict=statsVerdictSummary(d);
+  clearAiReport();
+  const activeFace=$('#filterFace').value,root=$('#statsBody'),verdict=statsVerdictSummary(d,activeFace);
   const banner=node('section',null,'stats-banner tone-'+verdict.tone);
   banner.append(node('strong',verdict.title),node('p',verdict.detail));
   const scannedFaceCount=Object.keys(faces).filter(f=>d.inspections_by_face?.[f]>0).length;
@@ -268,7 +269,7 @@ async function loadStats(){
   const cleanPct=d.location_count>0?Math.round(100*cleanLoc/d.location_count):0;
   const k=node('div',null,'kpis');
   k.append(
-    metric('Lượt kiểm tra',d.inspection_count,'Đã phủ '+scannedFaceCount+'/5 mặt · '+(d.verdicts?.fail||0)+' ảnh chưa đạt',(d.verdicts?.fail||0)>0?'fail':''),
+    metric('Lượt kiểm tra',d.inspection_count,(activeFace?'Đang lọc: '+faces[activeFace]:'Đã phủ '+scannedFaceCount+'/5 mặt')+' · '+(d.verdicts?.fail||0)+' ảnh chưa đạt',(d.verdicts?.fail||0)>0?'fail':''),
     metric('Lượt phát hiện (có thể lặp)',d.detection_count,blocking+' vùng thuộc nhóm chặn Grain clean',blocking>0?'fail':d.detection_count>0?'warn':'pass'),
     metric('Vị trí đã định vị',d.location_count,'Còn mở: '+openLoc+' · Chờ quét lại: '+treatedLoc,openLoc>0?'fail':treatedLoc>0?'warn':''),
     metric('Đã xác nhận sạch',cleanLoc,d.location_count?('Hoàn thành '+cleanPct+'% ('+cleanLoc+'/'+d.location_count+')'):'Chưa có vị trí định vị','pass')
@@ -343,7 +344,7 @@ $('#exportStatsCsv').onclick=guarded(async()=>{
     ['Vị trí ĐÃ XÁC NHẬN SẠCH',d.status_counts?.confirmed_clean||0,'Đã được người kiểm tra xác nhận'],
     [],
     ['II. ĐỘ PHỦ & MẬT ĐỘ LỖI THEO 5 MẶT HẦM','Số ảnh đã quét','Số phát hiện','Trạng thái bề mặt'],
-    ...Object.keys(faces).map(f=>{const sc=d.inspections_by_face?.[f]||0,df=d.by_face?.[f]||0;return [faces[f],sc,df,sc===0?'CHƯA QUÉT (Điểm mù)':df===0?'Đã quét — 0 phát hiện':'Có '+df+' phát hiện'];}) ,
+    ...Object.keys(faces).map(f=>{const af=$('#filterFace').value,sc=d.inspections_by_face?.[f]||0,df=d.by_face?.[f]||0;return [faces[f],sc,df,(af&&af!==f)?'Ngoài bộ lọc hiện tại':sc===0?'CHƯA QUÉT (Điểm mù)':df===0?'Đã quét — 0 phát hiện':'Có '+df+' phát hiện'];}) ,
     [],
     ['III. PHÂN TÍCH THEO NHÓM VỆ SINH','Số phát hiện','Chặn Grain clean','Khuyến nghị xử lý'],
     ...groupOrder.map(g=>[groupLabels[g]||g,d.by_group?.[g]||0,BLOCKING_GROUPS.has(g)?'CÓ (Chặn)':'Không',GROUP_ACTIONS[g]||'']),
@@ -351,7 +352,8 @@ $('#exportStatsCsv').onclick=guarded(async()=>{
     ['IV. CHI TIẾT THEO LOẠI KHUYẾT TẬT','Mã lớp','Số phát hiện','Nhóm vệ sinh'],
     ...Object.entries(d.by_class||{}).sort((a,b)=>b[1]-a[1]).map(([cls,cnt])=>[classLabelsVi[cls]||cls,cls,cnt,groupLabels[CLASS_GROUP[cls]]||'']),
     [],
-    ['V. DANH SÁCH VỊ TRÍ TÁI DIỄN / ĐÃ ĐỊNH VỊ','Mặt hầm','Loại phát hiện','Tọa độ u','Tọa độ v','Số lượt xuất hiện','Trạng thái hiện tại','Mã vị trí'],
+    ['V. DANH SÁCH VỊ TRÍ TÁI DIỄN / ĐÃ ĐỊNH VỊ'],
+    ['Mặt hầm','Loại phát hiện','Tọa độ u','Tọa độ v','Số lượt xuất hiện','Trạng thái hiện tại','Mã vị trí'],
     ...(d.recurring_locations||[]).map(l=>{const locObj=S.locations.find(x=>x.id===l.id);return [faces[l.face]||l.face,classLabelsVi[l.cls]||l.cls,l.u.toFixed(4),l.v.toFixed(4),l.occurrence_count,statuses[locObj?.status]||locObj?.status||'Đang theo dõi',l.id];}),
   ];
   if(aiTxt)rows.push([],['VI. BÁO CÁO NHẬN ĐỊNH TỔNG HỢP (AI / GIÁM ĐỊNH VIÊN)'],[aiTxt]);
@@ -363,7 +365,8 @@ async function exportFullDossierHtml(){
   const d=await ensureStatsLoaded();if(!d)return;
   const m=scopeMetaStrings(),vd=statsVerdictSummary(d),aiTxt=$('#aiReportText').value.trim(),aiMeta=$('#aiReportMeta').textContent.trim();
   const toneColor=vd.tone==='fail'?['#fef3f2','#d92d20','#b42318']:vd.tone==='warn'?['#fffaeb','#dc6803','#b54708']:vd.tone==='pass'?['#ecfdf3','#079455','#067647']:['#f8fafc','#64748b','#334155'];
-  const faceRows=Object.keys(faces).map(f=>{const sc=d.inspections_by_face?.[f]||0,df=d.by_face?.[f]||0;const st=sc===0?'<b style="color:#b54708">Chưa quét (Điểm mù)</b>':df===0?'<span style="color:#067647">Đã quét · 0 phát hiện</span>':'<b style="color:#b42318">'+df+' phát hiện</b>';return '<tr><td>'+escHtml(faces[f])+'</td><td style="text-align:center">'+sc+'</td><td style="text-align:center">'+df+'</td><td>'+st+'</td></tr>';}).join('');
+  const activeFace=$('#filterFace').value;
+  const faceRows=Object.keys(faces).map(f=>{const sc=d.inspections_by_face?.[f]||0,df=d.by_face?.[f]||0;const st=(activeFace&&activeFace!==f)?'<span style="color:#64748b">Ngoài bộ lọc hiện tại</span>':sc===0?'<b style="color:#b54708">Chưa quét (Điểm mù)</b>':df===0?'<span style="color:#067647">Đã quét · 0 phát hiện</span>':'<b style="color:#b42318">'+df+' phát hiện</b>';return '<tr><td>'+escHtml(faces[f])+'</td><td style="text-align:center">'+sc+'</td><td style="text-align:center">'+df+'</td><td>'+st+'</td></tr>';}).join('');
   const groupRows=groupOrder.filter(g=>(d.by_group?.[g]||0)>0||BLOCKING_GROUPS.has(g)).map(g=>{const cnt=d.by_group?.[g]||0,blk=BLOCKING_GROUPS.has(g);return '<tr><td><b>'+escHtml(groupLabels[g]||g)+'</b></td><td style="text-align:center;font-weight:700;color:'+(cnt>0&&blk?'#b42318':'#1e293b')+'">'+cnt+'</td><td style="text-align:center">'+(blk?'<span class="tag tag-red">CÓ (Chặn)</span>':'Không')+'</td><td>'+escHtml(GROUP_ACTIONS[g]||'')+'</td></tr>';}).join('');
   const classEntries=Object.entries(d.by_class||{}).sort((a,b)=>b[1]-a[1]);
   const classRows=classEntries.length?classEntries.map(([cls,cnt])=>'<tr><td>'+escHtml(classLabelsVi[cls]||cls)+'</td><td>'+escHtml(groupLabels[CLASS_GROUP[cls]]||'—')+'</td><td style="text-align:center"><b>'+cnt+'</b></td></tr>').join(''):'<tr><td colspan="3" style="text-align:center;color:#64748b">Chưa có phát hiện nào.</td></tr>';
@@ -412,7 +415,7 @@ $('#exportStatsHtml').onclick=guarded(exportFullDossierHtml);
 $('#downloadAiDossier').onclick=guarded(exportFullDossierHtml);
 
 function aiReportButtons(enabled){for(const id of ['#copyAiReport','#downloadAiDossier','#downloadAiReportMd','#downloadAiReportTxt','#printAiReport'])$(id).disabled=!enabled;}
-function clearAiReport(){S.aiReportToken=(S.aiReportToken||0)+1;if(!$('#aiReportBox'))return;$('#aiReportBox').hidden=true;$('#aiReportText').value='';$('#aiReportMeta').textContent='';$('#aiReportStatus').textContent='';$('#aiReportStatus').classList.remove('error');aiReportButtons(false);}
+function clearAiReport(){S.aiReportToken=(S.aiReportToken||0)+1;if(!$('#aiReportBox'))return;$('#aiReportBox').hidden=true;$('#aiReportText').value='';$('#aiReportPrint').textContent='';$('#aiReportMeta').textContent='';$('#aiReportStatus').textContent='';$('#aiReportStatus').classList.remove('error');$('#generateAiReport').disabled=false;aiReportButtons(false);}
 new MutationObserver(()=>{if($('#workspace').hidden)clearAiReport();}).observe($('#workspace'),{attributes:true,attributeFilter:['hidden']});
 function formatAiExportBody(asMarkdown){
   const txt=$('#aiReportText').value.trim();if(!txt)return '';
@@ -420,7 +423,7 @@ function formatAiExportBody(asMarkdown){
   if(asMarkdown)return '# BÁO CÁO TỔNG HỢP KIỂM TRA VỆ SINH HẦM HÀNG\n\n- **Tàu:** '+m.vesselName+' ('+m.vesselType+')\n- **Hầm:** '+m.holdName+' ('+m.dims+')\n- **Phạm vi bề mặt:** '+m.faceLabel+'\n- **Giai đoạn:** '+m.range+'\n- **Thời điểm xuất:** '+m.exportedAt+(meta?'\n- **Nguồn tổng hợp:** '+meta:'')+'\n\n---\n\n'+txt+'\n';
   return 'BÁO CÁO TỔNG HỢP KIỂM TRA VỆ SINH HẦM HÀNG\r\n================================================\r\nTàu: '+m.vesselName+' ('+m.vesselType+')\r\nHầm: '+m.holdName+' ('+m.dims+')\r\nBề mặt: '+m.faceLabel+' | Giai đoạn: '+m.range+'\r\nThời điểm xuất: '+m.exportedAt+(meta?'\r\n'+meta:'')+'\r\n------------------------------------------------\r\n\r\n'+txt+'\r\n';
 }
-$('#aiReportText').oninput=()=>aiReportButtons(Boolean($('#aiReportText').value.trim()));
+$('#aiReportText').oninput=()=>{$('#aiReportPrint').textContent=$('#aiReportText').value;aiReportButtons(Boolean($('#aiReportText').value.trim()));};
 $('#copyAiReport').onclick=guarded(async()=>{const txt=$('#aiReportText').value;if(!txt)return;if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(txt);else{$('#aiReportText').select();document.execCommand('copy');}$('#aiReportStatus').classList.remove('error');$('#aiReportStatus').textContent='Đã sao chép nội dung báo cáo vào bộ nhớ tạm.';});
 $('#downloadAiReportMd').onclick=()=>{const body=formatAiExportBody(true);if(body)exportFile(smartFileName('BaoCaoAI','md',statsVerdictSummary(S.lastStats).code),body,'text/markdown;charset=utf-8');};
 $('#downloadAiReportTxt').onclick=()=>{const body=formatAiExportBody(false);if(body)exportFile(smartFileName('BaoCaoAI','txt',statsVerdictSummary(S.lastStats).code),body,'text/plain;charset=utf-8');};
@@ -443,6 +446,7 @@ $('#generateAiReport').onclick=async()=>{
     const res=await api('/api/statistics/ai-report',json('POST',payload));
     if(epoch!==S.epoch||ctx!==S.context||token!==S.aiReportToken)return;
     $('#aiReportText').value=res.report_text||'';
+    $('#aiReportPrint').textContent=res.report_text||'';
     $('#aiReportMeta').textContent='Sinh bởi '+res.provider+' ('+res.model+') lúc '+date(res.generated_at);
     st.textContent='Đã tạo báo cáo AI. Bạn có thể đọc, chỉnh sửa hoặc bấm "Biên bản kèm AI (.html)" để xuất hồ sơ hoàn chỉnh.';
     aiReportButtons(Boolean(res.report_text));

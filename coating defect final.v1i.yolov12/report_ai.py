@@ -51,6 +51,7 @@ SYSTEM_PROMPT = (
     '   - Tiêu đề & Phạm vi kiểm tra (tàu, hầm, kích thước nếu có, mặt hầm, giai đoạn lọc, ngày lập báo cáo).\n'
     '   - Tóm tắt kết quả chung (số lượt quét, số lượt phát hiện, phân loại kết luận ảnh chưa đạt / cần xác nhận / chưa thấy lỗi / chưa đánh giá, số vị trí còn tồn tại so với đã xử lý và đã xác nhận sạch).\n'
     '   - Phân tích theo nhóm vấn đề vệ sinh (nhấn mạnh các nhóm chặn mức Grain clean gồm: chất bẩn/dầu, ẩm ướt/đọng nước, gỉ vảy/sơn bong rời) và phân bố theo từng mặt hầm (đáy, vách trước, sau, trái, phải).\n'
+    '     LƯU Ý BẮT BUỘC VỀ TỪNG MẶT HẦM: nếu inspections_by_face[mặt] == 0 thì BẮT BUỘC ghi là "chưa có ảnh kiểm tra" (tuyệt đối không viết là "không phát hiện lỗi" hay "sạch"); chỉ ghi "đã quét, chưa thấy lỗi" khi inspections_by_face[mặt] > 0 và by_face[mặt] == 0.\n'
     '   - Danh sách các khu vực/vị trí xuất hiện lặp lại cần theo dõi sau vệ sinh (nếu có).\n'
     '   - Đề xuất hành động xử lý thực tế (quét rửa, làm khô, cạo gỉ vảy, kiểm tra lại tại hiện trường) bám sát quy tắc trong dữ liệu.\n'
     '   - Kết thúc bằng đúng câu miễn trừ trách nhiệm bắt buộc:\n'
@@ -153,10 +154,13 @@ def generate_statistics_report(
     if clean_inspection_id:
         inspection_detail, record_hold_id = _inspection_context(domain, owner, clean_inspection_id)
 
+    if clean_hold_id and record_hold_id and clean_hold_id != record_hold_id:
+        raise HTTPException(422, 'Hồ sơ ảnh không thuộc hầm đang chọn.')
+
     effective_hold_id = clean_hold_id or record_hold_id
     stats = domain.statistics(
         owner,
-        hold_id=clean_hold_id,
+        hold_id=effective_hold_id,
         face=clean_face,
         start=clean_start,
         end=clean_end,
