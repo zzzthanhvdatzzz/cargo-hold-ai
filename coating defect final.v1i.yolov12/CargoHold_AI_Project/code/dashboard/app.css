@@ -228,3 +228,6 @@ body{background:white}
 .ai-box .heading{margin-bottom:6px}
 #manualShipDetails{margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
 #manualShipDetails summary{cursor:pointer;font-weight:600;margin-bottom:6px}
+#aiConfigDialog .row{margin-top:8px}
+#aiConfigStatus{margin-top:10px;color:var(--accent);font-weight:600}
+#aiConfigKeyStatus,#aiConfigHint{margin-top:-6px;margin-bottom:10px}

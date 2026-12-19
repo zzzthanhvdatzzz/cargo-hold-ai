@@ -20,6 +20,7 @@ runs/
 saved_weights/
 !/coating defect final.v1i.yolov12/yolo12n.pt
 !/coating defect final.v1i.yolov12/CargoHold_AI_Project/best.pt
+!/coating defect final.v1i.yolov12/CargoHold_AI_Project/best_v3.pt
 
 /coating defect final.v1i.yolov12 2/
 /coating defect final.v1i.yolov12/train/

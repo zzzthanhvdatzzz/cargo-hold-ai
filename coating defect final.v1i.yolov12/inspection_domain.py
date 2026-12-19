@@ -14,6 +14,7 @@ from pathlib import Path
 from fastapi import File, Form, HTTPException, Request, UploadFile
 from starlette.concurrency import run_in_threadpool
 
+import ai_config
 import cleanliness
 import report_ai
 import ship_ai
@@ -579,13 +580,56 @@ def install_routes(app, get_store):
     def domain():
         return Domain(get_store())
 
+    def ai_config_path() -> Path:
+        return Path(get_store().directory) / 'ai_config.json'
+
+    @app.get('/api/ai-config')
+    async def get_ai_config(request: Request):
+        config_path = ai_config_path()
+        ollama_models = await run_in_threadpool(ship_ai._call_ollama_models, config_path)
+        cfg = await run_in_threadpool(ai_config.get_public_config, ollama_models, config_path)
+        active = await run_in_threadpool(ship_ai.ai_status, config_path, ollama_models)
+        return {**cfg, 'active': active}
+
+    @app.put('/api/ai-config')
+    async def put_ai_config(request: Request):
+        if getattr(request.state, 'role', '') != 'admin':
+            raise HTTPException(403, 'Chỉ quản trị viên được thay đổi cấu hình AI dùng chung')
+        data = await body(request)
+        fields(data, ('provider', 'model', 'api_key', 'base_url', 'host', 'clear_key'))
+        config_path = ai_config_path()
+        await run_in_threadpool(ai_config.update_config, data, config_path)
+        ollama_models = await run_in_threadpool(ship_ai._call_ollama_models, config_path)
+        cfg = await run_in_threadpool(ai_config.get_public_config, ollama_models, config_path)
+        active = await run_in_threadpool(ship_ai.ai_status, config_path, ollama_models)
+        return {'ok': True, **cfg, 'active': active}
+
+    @app.delete('/api/ai-config/keys/{provider}')
+    async def delete_ai_config_key(provider: str, request: Request):
+        if getattr(request.state, 'role', '') != 'admin':
+            raise HTTPException(403, 'Chỉ quản trị viên được thay đổi cấu hình AI dùng chung')
+        config_path = ai_config_path()
+        await run_in_threadpool(ai_config.delete_provider_key, provider, config_path)
+        ollama_models = await run_in_threadpool(ship_ai._call_ollama_models, config_path)
+        cfg = await run_in_threadpool(ai_config.get_public_config, ollama_models, config_path)
+        active = await run_in_threadpool(ship_ai.ai_status, config_path, ollama_models)
+        return {'ok': True, **cfg, 'active': active}
+
+    @app.post('/api/ai-config/test')
+    async def test_ai_config(request: Request):
+        if getattr(request.state, 'role', '') != 'admin':
+            raise HTTPException(403, 'Chỉ quản trị viên được kiểm tra cấu hình AI dùng chung')
+        data = await body(request)
+        fields(data, ('provider', 'model', 'api_key', 'base_url', 'host'))
+        return await run_in_threadpool(ship_ai.test_ai_connection, data, ai_config_path())
+
     @app.get('/api/ship-models')
     def ship_models(request: Request):
         return discover_ship_models()
 
     @app.get('/api/ship-models/ai-status')
     async def ship_model_ai_status(request: Request):
-        return await run_in_threadpool(ship_ai.ai_status)
+        return await run_in_threadpool(ship_ai.ai_status, ai_config_path())
 
     @app.post('/api/ship-models/ai-spec')
     async def ship_model_ai_spec(request: Request):
@@ -598,7 +642,7 @@ def install_routes(app, get_store):
         provider = data.get('provider')
         if provider is not None and not isinstance(provider, str):
             fail('provider không hợp lệ')
-        ai_res = await run_in_threadpool(ship_ai.generate_ship_spec, prompt, SHIPS_DIR, provider)
+        ai_res = await run_in_threadpool(ship_ai.generate_ship_spec, prompt, SHIPS_DIR, provider, ai_config_path())
         if not build_now:
             return {
                 'ok': True,

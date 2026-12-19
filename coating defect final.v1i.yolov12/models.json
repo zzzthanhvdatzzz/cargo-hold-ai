@@ -1,10 +1,14 @@
 {
   "_comment": "Danh sách trọng số được phép nạp qua giao diện. Đường dẫn tương đối so với thư mục chứa server.py. Mục 'default' được nạp khi chạy server không có --model.",
-  "default": "CargoHold_AI_Project/best.pt",
+  "default": "CargoHold_AI_Project/best_v3.pt",
   "models": [
     {
+      "name": "CargoHold_AI_Project/best_v3.pt",
+      "label": "YOLO11m-seg V3 (mặc định), 17 lớp (+cargo_residue), imgsz 1024, huấn luyện 2026-12-16 (Grain clean F1 0.855 @0.25, Box mAP50 0.539 trên test)"
+    },
+    {
       "name": "CargoHold_AI_Project/best.pt",
-      "label": "YOLO11m-seg, 16 lớp, huấn luyện 2026-11-06 (mAP50-95 mask 0.223 trên tập valid)"
+      "label": "YOLO11m-seg V1, 16 lớp, imgsz 640, huấn luyện 2026-11-06 (mAP50-95 mask 0.228 trên valid, 0.189 trên test)"
     }
   ]
 }

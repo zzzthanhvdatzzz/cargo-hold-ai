@@ -8,6 +8,7 @@ assert.equal(assessImage(rec([d([0,0,50,50]),d([0,0,50,50])])).coveragePct,25);
 assert.equal(assessImage(rec([d([-10,-10,110,110])])).coveragePct,100);
 a=assessImage(rec([]));assert.equal(a.coveragePct,0);assert.equal(a.needsCleaning,false);
 a=assessImage(rec([d([0,0,50,50],'paint_crack')]));assert.equal(a.needsCleaning,false);assert.equal(a.needsSurfaceTreatment,true);
+a=assessImage(rec([d([0,0,50,50],'cargo_residue')]));assert.equal(a.needsCleaning,true);assert.equal(a.cleaningCount,1);
 a=assessImage(rec([d([0,0,50,50],'unknown')]));assert.equal(a.needsCleaning,null);
 assert.equal(assessImage(rec([d(null)])).coveragePct,null);
 assert.equal(assessImage(rec([d([0,0,20,20])],{width:0})).coveragePct,null);

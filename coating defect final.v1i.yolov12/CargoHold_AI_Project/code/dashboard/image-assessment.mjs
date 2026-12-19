@@ -16,7 +16,7 @@ export function fromServer(a){
 export function assessImage(record){
   if(record?.assessment&&typeof record.assessment==='object'&&record.assessment.verdict)return fromServer(record.assessment);
   const ds=Array.isArray(record.detections)?record.detections:[];
-  const cleaningTypes=new Set(['oil_marks','water_marks','wet_area_water','stain','dirt','oil','dust']);
+  const cleaningTypes=new Set(['oil_marks','water_marks','wet_area_water','cargo_residue','stain','dirt','oil','dust']);
   const treatmentTypes=new Set(['surface_rust','rust','paint_peeling','paint_flaking','paint_blistering','paint_crack','paint_sagging','paint_orange_peel','paint_scratches','paint_damage','paint_pinholes','paint_solvent_pop','paint_dust_nibs','paint_fisheye','orange_peel','wrinkle','bittiness','running','bubble','crack','peeling','blistering']);
   let cleaning=0,treatment=0,unknown=0;
   for(const d of ds){const cls=String(d.cls??'').toLowerCase();if(cleaningTypes.has(cls))cleaning++;else if(treatmentTypes.has(cls))treatment++;else unknown++;}
