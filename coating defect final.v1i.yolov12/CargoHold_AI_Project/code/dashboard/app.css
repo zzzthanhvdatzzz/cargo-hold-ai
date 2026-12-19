@@ -206,13 +206,13 @@ a{color:#086e79}
 .context-bar select{font-size:14px}
 }
 
-@media print{.app-header,.context-bar,#globalNotice,#tab-home,#tab-history,#tab-fleet,#tab-guide,dialog,.filter-bar,.quick-range-bar,.stats-export-bar,#reportSelect,#downloadCSV,#downloadJSON,#printReport,.ai-report-actions,#aiReportStatus{display:none!important}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.app-header,.context-bar,#globalNotice,#tab-home,#tab-history,#tab-fleet,#tab-guide,dialog,.filter-bar,.quick-range-bar,.stats-export-bar,#reportSelect,#downloadCSV,#downloadJSON,#printReport,.ai-report-actions,#aiReportStatus{display:none!important}
 #workspace,#tab-reports{display:block!important}
 body{background:white}
-.card,#reportBody{border:0}
+.card,#reportBody{border:1px solid #d5e2ea;break-inside:avoid}
 #aiReportText{display:none!important}
 .ai-report-print{display:block!important}
-.kpi,.history-card{break-inside:avoid}
+.kpi,.history-card,.stats-banner,.bar-row,.recurring-card{break-inside:avoid}
 }
 
 .image-summary.verdict-fail{background:#fde8e6;border-color:#d9827a}

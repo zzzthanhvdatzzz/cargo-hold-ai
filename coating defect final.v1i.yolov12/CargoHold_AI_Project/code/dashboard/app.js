@@ -337,41 +337,57 @@ function scopeMetaStrings(){
 }
 $('#exportStatsCsv').onclick=guarded(async()=>{
   const d=await ensureStatsLoaded();if(!d)return;
-  const m=scopeMetaStrings(),vd=statsVerdictSummary(d),aiTxt=$('#aiReportText').value.trim();
-  const rows=[
-    ['BÁO CÁO THỐNG KÊ KIỂM TRA VỆ SINH HẦM HÀNG (CHUẨN GRAIN CLEAN)'],
-    ['Tàu',m.vesselName,'Loại tàu',m.vesselType,'Hầm hàng',m.holdName,'Vị trí hầm',m.holdPos],
-    ['Kích thước (D×R×C)',m.dims,'Diện tích',m.area,'Dung tích',m.volume,'Bề mặt lọc',m.faceLabel],
-    ['Khoảng thời gian',m.range,'Người xuất',m.inspector,'Thời điểm xuất',m.exportedAt],
-    ['KẾT LUẬN TỔNG HỢP',vd.title,vd.detail],
-    [],
-    ['I. CHỈ SỐ TỔNG HỢP (KPI)','Số lượng','Ghi chú'],
-    ['Tổng lượt quét ảnh',d.inspection_count,''],
-    ['Ảnh CHƯA ĐẠT (Fail)',d.verdicts?.fail||0,'Phát hiện yếu tố chặn Grain clean'],
-    ['Ảnh CẦN XÁC NHẬN (Attention)',d.verdicts?.attention||0,'Có gỉ bề mặt hoặc hư hỏng sơn cần kiểm tra trực tiếp'],
-    ['Ảnh Chưa thấy lỗi (Pass)',d.verdicts?.pass||0,'Chưa phát hiện yếu tố chặn trên ảnh'],
-    ['Tổng lượt phát hiện khuyết tật',d.detection_count,'Có thể lặp qua nhiều lần chụp'],
-    ['Tổng vị trí đã định vị trên hầm',d.location_count,''],
-    ['Vị trí CÒN TỒN TẠI (Open)',d.status_counts?.open||0,'Cần vệ sinh / khắc phục'],
-    ['Vị trí ĐÃ XỬ LÝ — CHỜ KIỂM TRA LẠI',d.status_counts?.treated||0,'Cần chụp/kiểm tra đối chiếu'],
-    ['Vị trí ĐÃ XÁC NHẬN SẠCH',d.status_counts?.confirmed_clean||0,'Đã được người kiểm tra xác nhận'],
-    [],
-    ['II. ĐỘ PHỦ & MẬT ĐỘ LỖI THEO 5 MẶT HẦM','Số ảnh đã quét','Số phát hiện','Trạng thái bề mặt'],
-    ...Object.keys(faces).map(f=>{const af=$('#filterFace').value,sc=d.inspections_by_face?.[f]||0,df=d.by_face?.[f]||0;return [faces[f],sc,df,(af&&af!==f)?'Ngoài bộ lọc hiện tại':sc===0?'CHƯA QUÉT (Điểm mù)':df===0?'Đã quét — 0 phát hiện':'Có '+df+' phát hiện'];}) ,
-    [],
-    ['III. PHÂN TÍCH THEO NHÓM VỆ SINH','Số phát hiện','Chặn Grain clean','Khuyến nghị xử lý'],
-    ...groupOrder.map(g=>[groupLabels[g]||g,d.by_group?.[g]||0,BLOCKING_GROUPS.has(g)?'CÓ (Chặn)':'Không',GROUP_ACTIONS[g]||'']),
-    [],
-    ['IV. CHI TIẾT THEO LOẠI KHUYẾT TẬT','Mã lớp','Số phát hiện','Nhóm vệ sinh'],
-    ...Object.entries(d.by_class||{}).sort((a,b)=>b[1]-a[1]).map(([cls,cnt])=>[classLabelsVi[cls]||cls,cls,cnt,groupLabels[CLASS_GROUP[cls]]||'']),
-    [],
-    ['V. DANH SÁCH VỊ TRÍ TÁI DIỄN / ĐÃ ĐỊNH VỊ'],
-    ['Mặt hầm','Loại phát hiện','Tọa độ u','Tọa độ v','Số lượt xuất hiện','Trạng thái hiện tại','Mã vị trí'],
-    ...(d.recurring_locations||[]).map(l=>{const locObj=S.locations.find(x=>x.id===l.id);return [faces[l.face]||l.face,classLabelsVi[l.cls]||l.cls,l.u.toFixed(4),l.v.toFixed(4),l.occurrence_count,statuses[locObj?.status]||locObj?.status||'Đang theo dõi',l.id];}),
-  ];
-  if(aiTxt)rows.push([],['VI. BÁO CÁO NHẬN ĐỊNH TỔNG HỢP (AI / GIÁM ĐỊNH VIÊN)'],[aiTxt]);
-  rows.push([],['MIỄN TRỪ TRÁCH NHIỆM',REPORT_DISCLAIMER]);
-  exportFile(smartFileName('ThongKe-Excel','csv',vd.code),toCsvText(rows),'text/csv;charset=utf-8');
+  const m=scopeMetaStrings(),vd=statsVerdictSummary(d),af=$('#filterFace').value,aiTxt=$('#aiReportText').value.trim();
+  const tr=(cells,cls='')=>'<tr'+(cls?' class="'+cls+'"':'')+'>'+cells.map(c=>typeof c==='object'&&c!==null?('<'+((c.th)?'th':'td')+(c.span?' colspan="'+c.span+'"':'')+(c.cls?' class="'+c.cls+'"':'')+'>'+escHtml(c.v)+'</'+(c.th?'th':'td')+'>'):('<td>'+escHtml(c)+'</td>')).join('')+'</tr>';
+  const kpiRows=[
+    ['Tổng lượt quét ảnh',d.inspection_count,'',''],
+    ['Ảnh CHƯA ĐẠT (Fail)',d.verdicts?.fail||0,'Phát hiện yếu tố chặn Grain clean',''],
+    ['Ảnh CẦN XÁC NHẬN (Attention)',d.verdicts?.attention||0,'Có gỉ bề mặt hoặc hư hỏng sơn cần kiểm tra trực tiếp',''],
+    ['Ảnh Chưa thấy lỗi (Pass)',d.verdicts?.pass||0,'Chưa phát hiện yếu tố chặn trên ảnh',''],
+    ['Tổng lượt phát hiện khuyết tật',d.detection_count,'Có thể lặp qua nhiều lần chụp',''],
+    ['Tổng vị trí đã định vị trên hầm',d.location_count,'',''],
+    ['Vị trí CÒN TỒN TẠI (Open)',d.status_counts?.open||0,'Cần vệ sinh / khắc phục',''],
+    ['Vị trí ĐÃ XỬ LÝ — CHỜ KIỂM TRA LẠI',d.status_counts?.treated||0,'Cần chụp/kiểm tra đối chiếu',''],
+    ['Vị trí ĐÃ XÁC NHẬN SẠCH',d.status_counts?.confirmed_clean||0,'Đã được người kiểm tra xác nhận',''],
+  ].map(([a,b,c])=>tr([a,{v:b,cls:'num'},{v:c,span:5}]));
+  const faceRows=Object.keys(faces).map(f=>{const sc=d.inspections_by_face?.[f]||0,df=d.by_face?.[f]||0,st=(af&&af!==f)?'Ngoài bộ lọc hiện tại':sc===0?'CHƯA QUÉT (Điểm mù)':df===0?'Đã quét — 0 phát hiện':'Có '+df+' phát hiện';return tr([faces[f],{v:sc,cls:'num'},{v:df,cls:'num'},{v:st,span:4}]);});
+  const groupRows=groupOrder.map(g=>tr([groupLabels[g]||g,{v:d.by_group?.[g]||0,cls:'num'},BLOCKING_GROUPS.has(g)?'CÓ (Chặn)':'Không',{v:GROUP_ACTIONS[g]||'',span:4}]));
+  const classEntries=Object.entries(d.by_class||{}).sort((a,b)=>b[1]-a[1]);
+  const classRows=classEntries.length?classEntries.map(([cls,cnt])=>tr([classLabelsVi[cls]||cls,cls,{v:cnt,cls:'num'},{v:groupLabels[CLASS_GROUP[cls]]||'',span:4}])):[tr([{v:'Chưa có phát hiện nào.',span:7}])];
+  const recRows=(d.recurring_locations||[]).length?d.recurring_locations.map(l=>{const locObj=S.locations.find(x=>x.id===l.id);return tr([faces[l.face]||l.face,classLabelsVi[l.cls]||l.cls,{v:l.u.toFixed(4),cls:'num'},{v:l.v.toFixed(4),cls:'num'},{v:l.occurrence_count,cls:'num'},statuses[locObj?.status]||locObj?.status||'Đang theo dõi',l.id]);}):[tr([{v:'Chưa có vị trí tái diễn (>= 2 lượt).',span:7}])];
+  const aiBlock=aiTxt?tr([{v:'VI. BÁO CÁO NHẬN ĐỊNH TỔNG HỢP (AI / GIÁM ĐỊNH VIÊN)',th:true,span:7,cls:'sec'}])+tr([{v:aiTxt,span:7,cls:'pre'}]):'';
+  const xls='<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" lang="vi"><head><meta charset="utf-8"><style>'
+    +'table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;table-layout:fixed}'
+    +'th,td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:middle;white-space:normal;word-wrap:break-word;mso-number-format:"\\@"}'
+    +'td.num{text-align:center;font-weight:700;mso-number-format:"0"}'
+    +'.title{background:#163447;color:#fff;font-size:14pt;font-weight:700;text-align:center;padding:10px}'
+    +'.sec{background:#e2eef4;color:#163447;font-weight:700;text-align:left}'
+    +'.sub{background:#f1f5f9;color:#163447;font-weight:700;text-align:left}'
+    +'.verdict{background:'+(vd.tone==='fail'?'#fef3f2;color:#b42318':vd.tone==='warn'?'#fffaeb;color:#b54708':vd.tone==='pass'?'#ecfdf3;color:#067647':'#f8fafc;color:#334155')+';font-weight:700}'
+    +'.pre{white-space:pre-wrap;vertical-align:top}'
+    +'.disc{background:#fff8eb;color:#78350f;font-style:italic}'
+    +'</style></head><body><table>'
+    +'<colgroup><col style="width:260px"><col style="width:130px"><col style="width:130px"><col style="width:260px"><col style="width:120px"><col style="width:160px"><col style="width:170px"></colgroup>'
+    +tr([{v:'BÁO CÁO THỐNG KÊ KIỂM TRA VỆ SINH HẦM HÀNG (CHUẨN GRAIN CLEAN)',th:true,span:7,cls:'title'}])
+    +tr([{v:'Tàu',th:true,cls:'sub'},{v:m.vesselName,span:2},{v:'Loại tàu',th:true,cls:'sub'},{v:m.vesselType,span:3}])
+    +tr([{v:'Hầm hàng',th:true,cls:'sub'},{v:m.holdName+' ('+m.holdPos+')',span:2},{v:'Kích thước (D×R×C)',th:true,cls:'sub'},{v:m.dims+' | DT: '+m.area+' | TT: '+m.volume,span:3}])
+    +tr([{v:'Bề mặt lọc',th:true,cls:'sub'},{v:m.faceLabel,span:2},{v:'Giai đoạn lọc',th:true,cls:'sub'},{v:m.range,span:3}])
+    +tr([{v:'Người xuất',th:true,cls:'sub'},{v:m.inspector,span:2},{v:'Thời điểm xuất',th:true,cls:'sub'},{v:m.exportedAt,span:3}])
+    +tr([{v:'KẾT LUẬN TỔNG HỢP',th:true,cls:'verdict'},{v:vd.title+' — '+vd.detail,span:6,cls:'verdict'}])
+    +tr([{v:'I. CHỈ SỐ TỔNG HỢP (KPI)',th:true,span:7,cls:'sec'}])
+    +tr([{v:'Chỉ tiêu',th:true,cls:'sub'},{v:'Số lượng',th:true,cls:'sub'},{v:'Ghi chú',th:true,span:5,cls:'sub'}])+kpiRows.join('')
+    +tr([{v:'II. ĐỘ PHỦ & MẬT ĐỘ LỖI THEO 5 MẶT HẦM',th:true,span:7,cls:'sec'}])
+    +tr([{v:'Bề mặt hầm',th:true,cls:'sub'},{v:'Số ảnh quét',th:true,cls:'sub'},{v:'Số phát hiện',th:true,cls:'sub'},{v:'Trạng thái bề mặt',th:true,span:4,cls:'sub'}])+faceRows.join('')
+    +tr([{v:'III. PHÂN TÍCH THEO NHÓM VỆ SINH',th:true,span:7,cls:'sec'}])
+    +tr([{v:'Nhóm vệ sinh',th:true,cls:'sub'},{v:'Số phát hiện',th:true,cls:'sub'},{v:'Chặn Grain clean',th:true,cls:'sub'},{v:'Khuyến nghị xử lý',th:true,span:4,cls:'sub'}])+groupRows.join('')
+    +tr([{v:'IV. CHI TIẾT THEO LOẠI KHUYẾT TẬT',th:true,span:7,cls:'sec'}])
+    +tr([{v:'Loại khuyết tật',th:true,cls:'sub'},{v:'Mã lớp',th:true,cls:'sub'},{v:'Số phát hiện',th:true,cls:'sub'},{v:'Nhóm vệ sinh',th:true,span:4,cls:'sub'}])+classRows.join('')
+    +tr([{v:'V. DANH SÁCH VỊ TRÍ TÁI DIỄN / ĐÃ ĐỊNH VỊ',th:true,span:7,cls:'sec'}])
+    +tr([{v:'Mặt hầm',th:true,cls:'sub'},{v:'Loại phát hiện',th:true,cls:'sub'},{v:'Tọa độ u',th:true,cls:'sub'},{v:'Tọa độ v',th:true,cls:'sub'},{v:'Số lượt',th:true,cls:'sub'},{v:'Trạng thái',th:true,cls:'sub'},{v:'Mã vị trí',th:true,cls:'sub'}])+recRows.join('')
+    +aiBlock
+    +tr([{v:'MIỄN TRỪ TRÁCH NHIỆM: '+REPORT_DISCLAIMER,span:7,cls:'disc'}])
+    +'</table></body></html>';
+  exportFile(smartFileName('ThongKe-Excel','xls',vd.code),'\uFEFF'+xls,'application/vnd.ms-excel;charset=utf-8');
 });
 
 async function exportFullDossierHtml(){
@@ -399,7 +415,7 @@ async function exportFullDossierHtml(){
     +'.ai-prose{white-space:pre-wrap;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:14px;font-size:13px}'
     +'.sigs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;text-align:center;font-size:13px}.sig-space{height:65px}'
     +'.disclaimer{margin-top:22px;padding:10px 12px;background:#fff8eb;border:1px solid #f59e0b;border-radius:6px;font-size:12px;color:#78350f}'
-    +'@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;padding:0;max-width:none}.no-print{display:none!important}tr,.kpi-box,.sigs{break-inside:avoid}}'
+    +'@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;padding:0}.sheet{box-shadow:none;padding:0;max-width:none}.no-print{display:none!important}tr,.kpi-box,.sigs{break-inside:avoid}}'
     +'@media(max-width:640px){.kpi-row,.sigs{grid-template-columns:1fr 1fr}.sheet{padding:16px}}'
     +'</style></head><body><div class="sheet">'
     +'<div class="top-bar"><div><h1>Biên bản tổng hợp kiểm tra vệ sinh hầm hàng</h1><p class="muted">Tiêu chuẩn tham chiếu: <b>Grain Clean</b> · Mã hồ sơ xuất: '+escHtml(stampNow())+'</p></div><button class="btn-print no-print" onclick="window.print()">In / Lưu thành PDF</button></div>'
